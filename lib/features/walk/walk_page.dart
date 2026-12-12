@@ -51,7 +51,7 @@ class _WalkPageState extends State<WalkPage> {
   String _fmt(int seconds) {
     final m = (seconds ~/ 60).toString().padLeft(2, '0');
     final s = (seconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
+    return Strings.of(context).d('$m:$s');
   }
 
   Future<void> _stopEarly() async {

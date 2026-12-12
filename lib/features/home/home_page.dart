@@ -190,7 +190,7 @@ class _Dial extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '$minutes',
+                Strings.of(context).d('$minutes'),
                 style: TextStyle(
                   fontSize: size * 0.42,
                   height: 1,

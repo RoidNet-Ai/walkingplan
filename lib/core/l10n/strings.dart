@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'digits.dart';
+
 /// String table. All user-facing text goes through here so a locale
 /// can be added later by adding one more map.
 class Strings {
@@ -12,14 +14,20 @@ class Strings {
   String t(String key, [Map<String, String> args = const {}]) {
     var value = (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
     args.forEach((k, v) => value = value.replaceAll('{$k}', v));
-    return value;
+    return d(value);
   }
+
+  /// A numeral the user will read. Arabic UI shows Arabic-Indic digits.
+  String d(String value) => code == 'ar' ? arabicDigits(value) : value;
+
+  /// The Arabic table, for the guard test that keeps Latin digits out of it.
+  static Map<String, String> get arabicTable => _table['ar']!;
 
   /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة").
   String minutes(int n) {
     if (code != 'ar') return t('minutes', {'n': '$n'});
     final unit = (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
-    return '$n $unit';
+    return d('$n $unit');
   }
 
   static const Map<String, Map<String, String>> _table = {

@@ -88,7 +88,7 @@ class PlanPage extends ConsumerWidget {
                                             .primary)
                                     : const Icon(Icons.circle_outlined, size: 18),
                                 title: Text(
-                                    '${day.minutes} · ${day.title(code)}',
+                                    '${Strings.of(context).d('${day.minutes}')} · ${day.title(code)}',
                                     style: TextStyle(
                                         fontWeight: isCurrent
                                             ? FontWeight.w700
