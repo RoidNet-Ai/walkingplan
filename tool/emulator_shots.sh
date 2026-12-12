@@ -72,7 +72,7 @@ sleep 14
 shot 01-first-screen
 
 # Intro, then the main screens. Coordinates are for a 1080x2400 emulator.
-tap_text 'ابدأ|Start|اختر مستواك|Choose your level' 540 2150 4
+tap_text 'اختر مستواي|Choose my level' 540 2195 4
 shot 02-levels
 tap_text 'أوافق|I understand|فهمت|Continue|متابعة' 540 1800 4
 shot 03-after-intro

@@ -14,7 +14,7 @@ class OnboardingPage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -45,6 +45,7 @@ class OnboardingPage extends ConsumerWidget {
                   ),
                 ),
               const Spacer(),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: () async {
                   await ref.read(walkProvider.notifier).setOnboarded();
