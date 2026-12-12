@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walkingplan/app.dart';
 import 'package:walkingplan/core/state/app_state.dart';
+import 'package:walkingplan/features/paywall/paywall_page.dart';
 
 Future<void> _loadIcons() async {
   final loader = FontLoader('MaterialIcons')
@@ -66,5 +67,22 @@ void main() {
     Directory('test/screenshots/ar').createSync(recursive: true);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('screenshots/ar/today.png'));
+
+    // The paywall as it looks with no store products yet: a message and a way
+    // out, never a dead button.
+    await t.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: ThemeData(useMaterial3: true, fontFamily: 'Almarai'),
+        home: const PaywallPage(),
+      ),
+    ));
+    await t.pump(const Duration(seconds: 1));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('screenshots/ar/paywall.png'));
   });
 }

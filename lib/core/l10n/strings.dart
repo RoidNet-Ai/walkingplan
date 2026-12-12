@@ -33,6 +33,7 @@ class Strings {
       'next': 'Next',
       'cancel': 'Cancel',
       'ok': 'OK',
+      'retry': 'Retry',
       'close': 'Close',
       // onboarding
       'welcomeTitle': 'Today\'s walk, one step at a time',
@@ -138,6 +139,7 @@ class Strings {
       'next': 'التالي',
       'cancel': 'إلغاء',
       'ok': 'حسنًا',
+      'retry': 'إعادة المحاولة',
       'close': 'إغلاق',
       'welcomeTitle': 'مشية اليوم، خطوة بخطوة',
       'welcomeSub': 'اختر مستواك، ويخبرك التطبيق بمشية اليوم ومدتها. بلا حساب سعرات، وبلا أرقام عن جسمك.',
