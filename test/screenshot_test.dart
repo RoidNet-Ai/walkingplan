@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walkingplan/app.dart';
 import 'package:walkingplan/core/state/app_state.dart';
 import 'package:walkingplan/features/paywall/paywall_page.dart';
+import 'package:walkingplan/features/walk/walk_page.dart';
 
 Future<void> _loadIcons() async {
   final loader = FontLoader('MaterialIcons')
@@ -96,5 +97,19 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('screenshots/ar/paywall.png'));
+
+    // The walk itself: one number in a ring, one button.
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Almarai'),
+      home: const WalkPage(args: WalkArgs(minutes: 5, title: 'أول خطوة')),
+    ));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 70));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('screenshots/ar/walk.png'));
   });
 }
