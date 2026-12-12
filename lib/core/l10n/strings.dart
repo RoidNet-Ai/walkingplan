@@ -23,6 +23,12 @@ class Strings {
   /// The Arabic table, for the guard test that keeps Latin digits out of it.
   static Map<String, String> get arabicTable => _table['ar']!;
 
+  /// Just the unit word, for screens that show the number separately.
+  String minutesUnit(int n) {
+    if (code != 'ar') return t('minutesUnit');
+    return (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
+  }
+
   /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة").
   String minutes(int n) {
     if (code != 'ar') return t('minutes', {'n': '$n'});
@@ -57,6 +63,7 @@ class Strings {
       // today
       'todayKicker': 'Today\'s walk',
       'minutes': '{n} min',
+      'minutesUnit': 'min',
       'paceEasy': 'easy pace',
       'paceSteady': 'steady pace',
       'whyTitle': 'Why this walk',
@@ -165,6 +172,7 @@ class Strings {
       'planMeta': '{weeks} أسابيع · {days} مشية',
       'todayKicker': 'مشية اليوم',
       'minutes': '{n} دقيقة',
+      'minutesUnit': 'دقيقة',
       'paceEasy': 'سرعة سهلة',
       'paceSteady': 'سرعة ثابتة',
       'whyTitle': 'لماذا هذه المشية',

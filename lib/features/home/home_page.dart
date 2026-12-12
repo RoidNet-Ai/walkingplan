@@ -206,7 +206,7 @@ class _Dial extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                Strings.of(context).minutes(minutes).replaceFirst('$minutes ', ''),
+                Strings.of(context).minutesUnit(minutes),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
