@@ -51,6 +51,16 @@ for s in window_animation_scale transition_animation_scale animator_duration_sca
 done
 adb shell wm size || true
 adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb shell setprop persist.sys.locale ar-SA || true
+adb shell setprop persist.sys.language ar || true
+adb shell setprop persist.sys.country SA || true
+adb shell stop || true
+sleep 2
+adb shell start || true
+adb wait-for-device
+sleep 20
 adb shell settings put global anr_show_background 0 || true
 
 echo "installing"
@@ -62,9 +72,9 @@ sleep 14
 shot 01-first-screen
 
 # Intro, then the main screens. Coordinates are for a 1080x2400 emulator.
-tap_text 'Choose your level|اختر مستواك|ابدأ' 540 2150 4
+tap_text 'ابدأ|Start|اختر مستواك|Choose your level' 540 2150 4
 shot 02-levels
-tap_text 'Start|أوافق|موافق|Continue|متابعة|ابدأ' 540 2150 4
+tap_text 'أوافق|I understand|فهمت|Continue|متابعة' 540 1800 4
 shot 03-after-intro
 
 tap 900 2300 3; shot 04-today
