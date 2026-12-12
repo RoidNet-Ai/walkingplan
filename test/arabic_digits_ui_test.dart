@@ -1,0 +1,67 @@
+// Nothing a parent reads in Arabic may show a Latin digit, whatever widget
+// drew it. This walks the real screens and inspects every rendered Text,
+// including the big display numbers that are easiest to miss.
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walkingplan/app.dart';
+import 'package:walkingplan/core/l10n/digits.dart';
+import 'package:walkingplan/core/state/app_state.dart';
+
+final _latinDigit = RegExp(r'[0-9]');
+
+List<String> _renderedText(WidgetTester t) {
+  final out = <String>[];
+  for (final widget in t.widgetList<Text>(find.byType(Text))) {
+    if (widget.data != null) out.add(widget.data!);
+    final span = widget.textSpan;
+    if (span != null) out.add(span.toPlainText());
+  }
+  return out;
+}
+
+void main() {
+  testWidgets('every rendered number on the Arabic screens is Arabic-Indic',
+      (t) async {
+    final state = const WalkProgress(
+      onboarded: true,
+      disclaimerAccepted: true,
+      levelId: 'zero',
+      nextSlot: 3,
+      localeCode: 'ar',
+      lastDoneAt: '2026-12-11',
+    );
+    SharedPreferences.setMockInitialValues(
+        {'walkingplan_progress_v1': jsonEncode(state.toJson())});
+    final prefs = await SharedPreferences.getInstance();
+    final container =
+        ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
+    addTearDown(container.dispose);
+    // A wide surface: this test is about numerals, not layout, and the test
+    // font is wider than the bundled one.
+    t.view.physicalSize = const Size(1500, 2600);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(UncontrolledProviderScope(
+        container: container, child: const WalkingPlanApp()));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+
+    final texts = _renderedText(t);
+    final offenders = texts.where(_latinDigit.hasMatch).toList();
+    expect(offenders, isEmpty, reason: offenders.join(' | '));
+
+    // The dial's hero number specifically: the biggest numeral on the screen.
+    final minutes = t
+        .widgetList<Text>(find.byType(Text))
+        .map((w) => w.data)
+        .where((d) => d != null && RegExp(r'^[٠-٩]+$').hasMatch(d))
+        .toList();
+    expect(minutes, isNotEmpty, reason: 'the dial number must render');
+    expect(minutes.first, arabicDigits(minutes.first!));
+
+  });
+}

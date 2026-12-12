@@ -76,12 +76,17 @@ class _HomePageState extends ConsumerState<HomePage> {
                 children: [
                   Row(
                     children: [
-                      Text(context.tr('todayKicker'),
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800)),
-                      const Spacer(),
+                      // Flexible, so a long title or a large system font
+                      // shrinks the words instead of pushing the pill off the
+                      // screen.
+                      Expanded(
+                        child: Text(context.tr('todayKicker'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                      ),
+                      const SizedBox(width: 12),
                       _Pill(
                         label: context.tr('weekDay', {
                           'w': '${slot.week.number}',
