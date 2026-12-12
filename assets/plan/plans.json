@@ -6,7 +6,7 @@
    "nameEn": "Starting from zero",
    "nameAr": "أبدأ من الصفر",
    "summaryEn": "8 weeks · 3 walks a week · 5 to 25 minutes. For anyone who does not walk much right now.",
-   "summaryAr": "٨ أسابيع · ٣ مشيات أسبوعيًا · من ٥ إلى ٢٥ دقيقة. لمن لا يمشي كثيرًا حاليًا.",
+   "summaryAr": "8 أسابيع · 3 مشيات أسبوعيًا · من 5 إلى 25 دقيقة. لمن لا يمشي كثيرًا حاليًا.",
    "weeks": [
     {
      "n": 1,
@@ -383,7 +383,7 @@
    "nameEn": "I walk a little",
    "nameAr": "أمشي قليلًا",
    "summaryEn": "6 weeks · 4 walks a week · 10 to 35 minutes. For anyone already walking now and then.",
-   "summaryAr": "٦ أسابيع · ٤ مشيات أسبوعيًا · من ١٠ إلى ٣٥ دقيقة. لمن يمشي أحيانًا بالفعل.",
+   "summaryAr": "6 أسابيع · 4 مشيات أسبوعيًا · من 10 إلى 35 دقيقة. لمن يمشي أحيانًا بالفعل.",
    "weeks": [
     {
      "n": 1,
@@ -772,7 +772,7 @@
    "nameEn": "I walk most days",
    "nameAr": "أمشي معظم الأيام",
    "summaryEn": "4 weeks · 4 walks a week · 20 to 45 minutes. For anyone with a walking habit already.",
-   "summaryAr": "٤ أسابيع · ٤ مشيات أسبوعيًا · من ٢٠ إلى ٤٥ دقيقة. لمن لديه عادة مشي بالفعل.",
+   "summaryAr": "4 أسابيع · 4 مشيات أسبوعيًا · من 20 إلى 45 دقيقة. لمن لديه عادة مشي بالفعل.",
    "weeks": [
     {
      "n": 1,

@@ -21,6 +21,23 @@ No calorie counting, no weight promises, no numbers about the body. The app is a
 plan, not medical advice. The first-run health note asks anyone with a condition
 to check with a doctor before starting. Nothing here diagnoses or treats anything.
 
+## Typography
+Arabic is always drawn in **Almarai**, bundled in `assets/fonts/almarai`
+(Regular/Bold/ExtraBold plus the SIL OFL 1.1 licence). In Arabic the whole theme
+switches to Almarai so digits inside Arabic sentences match; in any other locale
+it stays as the fallback that picks up Arabic glyphs. Latin keeps the platform
+font. `test/screenshot_test.dart` renders the Arabic screen with the real font
+and asserts the resolved style is Almarai.
+
+## Monetisation
+- One unlock: the two longer plans. Product id `pro_lifetime` (one-time, Play,
+  App Store and RevenueCat must match), entitlement `pro`.
+- The first plan stays free. The paywall never appears on open: it appears after
+  the walker finishes two walks, or when they tap a locked plan.
+- Safe with no store side: without `RC_ANDROID_KEY` / `RC_IOS_KEY` billing stays
+  unconfigured and nothing is gated; an empty offering shows a message and a way
+  out rather than a dead button.
+
 ## Technical
 - Flutter, Riverpod, GoRouter, shared_preferences. Offline, no account, no ads.
 - Strings in English and Arabic, RTL-safe layouts.
