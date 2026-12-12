@@ -10,15 +10,12 @@ mkdir -p "$out"
 shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
 tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
-# Tap the first on-screen node whose text or description matches, so the walk
-# survives small layout changes. Falls back to coordinates when semantics are
-# not exposed.
-tap_text() {
-  local pattern="$1" fallback_x="$2" fallback_y="$3" wait="${4:-3}"
+# The first on-screen node whose text or description matches, printed as "x y".
+find_node() {
+  local pattern="$1"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-  local coords
-  coords=$(python3 - "$pattern" <<'PY'
+  python3 - "$pattern" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse('/tmp/ui.xml').getroot()
@@ -33,7 +30,28 @@ for node in root.iter('node'):
               (int(m.group(2)) + int(m.group(4))) // 2)
         break
 PY
-)
+}
+
+# A cold debug build on a slow emulator can take a minute to become tappable,
+# so wait for the node instead of tapping a screen that is still drawing.
+wait_node() {
+  local pattern="$1" limit="${2:-150}" t=0 coords
+  while [ "$t" -lt "$limit" ]; do
+    coords=$(find_node "$pattern")
+    if [ -n "$coords" ]; then
+      echo "'$pattern' is on screen after ${t}s"
+      return 0
+    fi
+    sleep 3
+    t=$((t + 3))
+  done
+  echo "'$pattern' never appeared"
+  return 1
+}
+
+tap_text() {
+  local pattern="$1" fallback_x="$2" fallback_y="$3" wait="${4:-3}" coords
+  coords=$(find_node "$pattern")
   if [ -n "$coords" ]; then
     echo "tap '$pattern' at $coords"
     adb shell input tap $coords || true
@@ -50,7 +68,10 @@ for s in window_animation_scale transition_animation_scale animator_duration_sca
   adb shell settings put global "$s" 0 || true
 done
 adb shell wm size || true
+# The stock launcher ANRs on a cold, slow emulator and covers the app with a
+# dialog. Our app does not need it.
 adb shell am force-stop com.google.android.apps.nexuslauncher || true
+# Arabic, the way someone here will run it. The framework restarts once.
 adb root >/dev/null 2>&1 || true
 sleep 2
 adb shell setprop persist.sys.locale ar-SA || true
@@ -68,29 +89,36 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 echo "launching"
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 || adb shell am start -W -n "$pkg/.MainActivity" || true
-sleep 14
+
+wait_node 'اختر مستواي|Choose my level' 240
 shot 01-first-screen
 
-# Intro, then the main screens. Coordinates are for a 1080x2400 emulator.
-tap_text 'اختر مستواي|Choose my level' 540 2195 4
+# The intro asks for a level first, then shows the disclaimer once.
+tap_text 'اختر مستواي|Choose my level' 540 2150 5
+wait_node 'أبدأ من الصفر|Start from zero' 90
 shot 02-levels
-tap_text 'أوافق|I understand|فهمت|Continue|متابعة' 540 1800 4
-shot 03-after-intro
+tap_text 'أبدأ من الصفر|Start from zero' 540 900 6
+wait_node 'فهمت|I understand' 90
+shot 03-disclaimer
+tap_text 'فهمت|I understand' 540 1800 6
 
-tap 900 2300 3; shot 04-today
-tap 540 2300 3; shot 05-plan
-tap 180 2300 3; shot 06-settings
-tap 900 2300 3
+# Today, the plan and the settings, in that order.
+wait_node 'اليوم|Today' 90
+shot 04-today
+tap_text '^الخطة$|^Plan$' 540 2300 5; shot 05-plan
+tap_text '^الإعدادات$|^Settings$' 180 2300 5; shot 06-settings
+tap_text '^اليوم$|^Today$' 900 2300 5
 
-# Today's walk: the stadium button, then the running timer.
-tap_text 'Start the walk|ابدأ المشي' 540 1980 5
+# Today's walk: start it, then pause it.
+wait_node 'ابدأ المشي|Start the walk' 90
+tap_text 'ابدأ المشي|Start the walk' 540 1980 6
 shot 07-walk
-tap 540 2150 3
+tap_text 'إيقاف مؤقت|Pause' 540 2150 4
 shot 08-walk-next
 
-# A locked plan, which should open the purchase screen.
-tap 540 2300 3
-tap 540 1100 4
+# The plan tab's first card, which should show the plan in full.
+tap_text '^الخطة$|^Plan$' 540 2300 5
+tap 540 1100 5
 shot 09-plan-or-paywall
 
 ls -la "$out"
