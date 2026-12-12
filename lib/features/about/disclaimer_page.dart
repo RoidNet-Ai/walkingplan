@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../paywall/paywall_page.dart';
 
 class DisclaimerPage extends ConsumerWidget {
   const DisclaimerPage({super.key});
@@ -25,8 +27,15 @@ class DisclaimerPage extends ConsumerWidget {
           if (!accepted)
             FilledButton(
               onPressed: () async {
+                final router = GoRouter.of(context);
+                final offer = ref.read(billingProvider).configured;
                 await ref.read(walkProvider.notifier).acceptDisclaimer();
-                if (context.mounted) context.go('/home');
+                router.go('/home');
+                // Last step of the intro: the unlock, once, with a way past it.
+                if (offer) {
+                  await router.push('/paywall',
+                      extra: const PaywallArgs(source: 'onboarding'));
+                }
               },
               child: Text(context.tr('disclaimerAccept')),
             ),

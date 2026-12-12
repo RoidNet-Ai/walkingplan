@@ -19,7 +19,6 @@ class WalkProgress {
     this.lastDoneAt = '',
     this.doneDates = const <String>[],
     this.totalMinutes = 0,
-    this.paywallShown = false,
   });
 
   final String themeCode; // system | light | dark
@@ -31,7 +30,6 @@ class WalkProgress {
   final String lastDoneAt; // yyyy-MM-dd
   final List<String> doneDates;
   final int totalMinutes;
-  final bool paywallShown;
 
   bool get hasPlan => levelId.isNotEmpty;
 
@@ -55,7 +53,6 @@ class WalkProgress {
     String? lastDoneAt,
     List<String>? doneDates,
     int? totalMinutes,
-    bool? paywallShown,
   }) =>
       WalkProgress(
         themeCode: themeCode ?? this.themeCode,
@@ -67,7 +64,6 @@ class WalkProgress {
         lastDoneAt: lastDoneAt ?? this.lastDoneAt,
         doneDates: doneDates ?? this.doneDates,
         totalMinutes: totalMinutes ?? this.totalMinutes,
-        paywallShown: paywallShown ?? this.paywallShown,
       );
 
   Map<String, dynamic> toJson() => {
@@ -80,7 +76,6 @@ class WalkProgress {
         'lastDoneAt': lastDoneAt,
         'doneDates': doneDates,
         'totalMinutes': totalMinutes,
-        'paywallShown': paywallShown,
       };
 
   static WalkProgress fromJson(Map<String, dynamic> j) => WalkProgress(
@@ -93,7 +88,6 @@ class WalkProgress {
         lastDoneAt: j['lastDoneAt'] as String? ?? '',
         doneDates: (j['doneDates'] as List? ?? const []).cast<String>(),
         totalMinutes: j['totalMinutes'] as int? ?? 0,
-        paywallShown: j['paywallShown'] as bool? ?? false,
       );
 }
 
@@ -158,11 +152,6 @@ class WalkNotifier extends Notifier<WalkProgress> {
   /// Picking up again: continue at [slot] instead of restarting the plan.
   Future<void> resumeAt(int slot) async {
     state = state.copyWith(nextSlot: slot < 0 ? 0 : slot);
-    await _save();
-  }
-
-  Future<void> markPaywallShown() async {
-    state = state.copyWith(paywallShown: true);
     await _save();
   }
 
