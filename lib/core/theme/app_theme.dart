@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../config/app_config.dart';
-
 class AppColors {
   static const Color seed = Color(0xFF3F7D58); // calm walking-path green
   static const Color _accentLight = Color(0xFF2E6B4A);

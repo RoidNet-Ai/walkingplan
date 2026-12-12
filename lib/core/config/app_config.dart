@@ -27,10 +27,14 @@ class AppConfig {
       'https://roidnet.com/links/app-privacy.html?utm_source=$packageSuffix';
   static String get termsOfUseUrl =>
       'https://roidnet.com/links/app-terms.html?utm_source=$packageSuffix';
+  static String get iqraUrl =>
+      'https://roidnet.com/links/iqra.html?utm_source=$packageSuffix';
   static String get ourAppsUrl =>
       'https://roidnet.com/links/apps.html?utm_source=$packageSuffix';
   static String get whatsappChannelUrl =>
       'https://roidnet.com/l/wa-channel/?utm_source=$packageSuffix';
+  static String get whatsapp =>
+      'https://wa.me/963933025098?utm_source=$packageSuffix';
   static const String roidnetUrl = 'https://roidnet.com/';
   static const String supportEmail = 'info@roidnet.com';
   static const String whatsappNumber = '+963933025098';
