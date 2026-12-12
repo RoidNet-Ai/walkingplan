@@ -7,55 +7,80 @@ pkg=com.roidnet.walkingplan
 out=build/emulator-shots
 mkdir -p "$out"
 
-shot() {
-  adb exec-out screencap -p > "$out/$1.png" || true
-  echo "captured $1"
-}
+shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
+tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
-tap() {
-  adb shell input tap "$1" "$2" || true
-  sleep "${3:-2}"
+# Tap the first on-screen node whose text or description matches, so the walk
+# survives small layout changes. Falls back to coordinates when semantics are
+# not exposed.
+tap_text() {
+  local pattern="$1" fallback_x="$2" fallback_y="$3" wait="${4:-3}"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  local coords
+  coords=$(python3 - "$pattern" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    sys.exit(0)
+pat = re.compile(sys.argv[1])
+for node in root.iter('node'):
+    text = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds') or '')
+    if text.strip() and pat.search(text) and m:
+        print((int(m.group(1)) + int(m.group(3))) // 2,
+              (int(m.group(2)) + int(m.group(4))) // 2)
+        break
+PY
+)
+  if [ -n "$coords" ]; then
+    echo "tap '$pattern' at $coords"
+    adb shell input tap $coords || true
+  else
+    echo "no node for '$pattern', tapping $fallback_x,$fallback_y"
+    adb shell input tap "$fallback_x" "$fallback_y" || true
+  fi
+  sleep "$wait"
 }
 
 echo "waiting for device"
 adb wait-for-device
-adb shell settings put global window_animation_scale 0 || true
-adb shell settings put global transition_animation_scale 0 || true
-adb shell settings put global animator_duration_scale 0 || true
+for s in window_animation_scale transition_animation_scale animator_duration_scale; do
+  adb shell settings put global "$s" 0 || true
+done
 adb shell wm size || true
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb shell settings put global anr_show_background 0 || true
 
 echo "installing"
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 echo "launching"
 adb shell am start -W -n "$pkg/.MainActivity" || true
-sleep 12
+sleep 14
 shot 01-first-screen
 
-# Walk the intro: the big button at the bottom of each step.
-tap 540 2250 3
-shot 02-second-step
-tap 540 2250 4
+# Intro, then the main screens. Coordinates are for a 1080x2400 emulator.
+tap_text 'Choose your level|اختر مستواك|ابدأ' 540 2150 4
+shot 02-levels
+tap_text 'Start|أوافق|موافق|Continue|متابعة|ابدأ' 540 2150 4
 shot 03-after-intro
 
-# Bottom navigation (RTL: today on the right, plan in the middle, settings left).
-tap 900 2260 3
-shot 04-today
-tap 540 2260 3
-shot 05-plan
-tap 180 2260 3
-shot 06-settings
-tap 900 2260 3
+tap 900 2300 3; shot 04-today
+tap 540 2300 3; shot 05-plan
+tap 180 2300 3; shot 06-settings
+tap 900 2300 3
 
-# Start today's walk: the stadium button near the bottom of the dial screen.
-tap 540 1900 4
+# Today's walk: the stadium button, then the running timer.
+tap_text 'Start the walk|ابدأ المشي' 540 1980 5
 shot 07-walk
-tap 540 2250 3
-shot 08-walk-later
+tap 540 2150 3
+shot 08-walk-next
 
-# The purchase screen, from a locked plan on the plan tab.
-tap 540 2260 3
-tap 540 1000 4
-shot 09-plan-locked
+# A locked plan, which should open the purchase screen.
+tap 540 2300 3
+tap 540 1100 4
+shot 09-plan-or-paywall
 
 ls -la "$out"
