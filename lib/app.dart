@@ -1,0 +1,152 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/billing/billing.dart';
+import 'core/l10n/strings.dart';
+import 'core/state/app_state.dart';
+import 'core/theme/app_theme.dart';
+import 'features/about/disclaimer_page.dart';
+import 'features/home/home_page.dart';
+import 'features/levels/levels_page.dart';
+import 'features/onboarding/onboarding_page.dart';
+import 'features/plan/plan_page.dart';
+import 'features/settings/settings_page.dart';
+import 'features/walk/walk_page.dart';
+
+final _router = GoRouter(
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _Shell(shell: shell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/home', builder: (_, _) => const HomePage()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/plan', builder: (_, _) => const PlanPage()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+        ]),
+      ],
+    ),
+    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
+    GoRoute(path: '/levels', builder: (_, _) => const LevelsPage()),
+    GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
+    GoRoute(
+      path: '/walk',
+      builder: (_, state) => WalkPage(args: state.extra as WalkArgs),
+    ),
+  ],
+);
+
+class WalkingPlanApp extends ConsumerWidget {
+  const WalkingPlanApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(walkProvider);
+    ref.watch(billingProvider); // starts billing; limits follow it
+    final mode = switch (progress.themeCode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    return MaterialApp.router(
+      routerConfig: _router,
+      onGenerateTitle: (ctx) => ctx.tr('appName'),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(Brightness.light),
+      darkTheme: AppTheme.build(Brightness.dark),
+      themeMode: mode,
+      locale: progress.localeCode == 'system' ? null : Locale(progress.localeCode),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => _FirstRunGate(child: child!),
+    );
+  }
+}
+
+/// Routes a first-time user through onboarding, the level picker and the
+/// health note once, in that order.
+class _FirstRunGate extends ConsumerWidget {
+  const _FirstRunGate({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(walkProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final loc = _router.routeInformationProvider.value.uri.path;
+      if (!progress.onboarded) {
+        if (loc != '/onboarding') _router.go('/onboarding');
+      } else if (!progress.hasPlan) {
+        if (loc != '/levels') _router.go('/levels');
+      } else if (!progress.disclaimerAccepted) {
+        if (loc != '/disclaimer') _router.go('/disclaimer');
+      }
+    });
+    return child;
+  }
+}
+
+class _Shell extends StatefulWidget {
+  const _Shell({required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  DateTime? _lastBack;
+  StatefulNavigationShell get shell => widget.shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (shell.currentIndex != 0) {
+          shell.goBranch(0);
+          return;
+        }
+        final now = DateTime.now();
+        if (_lastBack != null &&
+            now.difference(_lastBack!) < const Duration(seconds: 2)) {
+          SystemNavigator.pop();
+          return;
+        }
+        _lastBack = now;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text(context.tr('pressBackAgain'))));
+      },
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          destinations: [
+            NavigationDestination(
+                icon: const Icon(Icons.directions_walk_outlined),
+                selectedIcon: const Icon(Icons.directions_walk),
+                label: context.tr('tabToday')),
+            NavigationDestination(
+                icon: const Icon(Icons.calendar_view_week_outlined),
+                selectedIcon: const Icon(Icons.calendar_view_week),
+                label: context.tr('tabPlan')),
+            NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
+                label: context.tr('tabSettings')),
+          ],
+        ),
+      ),
+    );
+  }
+}
