@@ -57,7 +57,7 @@ echo "installing"
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 echo "launching"
-adb shell am start -W -n "$pkg/.MainActivity" || true
+adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 || adb shell am start -W -n "$pkg/.MainActivity" || true
 sleep 14
 shot 01-first-screen
 
