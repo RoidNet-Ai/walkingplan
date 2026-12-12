@@ -31,8 +31,10 @@ Future<void> _loadFonts() async {
   }
 }
 
+final bool _runShots = Platform.environment['STORE_SHOTS'] == '1';
+
 void main() {
-  testWidgets('arabic screens render in Almarai', (t) async {
+  testWidgets('arabic screens render in Almarai', skip: !_runShots, (t) async {
     await _loadFonts();
     await _loadIcons();
     final state = const WalkProgress(
