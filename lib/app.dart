@@ -75,7 +75,24 @@ class WalkingPlanApp extends ConsumerWidget {
       locale: progress.localeCode == 'system' ? null : Locale(progress.localeCode),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => _FirstRunGate(child: child!),
+      builder: (context, child) {
+        // The system bars take the app's own surface, so the page does not
+        // start inside a grey band that belongs to the system.
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final surface = Theme.of(context).scaffoldBackgroundColor;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: surface,
+            statusBarIconBrightness:
+                dark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: surface,
+            systemNavigationBarIconBrightness:
+                dark ? Brightness.light : Brightness.dark,
+          ),
+          child: _FirstRunGate(child: child!),
+        );
+      },
     );
   }
 }
