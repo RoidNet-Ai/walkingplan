@@ -26,10 +26,8 @@ class BillingConfig {
     return defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
   }
 
-  /// Store product ids follow com.roidnet.walkingplan.`<product>`. Matching is done
-  /// with "contains" because Google appends the base plan to subscription ids.
-  static const String monthly = 'pro_monthly';
-  static const String yearly = 'pro_yearly';
+  /// This app sells one thing: a one-time unlock of the two longer plans.
+  /// Product id (Play, App Store and RevenueCat must match):
   static const String lifetime = 'pro_lifetime';
 }
 

@@ -11,6 +11,7 @@ import 'features/about/disclaimer_page.dart';
 import 'features/home/home_page.dart';
 import 'features/levels/levels_page.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/paywall/paywall_page.dart';
 import 'features/plan/plan_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/walk/walk_page.dart';
@@ -36,6 +37,11 @@ final _router = GoRouter(
     GoRoute(path: '/levels', builder: (_, _) => const LevelsPage()),
     GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
     GoRoute(
+      path: '/paywall',
+      builder: (_, state) => PaywallPage(
+          args: state.extra as PaywallArgs? ?? const PaywallArgs()),
+    ),
+    GoRoute(
       path: '/walk',
       builder: (_, state) => WalkPage(args: state.extra as WalkArgs),
     ),
@@ -49,6 +55,11 @@ class WalkingPlanApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(walkProvider);
     ref.watch(billingProvider); // starts billing; limits follow it
+    final systemLang =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final lang =
+        progress.localeCode == 'system' ? systemLang : progress.localeCode;
+    final arabic = lang == 'ar';
     final mode = switch (progress.themeCode) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
@@ -58,8 +69,8 @@ class WalkingPlanApp extends ConsumerWidget {
       routerConfig: _router,
       onGenerateTitle: (ctx) => ctx.tr('appName'),
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(Brightness.light),
-      darkTheme: AppTheme.build(Brightness.dark),
+      theme: AppTheme.build(Brightness.light, arabic: arabic),
+      darkTheme: AppTheme.build(Brightness.dark, arabic: arabic),
       themeMode: mode,
       locale: progress.localeCode == 'system' ? null : Locale(progress.localeCode),
       supportedLocales: const [Locale('en'), Locale('ar')],

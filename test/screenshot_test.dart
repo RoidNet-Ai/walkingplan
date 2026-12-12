@@ -1,0 +1,70 @@
+// Renders the Arabic screens with the bundled Almarai font and writes PNGs:
+//   flutter test test/screenshot_test.dart --update-goldens
+// The goldens land in test/screenshots/ar/.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walkingplan/app.dart';
+import 'package:walkingplan/core/state/app_state.dart';
+
+Future<void> _loadIcons() async {
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await loader.load();
+}
+
+Future<void> _loadFonts() async {
+  for (final f in [
+    'Almarai-Regular.ttf',
+    'Almarai-Bold.ttf',
+    'Almarai-ExtraBold.ttf',
+  ]) {
+    final loader = FontLoader('Almarai')
+      ..addFont(rootBundle.load('assets/fonts/almarai/$f'));
+    await loader.load();
+  }
+}
+
+void main() {
+  testWidgets('arabic screens render in Almarai', (t) async {
+    await _loadFonts();
+    await _loadIcons();
+    final state = const WalkProgress(
+      onboarded: true,
+      disclaimerAccepted: true,
+      levelId: 'zero',
+      nextSlot: 3,
+      localeCode: 'ar',
+      lastDoneAt: '2026-12-11',
+    );
+    SharedPreferences.setMockInitialValues(
+        {'walkingplan_progress_v1': jsonEncode(state.toJson())});
+    final prefs = await SharedPreferences.getInstance();
+    final container =
+        ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
+    addTearDown(container.dispose);
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const WalkingPlanApp(),
+    ));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+
+    // The Arabic body text must resolve to Almarai, not the Latin default.
+    final element = t.element(find.textContaining('دقائق').first);
+    final style = DefaultTextStyle.of(element).style;
+    expect([style.fontFamily, ...?style.fontFamilyFallback], contains('Almarai'));
+
+    Directory('test/screenshots/ar').createSync(recursive: true);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('screenshots/ar/today.png'));
+  });
+}

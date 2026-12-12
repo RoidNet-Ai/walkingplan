@@ -15,6 +15,13 @@ class Strings {
     return value;
   }
 
+  /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة").
+  String minutes(int n) {
+    if (code != 'ar') return t('minutes', {'n': '$n'});
+    final unit = (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
+    return '$n $unit';
+  }
+
   static const Map<String, Map<String, String>> _table = {
     'en': {
       'appName': 'Walking Plan',
@@ -103,6 +110,23 @@ class Strings {
       'rate': 'Rate the app',
       'changeLevel': 'Change level',
       'totalWalks': '{n} walks done',
+      // paywall
+      'paywallTitle': 'Unlock the longer plans',
+      'paywallSub': 'You have done your first walks. The other two plans go further: 6 weeks and 4 weeks, with the same step-by-step days.',
+      'paywallB1': 'Two more plans, 40 more walks',
+      'paywallB2': 'Indoor and outdoor version for every walk',
+      'paywallB3': 'One payment, no subscription',
+      'paywallCta': 'Unlock all plans',
+      'paywallUnavailable': 'Plans are not available right now. Check your connection and try again.',
+      'paywallRestore': 'Restore purchase',
+      'paywallNotNow': 'Not now',
+      'paywallLegal': 'One-time purchase. Charged to your store account, no renewal.',
+      'paywallThanks': 'Unlocked. Thank you!',
+      'purchaseFailed': 'The purchase did not complete. You were not charged.',
+      'lockedTitle': 'One of the longer plans',
+      'lockedBody': 'This plan is part of the one-time unlock. Your first plan stays free.',
+      'unlockCta': 'See the unlock',
+      'lockedTag': 'Locked',
     },
     'ar': {
       'appName': 'خطة المشي',
@@ -185,6 +209,22 @@ class Strings {
       'rate': 'قيّم التطبيق',
       'changeLevel': 'تغيير المستوى',
       'totalWalks': '{n} مشية منجزة',
+      'paywallTitle': 'افتح الخطتين الأطول',
+      'paywallSub': 'أنجزت مشياتك الأولى. الخطتان الأخريان تذهبان أبعد: ٦ أسابيع و٤ أسابيع، بالطريقة نفسها يومًا بيوم.',
+      'paywallB1': 'خطتان إضافيتان، ٤٠ مشية أخرى',
+      'paywallB2': 'نسخة داخلية وخارجية لكل مشية',
+      'paywallB3': 'دفعة واحدة، بلا اشتراك',
+      'paywallCta': 'افتح كل الخطط',
+      'paywallUnavailable': 'الخطط غير متاحة الآن. تحقق من اتصالك وحاول مجددًا.',
+      'paywallRestore': 'استعادة الشراء',
+      'paywallNotNow': 'ليس الآن',
+      'paywallLegal': 'عملية شراء واحدة. يُخصم المبلغ من حساب المتجر، بلا تجديد.',
+      'paywallThanks': 'تم الفتح. شكرًا لك!',
+      'purchaseFailed': 'لم يكتمل الشراء. لم يُخصم أي مبلغ.',
+      'lockedTitle': 'إحدى الخطتين الأطول',
+      'lockedBody': 'هذه الخطة جزء من الفتح بدفعة واحدة. خطتك الأولى تبقى مجانية.',
+      'unlockCta': 'شاهد الفتح',
+      'lockedTag': 'مقفلة',
     },
   };
 }

@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
 import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
+import '../paywall/paywall_page.dart';
 import '../walk/walk_page.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -18,12 +20,29 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   bool _indoor = false;
   bool _missedDismissed = false;
+  bool _paywallScheduled = false;
 
   @override
   Widget build(BuildContext context) {
     final code = Localizations.localeOf(context).languageCode;
     final plans = ref.watch(plansProvider);
     final progress = ref.watch(walkProvider);
+    final billing = ref.watch(billingProvider);
+
+    // The unlock is offered after value, never on open: two walks finished,
+    // and only when billing is actually configured for this build.
+    if (billing.gating &&
+        !progress.paywallShown &&
+        progress.doneDates.length >= 2 &&
+        !_paywallScheduled) {
+      _paywallScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final router = GoRouter.of(context);
+        await ref.read(walkProvider.notifier).markPaywallShown();
+        router.push('/paywall',
+            extra: const PaywallArgs(source: 'after_first_walks'));
+      });
+    }
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('appName'))),
       body: plans.when(
@@ -144,7 +163,7 @@ class _TodayCard extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          context.tr('minutes', {'n': '${day.minutes}'}),
+          Strings.of(context).minutes(day.minutes),
           style: theme.textTheme.displayMedium
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
