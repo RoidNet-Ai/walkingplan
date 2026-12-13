@@ -214,6 +214,26 @@ jobs:
           print('The debug dex is unminified and answers presence completely.')
           PY
 
+      - name: Which artifact pulls ads, analytics and auth into the build
+        # The class list says what is compiled in. This says where it came from,
+        # which is the difference between "we depend on it" and "a dependency
+        # drags it in". The wrapper is not committed in this repo, so the one
+        # Flutter ships is used.
+        run: |
+          set +e
+          if [ ! -x android/gradlew ]; then
+            cp -r "$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper/." android/ 2>>audit/gradle-wrapper.log
+            chmod +x android/gradlew 2>>audit/gradle-wrapper.log
+          fi
+          ( cd android && ./gradlew --no-daemon :app:dependencies --configuration releaseRuntimeClasspath ) \
+            > audit/gradle-dependencies.log 2>&1
+          echo "gradle dependencies exit=$?"
+          echo "--- lines naming an ads, analytics, auth or billing artifact:"
+          grep -E '^[+\\|-].*(ads|firebase|play-services|revenuecat|billing|applovin|facebook|sentry|crashlytics|analytics)' \
+            audit/gradle-dependencies.log | sed 's/^[|+\\ -]*//' | sort -u | head -60
+          set -e
+          grep -q . audit/gradle-dependencies.log || echo "::warning::the dependency graph came back empty"
+
       - name: Hand back the evidence
         uses: actions/upload-artifact@v4
         with:
@@ -225,6 +245,8 @@ jobs:
             audit/sdk-classes.txt
             audit/apk-release-build.log
             audit/apk-debug-build.log
+            audit/gradle-dependencies.log
+            audit/manifest-candidates.txt
           retention-days: 7
           if-no-files-found: error
 
