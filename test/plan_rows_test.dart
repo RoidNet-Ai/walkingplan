@@ -110,7 +110,7 @@ void main() {
     await t.pumpWidget(UncontrolledProviderScope(
         container: container, child: const WalkingPlanApp()));
     await t.pump(const Duration(seconds: 1));
-    await t.pump(const Duration(seconds: 1));
+    await _waitForBank(t);
     await t.tap(find.text('الخطة'));
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
@@ -183,4 +183,17 @@ void planTitlesTest() {
         reason: 'these titles repeat the row length instead of naming the '
             'walk:\n${offenders.join('\n')}');
   });
+}
+
+/// Wait for the plan bank to arrive. The screen reads it through a
+/// FutureProvider, and inside a widget test the asset read only advances on the
+/// real event loop: pumping fake time alone does not complete it once the file
+/// is large enough, so the assertions used to run against a spinner. This
+/// alternates real time with a frame until the spinner is gone.
+Future<void> _waitForBank(WidgetTester t) async {
+  for (var i = 0; i < 40; i++) {
+    if (!t.any(find.byType(CircularProgressIndicator))) return;
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await t.pump();
+  }
 }
