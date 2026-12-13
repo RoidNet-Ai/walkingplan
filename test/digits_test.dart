@@ -29,6 +29,7 @@ void main() {
   test('no Arabic string in the table renders a Latin digit', () {
     final strings = Strings('ar');
     final offenders = <String>[];
+    expect(Strings.arabicTable.keys, isNotEmpty, reason: 'the subject of this test must not be empty, or it passes over nothing');
     for (final key in Strings.arabicTable.keys) {
       final rendered = strings.t(key, {
         'n': '1',
