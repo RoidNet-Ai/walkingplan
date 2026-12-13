@@ -4,9 +4,10 @@
 // right: an Arabic page and six Arabic dialogs shipped laid out LTR that way in a sibling app whose
 // home screen was correctly RTL.
 //
-// This guard holds the direction where it belongs, at the root, so a later refactor cannot move it
-// back down to a screen. It asserts nothing about individual pages on purpose: when the root sets
-// the direction, a per-page direction test cannot fail, and a test that cannot fail is not a guard.
+// The guard reads the app's own supportedLocales and holds it to them, so a product decision about
+// which languages ship cannot leave this test asserting a language the app no longer has. It
+// asserts nothing per page on purpose: when the root sets the direction, a per-page direction test
+// cannot fail, and a test that cannot fail is not a guard.
 
 import 'dart:convert';
 
@@ -18,8 +19,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walkingplan/app.dart';
 import 'package:walkingplan/core/state/app_state.dart';
 
-/// The direction a route opened from here would inherit: the Navigator's own context.
-Future<TextDirection> _rootDirection(WidgetTester tester, String localeCode) async {
+/// Right-to-left languages, as a set rather than a single case: the expected direction is derived
+/// from the locale, so it never has to be edited when the app's language list changes.
+const _rtl = {'ar', 'fa', 'he', 'ur'};
+
+Future<void> _pumpWith(WidgetTester tester, String localeCode) async {
   SharedPreferences.setMockInitialValues({
     'walkingplan_progress_v1': jsonEncode({
       'onboarded': true,
@@ -40,23 +44,29 @@ Future<TextDirection> _rootDirection(WidgetTester tester, String localeCode) asy
   ));
   await tester.pump(const Duration(seconds: 1));
   await tester.pump(const Duration(seconds: 1));
-  return Directionality.of(tester.element(find.byType(Navigator).first));
 }
 
 void main() {
-  testWidgets('the app root sets the direction above the navigator', (tester) async {
-    expect(
-      await _rootDirection(tester, 'ar'),
-      TextDirection.rtl,
-      reason: 'Arabic must reach the Navigator, not only the home screen',
-    );
-  });
+  testWidgets('the root resolves every locale it declares to that locale\'s direction',
+      (tester) async {
+    await _pumpWith(tester, 'en');
+    final declared = tester
+        .widget<MaterialApp>(find.byType(MaterialApp))
+        .supportedLocales
+        .map((l) => l.languageCode)
+        .toSet();
+    expect(declared, isNotEmpty,
+        reason: 'the app declares no supported locale, so there is nothing to hold it to');
 
-  testWidgets('the same root gives English its own direction', (tester) async {
-    expect(
-      await _rootDirection(tester, 'en'),
-      TextDirection.ltr,
-      reason: 'a root that always answers RTL would pass the Arabic case by accident',
-    );
+    for (final code in declared) {
+      await _pumpWith(tester, code);
+      final direction = Directionality.of(tester.element(find.byType(Navigator).first));
+      expect(
+        direction,
+        _rtl.contains(code) ? TextDirection.rtl : TextDirection.ltr,
+        reason: 'locale $code must reach the Navigator: a pushed route and a dialog both read '
+            'their direction from there, not from the screen that opens them',
+      );
+    }
   });
 }
