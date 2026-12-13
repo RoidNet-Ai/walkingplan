@@ -3,13 +3,22 @@ name: audit
 # Answers one question, from the build rather than from the source: what does
 # this app actually declare and actually link?
 #
-#   - the merged AndroidManifest that Gradle produces for release, which is what
-#     the store reads, not android/app/src/main/AndroidManifest.xml;
-#   - every SDK family present in the compiled dex, which is what "is the ads
-#     library really in the build" means, as opposed to "it is in pubspec".
+#   - the AndroidManifest that Gradle merges for release, which is what a store
+#     reads, not android/app/src/main/AndroidManifest.xml;
+#   - every purchase, ads, analytics, crash and auth SDK whose classes are
+#     compiled into the dex, which is what "the ads library is really in the
+#     build" means, as opposed to "it is in pubspec".
 #
-# It builds nothing that can be shipped: no APK is uploaded, only text dumps. It
-# does not touch signing, does not use a keystore, and cannot publish anything.
+# It uploads no APK. The release APK it builds falls back to debug signing when
+# no keystore is present, and a debug-signed artifact must never leave a build;
+# only text dumps are handed back.
+#
+# Two APKs are built on purpose. The release dex is minified by R8, so a class
+# that is present but stripped leaves no trace: presence there is strong
+# evidence, absence is weak. The debug dex is unminified, so it answers "is this
+# library compiled in" completely. Its manifest is not the answer to the
+# permission question, because debug adds INTERNET, which is why the release
+# manifest is the one parsed.
 on:
   workflow_dispatch:
 
@@ -34,41 +43,59 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Merged release manifest, straight from Gradle
+      - name: Build the release APK the manifest comes from
         run: |
           mkdir -p audit
-          cd android
-          ./gradlew --no-daemon :app:processReleaseManifest 2>&1 | tail -40 | tee ../audit/gradle-manifest.log
-          merged=$(find app/build/intermediates -name AndroidManifest.xml -path '*release*' | sort | tail -1)
-          echo "merged manifest: $merged"
-          if [ -z "$merged" ]; then
-            echo "::error::Gradle produced no release manifest to read"
+          set +e
+          flutter build apk --release --dart-define=RC_ANDROID_KEY="" --dart-define=RC_IOS_KEY="" \
+            > audit/apk-release-build.log 2>&1
+          rc=$?
+          set -e
+          echo "flutter build apk --release exit=$rc" | tee -a audit/apk-release-build.log
+          tail -25 audit/apk-release-build.log
+          if [ $rc -ne 0 ]; then
+            echo "::error::the release APK did not build, so there is no merged manifest to read"
             exit 1
           fi
-          cp "$merged" ../audit/AndroidManifest.release.xml
-          cp "$merged" ../audit/AndroidManifest.release.txt
-          echo "written: audit/AndroidManifest.release.xml"
+
+      - name: Build the debug APK for the unminified class list
+        run: |
+          set +e
+          flutter build apk --debug --dart-define=RC_ANDROID_KEY="" --dart-define=RC_IOS_KEY="" \
+            > audit/apk-debug-build.log 2>&1
+          rc=$?
+          set -e
+          echo "flutter build apk --debug exit=$rc" | tee -a audit/apk-debug-build.log
+          tail -15 audit/apk-debug-build.log
+          if [ $rc -ne 0 ]; then
+            echo "::warning::the debug APK did not build; the class list will be release-only"
+          fi
+
+      - name: Take the merged release manifest
+        run: |
+          merged=$(find build android/app/build -name AndroidManifest.xml -path '*release*' 2>/dev/null | sort | tail -1)
+          echo "merged release manifest: ${merged:-none found}" | tee audit/manifest-path.txt
+          if [ -z "$merged" ]; then
+            find build android/app/build -name AndroidManifest.xml 2>/dev/null | head -20 | tee -a audit/manifest-path.txt
+            echo "::error::Gradle produced no merged release manifest"
+            exit 1
+          fi
+          cp "$merged" audit/AndroidManifest.release.xml
 
       - name: What the merged manifest declares
         run: |
           python3 - <<'PY' | tee audit/manifest-summary.txt
           import xml.etree.ElementTree as ET
           A = 'http://schemas.android.com/apk/res/android'
-          t = ET.parse('audit/AndroidManifest.release.xml')
-          r = t.getroot()
+          r = ET.parse('audit/AndroidManifest.release.xml').getroot()
           print(f'package: {r.get("package")}')
           print(f'versionName: {r.get(f"{{{A}}}versionName")}  versionCode: {r.get(f"{{{A}}}versionCode")}')
           print('')
           print('permissions declared:')
-          for p in r.findall('uses-permission'):
-              print('  ' + str(p.get(f'{{{A}}}name')))
-          print('')
-          print('permissions granted by maxSdkVersion or tools:removal (declared above):')
           for p in r.iter():
               if p.tag in ('uses-permission', 'uses-permission-sdk-23', 'uses-permission-sdk-m'):
                   mx = p.get(f'{{{A}}}maxSdkVersion')
-                  if mx:
-                      print(f'  {p.get(f"{{{A}}}name")} maxSdkVersion={mx}')
+                  print('  ' + str(p.get(f'{{{A}}}name')) + (f'  maxSdkVersion={mx}' if mx else ''))
           print('')
           print('features:')
           for f in r.findall('uses-feature'):
@@ -76,7 +103,7 @@ jobs:
           print('')
           print('application flags:')
           app = r.find('application')
-          for k in ('allowBackup', 'debuggable', 'usesCleartextTraffic', 'label', 'icon', 'name'):
+          for k in ('allowBackup', 'debuggable', 'usesCleartextTraffic', 'label', 'icon', 'name', 'dataExtractionRules', 'fullBackupContent'):
               v = app.get(f'{{{A}}}{k}')
               if v is not None:
                   print(f'  {k}={v}')
@@ -84,53 +111,25 @@ jobs:
           print('components:')
           for kind in ('activity', 'activity-alias', 'service', 'receiver', 'provider'):
               for c in app.findall(kind):
-                  exported = c.get(f'{{{A}}}exported')
-                  name = c.get(f'{{{A}}}name')
-                  extras = []
+                  bits = [f'{kind}: {c.get(f"{{{A}}}name")}',
+                          f'exported={c.get(f"{{{A}}}exported")}']
                   if c.get(f'{{{A}}}authorities'):
-                      extras.append('authorities=' + c.get(f'{{{A}}}authorities'))
+                      bits.append('authorities=' + c.get(f'{{{A}}}authorities'))
                   for f in c.findall('intent-filter'):
                       actions = [a.get(f'{{{A}}}name') for a in f.findall('action')]
-                      extras.append('actions=' + ','.join(str(a) for a in actions))
-                  for f in c.findall('meta-data'):
-                      if 'firebase' in str(f.get(f'{{{A}}}name')).lower() or 'com.google' in str(f.get(f'{{{A}}}name')).lower():
-                          extras.append('meta=' + str(f.get(f'{{{A}}}name')))
-                  print(f'  {kind}: {name} exported={exported}' + ('  ' + ' '.join(extras) if extras else ''))
+                      bits.append('actions=' + ','.join(str(a) for a in actions))
+                  print('  ' + '  '.join(bits))
           PY
 
-      - name: Build a release APK to read the compiled class list
-        # The manifest above is the answer to the permission question. This step
-        # exists only so the dex can be read. If the project needs a keystore to
-        # build at all, this step records the failure instead of inventing one.
+      - name: Which SDK families are compiled into each dex set
         run: |
-          mkdir -p audit
-          set +e
-          flutter build apk --release --dart-define=RC_ANDROID_KEY="" --dart-define=RC_IOS_KEY="" \
-            > audit/apk-build.log 2>&1
-          rc=$?
-          set -e
-          echo "flutter build apk --release exit=$rc" | tee -a audit/apk-build.log
-          if [ $rc -ne 0 ]; then
-            echo "::warning::Release APK did not build; the SDK list below is unavailable. The merged manifest above still stands."
-          fi
-          tail -20 audit/apk-build.log
-
-      - name: Which SDK families are compiled into the dex
-        run: |
-          apk=build/app/outputs/apk/release/app-release.apk
-          if [ ! -f "$apk" ]; then
-            echo "no APK, so no class list: see audit/apk-build.log" | tee audit/sdk-classes.txt
-            exit 0
-          fi
-          rm -rf audit/dex && mkdir -p audit/dex
-          unzip -o -q "$apk" 'classes*.dex' -d audit/dex
-          ls -la audit/dex
           python3 - <<'PY' | tee audit/sdk-classes.txt
-          import glob, re, collections
+          import glob, re, os, zipfile, collections
           fams = {
             'com/android/billingclient': 'Google Play Billing',
             'com/android/vending/billing': 'Google Play Billing (AIDL)',
             'com/revenuecat': 'RevenueCat purchases',
+            'io/revenuecat': 'RevenueCat purchases (io)',
             'com/adapty': 'Adapty purchases',
             'com/google/android/gms/ads': 'Google Mobile Ads (AdMob)',
             'com/google/ads': 'Google Ads',
@@ -140,14 +139,13 @@ jobs:
             'com/ironsource': 'ironSource',
             'com/google/android/ump': 'Google UMP (consent)',
             'com/google/firebase/analytics': 'Firebase Analytics',
+            'com/google/android/gms/measurement': 'Google Analytics for Firebase',
             'com/google/firebase/crashlytics': 'Firebase Crashlytics',
             'com/google/firebase/remoteconfig': 'Firebase Remote Config',
             'com/google/firebase/messaging': 'Firebase Cloud Messaging',
             'com/google/firebase/perf': 'Firebase Performance',
             'com/google/firebase': 'Firebase (other)',
-            'com/google/android/gms/measurement': 'Google Analytics for Firebase',
             'com/google/android/gms/auth': 'Google Sign-In',
-            'com/google/android/gms/common': 'Google Play services (base)',
             'com/google/android/play/core': 'Play Core (in-app updates/reviews)',
             'com/facebook/login': 'Facebook Login',
             'com/facebook/appevents': 'Facebook App Events',
@@ -162,31 +160,36 @@ jobs:
             'com/mixpanel': 'Mixpanel',
             'com/segment': 'Segment',
             'com/superwall': 'Superwall',
-            'io/revenuecat': 'RevenueCat (io)',
             'com/stripe': 'Stripe',
-            'com/android/billing': 'Android billing (other)',
+            'io/flutter/plugins/inapppurchase': 'Flutter in_app_purchase',
+            'com/google/android/gms/tagmanager': 'Google Tag Manager',
           }
-          found = collections.Counter()
-          total_classes = 0
-          for dex in sorted(glob.glob('audit/dex/classes*.dex')):
-              data = open(dex, 'rb').read()
-              strings = set(re.findall(rb'[ -~]{6,}', data))
-              total_classes += len(strings)
-              text = b'\n'.join(strings).decode('ascii', 'replace')
-              for key, label in fams.items():
-                  if key in text:
-                      found[label] += text.count(key)
-          print(f'dex files read: {len(glob.glob("audit/dex/classes*.dex"))}')
-          print('')
-          if not found:
-              print('No known purchase, ads, analytics, crash or auth SDK package appears in the dex.')
-          else:
-              print('SDK families whose classes are compiled into this build:')
-              for label, n in sorted(found.items()):
-                  print(f'  {label}  (package references: {n})')
-          print('')
-          print('Absence here is evidence of absence in this build: a library that is')
-          print('declared in pubspec but not compiled in leaves no classes behind.')
+          apks = {'release': 'build/app/outputs/apk/release/app-release.apk',
+                  'debug': 'build/app/outputs/apk/debug/app-debug.apk'}
+          for label, apk in apks.items():
+              print(f'=== {label} APK: {apk}')
+              if not os.path.exists(apk):
+                  print('  not built, no class list\n')
+                  continue
+              with zipfile.ZipFile(apk) as z:
+                  dexes = [n for n in z.namelist() if re.fullmatch(r'classes\d*\.dex', n)]
+                  blobs = [z.read(n) for n in dexes]
+              print(f'  dex files: {", ".join(sorted(dexes))}')
+              found = collections.Counter()
+              for blob in blobs:
+                  strings = set(re.findall(rb'[ -~]{6,}', blob))
+                  text = b'\n'.join(strings).decode('ascii', 'replace')
+                  for key, name in fams.items():
+                      if key in text:
+                          found[name] += text.count(key)
+              if not found:
+                  print('  no known purchase, ads, analytics, crash or auth SDK package found')
+              for name, n in sorted(found.items()):
+                  print(f'  {name}  (package references: {n})')
+              print('')
+          print('Release dex is R8-minified: a class that is present but stripped')
+          print('leaves no trace, so presence is strong evidence and absence is weak.')
+          print('The debug dex is unminified and answers presence completely.')
           PY
 
       - name: Hand back the evidence
@@ -195,9 +198,21 @@ jobs:
           name: build-audit
           path: |
             audit/AndroidManifest.release.xml
+            audit/manifest-path.txt
             audit/manifest-summary.txt
             audit/sdk-classes.txt
-            audit/apk-build.log
-            audit/gradle-manifest.log
+            audit/apk-release-build.log
+            audit/apk-debug-build.log
           retention-days: 7
           if-no-files-found: error
+
+      - name: Say what this job did
+        run: |
+          {
+            echo "### Build audit, not a release"
+            echo ""
+            echo "- Merged release manifest, as Gradle produced it, plus a parsed permission and component list."
+            echo "- SDK families found in the compiled dex, release (minified) and debug (unminified)."
+            echo "- No APK is uploaded: the release APK here is debug-signed, and a debug-signed artifact must never leave a build."
+            echo "- Nothing was submitted or published."
+          } >> "$GITHUB_STEP_SUMMARY"
