@@ -79,6 +79,7 @@ class _WalkPageState extends State<WalkPage> {
       appBar: AppBar(
         title: Text(widget.args.title),
         leading: IconButton(
+          tooltip: context.tr('close'),
           icon: const Icon(Icons.close),
           onPressed: _stopEarly,
         ),

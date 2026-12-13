@@ -32,6 +32,7 @@ class PaywallPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.tr('paywallTitle')),
         leading: IconButton(
+          tooltip: context.tr('close'),
           icon: const Icon(Icons.close),
           onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
         ),
