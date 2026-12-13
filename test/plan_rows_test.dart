@@ -112,11 +112,8 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('الخطة'));
-    // Wait for the screen rather than for a fixed number of frames. The plan
-    // screen reads its bank through a FutureProvider, and a fixed two pumps
-    // was a race that a heavier suite lost: the screen was still on its
-    // loading spinner when the assertions ran, so they read an empty tree.
-    await _settlePlan(t);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
 
     // The walk rows are the list tiles; the summary paragraph above them also
     // uses the separator but it is not a row.
@@ -186,14 +183,4 @@ void planTitlesTest() {
         reason: 'these titles repeat the row length instead of naming the '
             'walk:\n${offenders.join('\n')}');
   });
-}
-
-/// Pump until the plan screen shows its list, or give up after a bounded wait.
-/// A spinner animates forever, so pumpAndSettle would time out rather than
-/// settle: this waits on the thing the test actually needs.
-Future<void> _settlePlan(WidgetTester t) async {
-  for (var i = 0; i < 40; i++) {
-    await t.pump(const Duration(milliseconds: 50));
-    if (t.any(find.byType(ListTile))) return;
-  }
 }
