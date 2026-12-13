@@ -1,0 +1,147 @@
+name: release
+
+# Builds a signed Android App Bundle and hands it back as an artifact. It does
+# not upload to Play and it does not submit anything: a human takes the bundle
+# from here.
+#
+# The signing key is never generated, replaced or fallen back on. If a secret is
+# missing the job stops before it builds anything and names what is missing,
+# because a debug-signed bundle that reaches a store cannot be undone: Play
+# locks the upload key to the first bundle it accepts.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'versionName to stamp into pubspec.yaml (for example 1.0.0). Leave empty to keep the repo value.'
+        required: false
+        type: string
+      version_code:
+        description: 'versionCode to stamp into pubspec.yaml. Leave empty to keep the repo value.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every signing secret must be present
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          [ -n "$RC_ANDROID" ] || missing="$missing RC_ANDROID_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Release stopped: missing repository secrets:$missing"
+            echo "Nothing was built. A bundle signed with the debug key must never exist,"
+            echo "so this job refuses to build at all until every secret is in place."
+            exit 1
+          fi
+          echo "all five secrets are present"
+
+      - name: Materialise the keystore and key.properties
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+          } > android/key.properties
+          keytool -list -keystore "$RUNNER_TEMP/upload-keystore.jks" \
+            -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Stamp the version when one was given
+        if: inputs.version_name != '' || inputs.version_code != ''
+        run: |
+          python3 - "${{ inputs.version_name }}" "${{ inputs.version_code }}" <<'PY'
+          import re, sys
+          name, code = sys.argv[1].strip(), sys.argv[2].strip()
+          p = 'pubspec.yaml'
+          s = open(p).read()
+          m = re.search(r'^version:\s*(\S+)\+(\d+)\s*$', s, re.M)
+          if not m:
+              sys.exit('pubspec.yaml has no version: line of the form x.y.z+N')
+          new_name = name or m.group(1)
+          new_code = code or m.group(2)
+          s = s[:m.start()] + f'version: {new_name}+{new_code}' + s[m.end():]
+          open(p, 'w').write(s)
+          print(f'version: {new_name}+{new_code}')
+          PY
+
+      - run: flutter pub get
+
+      - name: Build the bundle
+        env:
+          RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
+        run: |
+          flutter build appbundle --release \
+            --dart-define=RC_ANDROID_KEY="$RC_ANDROID" \
+            --dart-define=RC_IOS_KEY=""
+
+      - name: Prove the bundle is signed with the release key, not the debug key
+        run: |
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          test -f "$bundle" || { echo "::error::no bundle at $bundle"; exit 1; }
+          keytool -printcert -jarfile "$bundle" > "$RUNNER_TEMP/cert.txt"
+          cat "$RUNNER_TEMP/cert.txt"
+          if grep -qi "Android Debug" "$RUNNER_TEMP/cert.txt"; then
+            echo "::error::The bundle is signed with the debug key. Refusing to publish this artifact."
+            exit 1
+          fi
+          if [ -n "${{ secrets.ANDROID_CERT_SHA256 }}" ]; then
+            want=$(printf '%s' "${{ secrets.ANDROID_CERT_SHA256 }}" | tr -d ':' | tr 'A-F' 'a-f')
+            got=$(grep -i 'SHA256:' "$RUNNER_TEMP/cert.txt" | head -1 | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
+            if [ "$want" != "$got" ]; then
+              echo "::error::Certificate fingerprint does not match ANDROID_CERT_SHA256."
+              echo "expected $want"
+              echo "got      $got"
+              exit 1
+            fi
+            echo "certificate fingerprint matches the expected upload key"
+          fi
+
+      - name: Hand the bundle back
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Say what this job did and did not do
+        run: |
+          {
+            echo "### Signed bundle built, not published"
+            echo ""
+            echo "- Signed with the upload key from repository secrets, verified after the build."
+            echo "- Nothing was uploaded to Play and nothing was submitted."
+            echo "- Take the artifact, upload it to the Play Console yourself, and submit when you decide to."
+          } >> "$GITHUB_STEP_SUMMARY"
