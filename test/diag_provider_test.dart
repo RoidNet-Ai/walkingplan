@@ -35,6 +35,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
 
     // What the widget sees.
+    // ignore: avoid_print
     print('DIAG spinner after pumps=${t.any(find.byType(CircularProgressIndicator))}');
 
     // The provider's future, awaited with real async allowed.
@@ -43,25 +44,32 @@ void main() {
       await t.runAsync(() async {
         final levels = await container.read(plansProvider.future)
             .timeout(const Duration(seconds: 10));
-        print('DIAG provider resolved levels=${levels.length}');
+        // ignore: avoid_print
+    print('DIAG provider resolved levels=${levels.length}');
         done = true;
       });
     } catch (e) {
-      print('DIAG provider error: $e');
+      // ignore: avoid_print
+    print('DIAG provider error: $e');
     }
+    // ignore: avoid_print
     print('DIAG completed=$done');
+    // ignore: avoid_print
     print('DIAG spinner after runAsync=${t.any(find.byType(CircularProgressIndicator))}');
     await t.pump(const Duration(seconds: 1));
+    // ignore: avoid_print
     print('DIAG spinner after final pump=${t.any(find.byType(CircularProgressIndicator))}');
 
     // And the asset directly, for comparison.
     try {
       await t.runAsync(() async {
         final raw = await rootBundle.loadString('assets/plan/plans.json');
-        print('DIAG direct asset chars=${raw.length}');
+        // ignore: avoid_print
+    print('DIAG direct asset chars=${raw.length}');
       });
     } catch (e) {
-      print('DIAG direct asset error: $e');
+      // ignore: avoid_print
+    print('DIAG direct asset error: $e');
     }
   });
 }
