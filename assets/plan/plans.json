@@ -400,8 +400,8 @@
        "whyAr": "أنت تمشي قليلًا بالفعل، لذا تبدأ الخطة من مستواك لا من الصفر.",
        "outdoorEn": "Ten minutes out and back at talking pace.",
        "outdoorAr": "عشر دقائق ذهابًا وعودة بسرعة الكلام.",
-       "indoorEn": "Ten minutes: walk the whole home once, then again, and stop.",
-       "indoorAr": "عشر دقائق: امشِ البيت كلّه مرّة، ثم مرّة أخرى، وتوقّف."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 2,
@@ -413,8 +413,8 @@
        "whyAr": "يومان متتاليان هما كيف يتشكل أسبوعك.",
        "outdoorEn": "Same route as yesterday, same easy pace.",
        "outdoorAr": "الطريق نفسه كأمس، والسرعة السهلة نفسها.",
-       "indoorEn": "Walk in place by an open window for ten minutes.",
-       "indoorAr": "امشِ في مكانك عند نافذة مفتوحة عشر دقائق."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       },
       {
        "i": 3,
@@ -426,8 +426,8 @@
        "whyAr": "ثلاث مشيات قصيرة أفضل من مشية طويلة واحدة لبناء العادة.",
        "outdoorEn": "Pick a flat way out and back, no timer stress.",
        "outdoorAr": "اختر طريقًا مستويًا للخروج والعودة، بلا توتر من الوقت.",
-       "indoorEn": "Ten minutes of laps while a radio programme or a podcast plays.",
-       "indoorAr": "عشر دقائق لفّات وأنت تسمع برنامجًا في الراديو."
+       "indoorEn": "Walk in place while a favourite song plays.",
+       "indoorAr": "امشِ في مكانك بينما تُشغّل أغنية تحبها."
       },
       {
        "i": 4,
@@ -439,8 +439,8 @@
        "whyAr": "دقيقتان إضافيتان هذا الأسبوع تُبقي الخطوة صغيرة بما يكفي للاستمرار.",
        "outdoorEn": "Add two minutes in the middle of the walk.",
        "outdoorAr": "أضف دقيقتين في وسط المشي.",
-       "indoorEn": "Twelve minutes: three laps, then one minute marching in place, and repeat.",
-       "indoorAr": "اثنتا عشرة دقيقة: ثلاث لفّات، ثم دقيقة مشي في المكان، وأعد."
+       "indoorEn": "Indoor loop: one lap around each room, then start again.",
+       "indoorAr": "دائرة داخلية: لفّة حول كل غرفة، ثم ابدأ من جديد."
       }
      ]
     },
@@ -459,8 +459,8 @@
        "whyAr": "إن كانت الجملة صعبة، فالسرعة عالية أكثر من اللازم لهذا الأسبوع.",
        "outdoorEn": "Say one full sentence every few minutes.",
        "outdoorAr": "قل جملة كاملة كل بضع دقائق.",
-       "indoorEn": "Walk and read a page of a book out loud to yourself for twelve minutes.",
-       "indoorAr": "امشِ واقرأ صفحة من كتاب بصوت مسموع اثنتي عشرة دقيقة."
+       "indoorEn": "Stairs, if you have them: up and down once, then walk flat.",
+       "indoorAr": "السلالم إن وُجدت: صعود ونزول مرة، ثم مشي مستوٍ."
       },
       {
        "i": 2,
@@ -472,8 +472,8 @@
        "whyAr": "ساعة ثابتة تجعل المشي تلقائيًا.",
        "outdoorEn": "Walk at the same hour as today.",
        "outdoorAr": "امشِ في الساعة نفسها كاليوم.",
-       "indoorEn": "The same hour as yesterday, the same hallway, twelve minutes.",
-       "indoorAr": "الساعة نفسها كأمس، والممرّ نفسه، اثنتا عشرة دقيقة."
+       "indoorEn": "Walk in place during a phone call or an episode.",
+       "indoorAr": "امشِ في مكانك خلال مكالمة أو حلقة من مسلسل."
       },
       {
        "i": 3,
@@ -485,8 +485,8 @@
        "whyAr": "أربع مشيات، لا واحدة منها شاقة، هي البداية التي تريدها الخطة.",
        "outdoorEn": "Twelve easy minutes, then stop.",
        "outdoorAr": "اثنتا عشرة دقيقة سهلة، ثم توقف.",
-       "indoorEn": "Twelve easy minutes walking between the kitchen and the front door.",
-       "indoorAr": "اثنتا عشرة دقيقة مريحة بين المطبخ والباب."
+       "indoorEn": "Small steps, slow: walk the room counting your breaths.",
+       "indoorAr": "خطوات صغيرة وبطيئة: امشِ الغرفة وأنت تعدّ أنفاسك."
       },
       {
        "i": 4,
@@ -498,8 +498,8 @@
        "whyAr": "خمس عشرة دقيقة منتصف مريح، وليست اختبارًا.",
        "outdoorEn": "Fifteen minutes on a route you know well.",
        "outdoorAr": "خمس عشرة دقيقة على طريق تعرفه جيدًا.",
-       "indoorEn": "Fifteen minutes of indoor laps at the pace of a slow conversation.",
-       "indoorAr": "خمس عشرة دقيقة لفّات في البيت بسرعة حديث هادئ."
+       "indoorEn": "Stand up and walk every time an ad or a page ends.",
+       "indoorAr": "قف وامشِ كلما انتهى إعلان أو صفحة."
       }
      ]
     },
@@ -518,8 +518,8 @@
        "whyAr": "السرعة المتساوية تُنهي المشي بجهد أقل من البداية السريعة.",
        "outdoorEn": "Start slower than you feel like, then hold it.",
        "outdoorAr": "ابدأ أبطأ مما تشعر به، ثم حافظ عليه.",
-       "indoorEn": "Fifteen minutes, and the first lap is the slowest of them all.",
-       "indoorAr": "خمس عشرة دقيقة، واللفّة الأولى هي أبطأ اللفّات."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 2,
@@ -531,8 +531,8 @@
        "whyAr": "منحدر صغير يضيف قوة دون إضافة دقائق.",
        "outdoorEn": "Walk up the mildest hill you know, once.",
        "outdoorAr": "اصعد أخف تل تعرفه، مرة واحدة.",
-       "indoorEn": "Stairs once at the start, then fifteen minutes flat around the home.",
-       "indoorAr": "السلّم مرّة في البداية، ثم خمس عشرة دقيقة على المستوي في البيت."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       },
       {
        "i": 3,
@@ -544,8 +544,8 @@
        "whyAr": "النسخة البديلة هي ما يمنع تحول اليوم الفائت إلى أسبوع فائت.",
        "outdoorEn": "Use the indoor version and keep the fifteen minutes.",
        "outdoorAr": "استخدم النسخة الداخلية واحتفظ بالخمس عشرة دقيقة.",
-       "indoorEn": "The indoor day: fifteen minutes from room to room, in the same order every lap.",
-       "indoorAr": "يوم البيت: خمس عشرة دقيقة من غرفة إلى غرفة، بالترتيب نفسه في كل لفّة."
+       "indoorEn": "Walk in place while a favourite song plays.",
+       "indoorAr": "امشِ في مكانك بينما تُشغّل أغنية تحبها."
       },
       {
        "i": 4,
@@ -557,8 +557,8 @@
        "whyAr": "ثلاث دقائق أكثر، وما زال بسرعة الكلام.",
        "outdoorEn": "Eighteen minutes; turn back at nine.",
        "outdoorAr": "ثماني عشرة دقيقة؛ ارجع عند التاسعة.",
-       "indoorEn": "Eighteen minutes: nine around the main room, nine walking in place.",
-       "indoorAr": "ثماني عشرة دقيقة: تسع حول الغرفة الكبرى، وتسع مشيًا في المكان."
+       "indoorEn": "Indoor loop: one lap around each room, then start again.",
+       "indoorAr": "دائرة داخلية: لفّة حول كل غرفة، ثم ابدأ من جديد."
       }
      ]
     },
@@ -577,8 +577,8 @@
        "whyAr": "مشي الصباح أسهل في الالتزام من المسائي عند أكثر الناس.",
        "outdoorEn": "Walk before breakfast if you can.",
        "outdoorAr": "امشِ قبل الفطور إن أمكن.",
-       "indoorEn": "Before breakfast: eighteen minutes of hallway laps with the window open.",
-       "indoorAr": "قبل الفطور: ثماني عشرة دقيقة لفّات في الممرّ والنافذة مفتوحة."
+       "indoorEn": "Stairs, if you have them: up and down once, then walk flat.",
+       "indoorAr": "السلالم إن وُجدت: صعود ونزول مرة، ثم مشي مستوٍ."
       },
       {
        "i": 2,
@@ -590,8 +590,8 @@
        "whyAr": "المشي بصحبة أحد هو مشي تحضر من أجله.",
        "outdoorEn": "Invite someone for the same eighteen minutes.",
        "outdoorAr": "ادعُ أحدهم للدقائق الثماني عشرة نفسها.",
-       "indoorEn": "Eighteen minutes walking the flat with someone beside you, talking.",
-       "indoorAr": "ثماني عشرة دقيقة تمشي فيها البيت ومعك أحد إلى جانبك تتحدثان."
+       "indoorEn": "Walk in place during a phone call or an episode.",
+       "indoorAr": "امشِ في مكانك خلال مكالمة أو حلقة من مسلسل."
       },
       {
        "i": 3,
@@ -603,8 +603,8 @@
        "whyAr": "بلغت المنتصف، ولم يشعر شيء بأنه تدريب.",
        "outdoorEn": "Keep today flat and easy.",
        "outdoorAr": "اجعل اليوم مستويًا وسهلًا.",
-       "indoorEn": "Eighteen minutes, flat and easy: no stairs and no counting today.",
-       "indoorAr": "ثماني عشرة دقيقة مستوية ومريحة: بلا سلّم وبلا عدّ اليوم."
+       "indoorEn": "Small steps, slow: walk the room counting your breaths.",
+       "indoorAr": "خطوات صغيرة وبطيئة: امشِ الغرفة وأنت تعدّ أنفاسك."
       },
       {
        "i": 4,
@@ -616,8 +616,8 @@
        "whyAr": "عشرون دقيقة هي الهدف اليومي الذي تذكره معظم إرشادات المشي.",
        "outdoorEn": "Twenty minutes at a comfortable pace.",
        "outdoorAr": "عشرون دقيقة بسرعة مريحة.",
-       "indoorEn": "Twenty minutes: one lap of every room, ten times over.",
-       "indoorAr": "عشرون دقيقة: لفّة في كل غرفة، عشر مرّات."
+       "indoorEn": "Stand up and walk every time an ad or a page ends.",
+       "indoorAr": "قف وامشِ كلما انتهى إعلان أو صفحة."
       }
      ]
     },
@@ -636,8 +636,8 @@
        "whyAr": "طريق جديد يضيف متعة دون إضافة جهد.",
        "outdoorEn": "Take a loop you have not tried, flat if possible.",
        "outdoorAr": "خذ مسارًا لم تجربه، مستويًا إن أمكن.",
-       "indoorEn": "Twenty minutes on a route through every room, in a new order today.",
-       "indoorAr": "عشرون دقيقة على مسار يمرّ بكل غرفة، بترتيب جديد اليوم."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 2,
@@ -649,8 +649,8 @@
        "whyAr": "مشية بطيئة عن قصد تمنع الخطة من أن تصبح ضغطًا.",
        "outdoorEn": "Walk slower than usual for the same twenty minutes.",
        "outdoorAr": "امشِ أبطأ من المعتاد للدقائق العشرين نفسها.",
-       "indoorEn": "Twenty minutes slower than usual, and the only aim today is to finish.",
-       "indoorAr": "عشرون دقيقة أبطأ من المعتاد، وهدف اليوم أن تُتمّ فقط."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       },
       {
        "i": 3,
@@ -662,8 +662,8 @@
        "whyAr": "هذه أكبر قفزة في الخطة، وهي خمس دقائق فقط.",
        "outdoorEn": "Twenty-five minutes; half out, half back.",
        "outdoorAr": "خمس وعشرون دقيقة؛ نصفها ذهاب ونصفها عودة.",
-       "indoorEn": "Twenty-five minutes indoors: five laps, a short rest, then five more.",
-       "indoorAr": "خمس وعشرون دقيقة في البيت: خمس لفّات، وراحة قصيرة، ثم خمس أخرى."
+       "indoorEn": "Walk in place while a favourite song plays.",
+       "indoorAr": "امشِ في مكانك بينما تُشغّل أغنية تحبها."
       },
       {
        "i": 4,
@@ -675,8 +675,8 @@
        "whyAr": "يجب أن يبقى النفس هادئًا بما يكفي للحديث طوال الطريق.",
        "outdoorEn": "Check your breathing every five minutes.",
        "outdoorAr": "افحص نفسك كل خمس دقائق.",
-       "indoorEn": "Twenty-five minutes with a hum every five, and stop if the humming gets hard.",
-       "indoorAr": "خمس وعشرون دقيقة ودَندِنة كلّ خمس، وتوقّف إن صعُبت الدندنة."
+       "indoorEn": "Indoor loop: one lap around each room, then start again.",
+       "indoorAr": "دائرة داخلية: لفّة حول كل غرفة، ثم ابدأ من جديد."
       },
       {
        "i": 5,
@@ -688,8 +688,8 @@
        "whyAr": "عطلة نهاية الأسبوع هي حين تناسب المشيات الأطول دون تغيير يومك.",
        "outdoorEn": "Walk somewhere you enjoy looking at.",
        "outdoorAr": "امشِ في مكان تحب النظر إليه.",
-       "indoorEn": "Twenty-five minutes walking to each window in turn, in daylight.",
-       "indoorAr": "خمس وعشرون دقيقة تمشي إلى كل نافذة على الترتيب، في ضوء النهار."
+       "indoorEn": "Stairs, if you have them: up and down once, then walk flat.",
+       "indoorAr": "السلالم إن وُجدت: صعود ونزول مرة، ثم مشي مستوٍ."
       }
      ]
     },
@@ -708,8 +708,8 @@
        "whyAr": "تكرار المسافة هو كيف تصبح عادية.",
        "outdoorEn": "Same twenty-five minutes as day one of this week.",
        "outdoorAr": "الدقائق الخمس والعشرون نفسها كأول يوم من هذا الأسبوع.",
-       "indoorEn": "The same twenty-five minutes as the first day of this week, in the same order of rooms.",
-       "indoorAr": "الدقائق الخمس والعشرون نفسها كأول يوم في هذا الأسبوع، وبالترتيب نفسه للغرف."
+       "indoorEn": "Walk in place during a phone call or an episode.",
+       "indoorAr": "امشِ في مكانك خلال مكالمة أو حلقة من مسلسل."
       },
       {
        "i": 2,
@@ -721,8 +721,8 @@
        "whyAr": "ثلاثون دقيقة هي أعلى ما تنصح به الإرشادات للبالغين، وأنت قريب.",
        "outdoorEn": "Thirty minutes, easy the whole way.",
        "outdoorAr": "ثلاثون دقيقة، بسهولة طوال الطريق.",
-       "indoorEn": "Thirty minutes indoors: six blocks of five minutes, one lap of the home in each.",
-       "indoorAr": "ثلاثون دقيقة في البيت: ستّ دفعات من خمس دقائق، لفّة في البيت في كل دفعة."
+       "indoorEn": "Small steps, slow: walk the room counting your breaths.",
+       "indoorAr": "خطوات صغيرة وبطيئة: امشِ الغرفة وأنت تعدّ أنفاسك."
       },
       {
        "i": 3,
@@ -734,8 +734,8 @@
        "whyAr": "نصف ساعة تحافظ عليها أفضل من ساعة تفعلها مرة.",
        "outdoorEn": "Same route, same hour, same pace.",
        "outdoorAr": "الطريق نفسه، والساعة نفسها، والسرعة نفسها.",
-       "indoorEn": "Thirty minutes at the same hour as yesterday, in the same hallway.",
-       "indoorAr": "ثلاثون دقيقة في الساعة نفسها كأمس، وفي الممرّ نفسه."
+       "indoorEn": "Stand up and walk every time an ad or a page ends.",
+       "indoorAr": "قف وامشِ كلما انتهى إعلان أو صفحة."
       },
       {
        "i": 4,
@@ -747,8 +747,8 @@
        "whyAr": "النسخة الداخلية موجودة حتى لا يقرر الطقس عنك.",
        "outdoorEn": "If it rains, walk indoors for the same thirty.",
        "outdoorAr": "إن أمطرت، امشِ في الداخل للثلاثين نفسها.",
-       "indoorEn": "The rain version: thirty minutes with the window open and one lap every two minutes.",
-       "indoorAr": "نسخة المطر: ثلاثون دقيقة والنافذة مفتوحة، ولفّة كلّ دقيقتين."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 5,
@@ -760,8 +760,8 @@
        "whyAr": "بدأت بعشر دقائق. هذه خمس وثلاثون، وما زالت سهلة.",
        "outdoorEn": "Thirty-five minutes at talking pace, then stop and enjoy it.",
        "outdoorAr": "خمس وثلاثون دقيقة بسرعة الكلام، ثم توقف واستمتع.",
-       "indoorEn": "Thirty-five minutes indoors, and the last five of them slow.",
-       "indoorAr": "خمس وثلاثون دقيقة في البيت، وآخر خمس منها بطيئة."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       }
      ]
     }
@@ -789,8 +789,8 @@
        "whyAr": "أنت تمشي معظم الأيام، لذا تبدأ الخطة من مسافة حقيقية.",
        "outdoorEn": "Twenty minutes at a pace you can hold.",
        "outdoorAr": "عشرون دقيقة بسرعة تستطيع الحفاظ عليها.",
-       "indoorEn": "Twenty minutes of laps at the pace you would keep outside.",
-       "indoorAr": "عشرون دقيقة لفّات بالسرعة التي تحفظها في الخارج."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 2,
@@ -802,8 +802,8 @@
        "whyAr": "تكرار الطريق يجعلك تلاحظ سرعتك بدل التنقل.",
        "outdoorEn": "Walk the same way as yesterday and keep it even.",
        "outdoorAr": "امشِ الطريق نفسه كأمس وحافظ على انتظامه.",
-       "indoorEn": "The same indoor route as yesterday, same order, same pace.",
-       "indoorAr": "المسار الداخلي نفسه كأمس، والترتيب نفسه، والسرعة نفسها."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       },
       {
        "i": 3,
@@ -815,8 +815,8 @@
        "whyAr": "خمس دقائق هي الخطوة الأسبوعية، لا عشر.",
        "outdoorEn": "Add five minutes in the middle of the walk.",
        "outdoorAr": "أضف خمس دقائق في وسط المشي.",
-       "indoorEn": "Twenty-five minutes, and the extra five go in the middle as a lap of the whole home.",
-       "indoorAr": "خمس وعشرون دقيقة، والخمس الزائدة في الوسط بلفّة في البيت كلّه."
+       "indoorEn": "Walk in place while a favourite song plays.",
+       "indoorAr": "امشِ في مكانك بينما تُشغّل أغنية تحبها."
       },
       {
        "i": 4,
@@ -828,8 +828,8 @@
        "whyAr": "الجهد الثابت أفضل من سريع-ثم-توقف لبناء التحمل.",
        "outdoorEn": "Start slower than you feel like, hold it to the end.",
        "outdoorAr": "ابدأ أبطأ مما تشعر به، وحافظ عليه حتى النهاية.",
-       "indoorEn": "Twenty-five minutes steady from the first step, with no fast start indoors either.",
-       "indoorAr": "خمس وعشرون دقيقة بوتيرة ثابتة من أول خطوة، وبلا بداية سريعة هنا أيضًا."
+       "indoorEn": "Indoor loop: one lap around each room, then start again.",
+       "indoorAr": "دائرة داخلية: لفّة حول كل غرفة، ثم ابدأ من جديد."
       }
      ]
     },
@@ -848,8 +848,8 @@
        "whyAr": "منحدر واحد أسبوعيًا يضيف قوة دون صالة رياضية.",
        "outdoorEn": "Take the mild hill you know, once, mid-walk.",
        "outdoorAr": "خذ التل اللطيف الذي تعرفه، مرة، في وسط المشي.",
-       "indoorEn": "Stairs twice in the middle of twenty-five minutes, walking flat either side of them.",
-       "indoorAr": "السلّم مرّتين في وسط خمس وعشرين دقيقة، ومشيٌ مستوٍ قبلها وبعدها."
+       "indoorEn": "Stairs, if you have them: up and down twice, then walk flat.",
+       "indoorAr": "السلالم إن وُجدت: صعود ونزول مرتين، ثم مشي مستوٍ."
       },
       {
        "i": 2,
@@ -861,8 +861,8 @@
        "whyAr": "ثلاثون دقيقة هي الهدف اليومي للبالغين؛ اليوم أول مرة.",
        "outdoorEn": "Thirty minutes, half out and half back.",
        "outdoorAr": "ثلاثون دقيقة، نصفها ذهاب ونصفها عودة.",
-       "indoorEn": "Thirty minutes: fifteen to the far window and fifteen back, on repeat.",
-       "indoorAr": "ثلاثون دقيقة: خمس عشرة إلى أبعد نافذة وخمس عشرة عودة، وأعد."
+       "indoorEn": "Walk in place during a phone call or an episode.",
+       "indoorAr": "امشِ في مكانك خلال مكالمة أو حلقة من مسلسل."
       },
       {
        "i": 3,
@@ -874,8 +874,8 @@
        "whyAr": "في هذا الطول، يهم انتظام السرعة أكثر من زيادتها.",
        "outdoorEn": "Say a full sentence every five minutes.",
        "outdoorAr": "قل جملة كاملة كل خمس دقائق.",
-       "indoorEn": "Thirty minutes, and one full sentence out loud every five of them.",
-       "indoorAr": "ثلاثون دقيقة، وجملة كاملة بصوت مسموع كلّ خمس منها."
+       "indoorEn": "Small steps, slow: walk the room counting your breaths.",
+       "indoorAr": "خطوات صغيرة وبطيئة: امشِ الغرفة وأنت تعدّ أنفاسك."
       },
       {
        "i": 4,
@@ -887,8 +887,8 @@
        "whyAr": "النسخة الداخلية هي ما يمنع يوم طقس سيئ من كسر الأسبوع.",
        "outdoorEn": "If going out fails, walk indoors for the same thirty.",
        "outdoorAr": "إن تعذر الخروج، امشِ في الداخل للثلاثين نفسها.",
-       "indoorEn": "If you cannot go out: thirty minutes, every room once every ten minutes.",
-       "indoorAr": "إن تعذّر الخروج: ثلاثون دقيقة، كلّ غرفة مرّة كلّ عشر دقائق."
+       "indoorEn": "Stand up and walk every time an ad or a page ends.",
+       "indoorAr": "قف وامشِ كلما انتهى إعلان أو صفحة."
       }
      ]
     },
@@ -907,8 +907,8 @@
        "whyAr": "ساعة ثابتة تزيل القرار اليومي.",
        "outdoorEn": "Walk at the same time as yesterday.",
        "outdoorAr": "امشِ في الوقت نفسه كأمس.",
-       "indoorEn": "The same hour as yesterday, thirty minutes, curtains open.",
-       "indoorAr": "الساعة نفسها كأمس، ثلاثون دقيقة، والستائر مفتوحة."
+       "indoorEn": "Hallway laps: walk the length of your home and back, on repeat.",
+       "indoorAr": "لفّات في الممر: امشِ طول بيتك وارجع، وأعد."
       },
       {
        "i": 2,
@@ -920,8 +920,8 @@
        "whyAr": "خمس أخرى، وما زال بسرعة الكلام.",
        "outdoorEn": "Thirty-five minutes; turn back at half.",
        "outdoorAr": "خمس وثلاثون دقيقة؛ ارجع عند المنتصف.",
-       "indoorEn": "Thirty-five minutes indoors: eighteen minutes one way through the home, then back.",
-       "indoorAr": "خمس وثلاثون دقيقة في البيت: ثماني عشرة دقيقة في اتجاه، ثم عودة."
+       "indoorEn": "March in place by an open window.",
+       "indoorAr": "امشِ في مكانك بجانب نافذة مفتوحة."
       },
       {
        "i": 3,
@@ -933,8 +933,8 @@
        "whyAr": "مسار جديد يُبقي المشي الأطول ممتعًا.",
        "outdoorEn": "Try a route you have not walked, flat if possible.",
        "outdoorAr": "جرّب طريقًا لم تمشِه، مستويًا إن أمكن.",
-       "indoorEn": "Thirty-five minutes on a new indoor loop, with the rooms in reverse order.",
-       "indoorAr": "خمس وثلاثون دقيقة على مسار داخلي جديد، والغرف بترتيب معكوس."
+       "indoorEn": "Walk in place while a favourite song plays.",
+       "indoorAr": "امشِ في مكانك بينما تُشغّل أغنية تحبها."
       },
       {
        "i": 4,
@@ -946,8 +946,8 @@
        "whyAr": "رفيق المشي يجعل الأيام الأطول تمر أسرع.",
        "outdoorEn": "Ask someone to join for the full thirty-five.",
        "outdoorAr": "اطلب من أحدهم المشاركة في الخمس والثلاثين كاملة.",
-       "indoorEn": "Thirty-five minutes with someone walking the rooms beside you.",
-       "indoorAr": "خمس وثلاثون دقيقة ومعك أحد يمشي في الغرف إلى جانبك."
+       "indoorEn": "Indoor loop: one lap around each room, then start again.",
+       "indoorAr": "دائرة داخلية: لفّة حول كل غرفة، ثم ابدأ من جديد."
       }
      ]
     },
@@ -966,8 +966,8 @@
        "whyAr": "أربعون دقيقة جزء جيد من أسبوعك يُصرف جيدًا.",
        "outdoorEn": "Forty minutes at a pace you can speak at.",
        "outdoorAr": "أربعون دقيقة بسرعة تسمح بالكلام.",
-       "indoorEn": "Forty minutes indoors: four blocks of ten minutes, one room for each block.",
-       "indoorAr": "أربعون دقيقة في البيت: أربع دفعات من عشر دقائق، وكلّ دفعة في غرفة."
+       "indoorEn": "Stairs, if you have them: up and down twice, then walk flat.",
+       "indoorAr": "السلالم إن وُجدت: صعود ونزول مرتين، ثم مشي مستوٍ."
       },
       {
        "i": 2,
@@ -979,8 +979,8 @@
        "whyAr": "الدقائق الخمس الأولى تحدد المشي كله.",
        "outdoorEn": "Walk the first five minutes slower than usual.",
        "outdoorAr": "امشِ الدقائق الخمس الأولى أبطأ من المعتاد.",
-       "indoorEn": "Forty minutes, and the first five indoors slower than the rest.",
-       "indoorAr": "أربعون دقيقة، وأول خمس في البيت أبطأ من الباقي."
+       "indoorEn": "Walk in place during a phone call or an episode.",
+       "indoorAr": "امشِ في مكانك خلال مكالمة أو حلقة من مسلسل."
       },
       {
        "i": 3,
@@ -992,8 +992,8 @@
        "whyAr": "عطلة نهاية الأسبوع تحمل أطول مشية لأنها تتسع لها.",
        "outdoorEn": "Walk somewhere you like looking at.",
        "outdoorAr": "امشِ في مكان تحب النظر إليه.",
-       "indoorEn": "Forty minutes walking to each window and back, watching the weather change.",
-       "indoorAr": "أربعون دقيقة تمشي إلى كل نافذة وترجع، وتشاهد الطقس يتغيّر."
+       "indoorEn": "Small steps, slow: walk the room counting your breaths.",
+       "indoorAr": "خطوات صغيرة وبطيئة: امشِ الغرفة وأنت تعدّ أنفاسك."
       },
       {
        "i": 4,
@@ -1005,8 +1005,8 @@
        "whyAr": "بدأت بعشرين وتنتهي بخمس وأربعين، خمس دقائق في كل مرة.",
        "outdoorEn": "Forty-five minutes, easy start, steady middle, easy end.",
        "outdoorAr": "خمس وأربعون دقيقة، بداية سهلة ووسط ثابت ونهاية سهلة.",
-       "indoorEn": "Forty-five minutes indoors: ten easy, a steady middle, five slow at the end.",
-       "indoorAr": "خمس وأربعون دقيقة في البيت: عشر سهلة، ووسط ثابت، وخمس بطيئة في النهاية."
+       "indoorEn": "Stand up and walk every time an ad or a page ends.",
+       "indoorAr": "قف وامشِ كلما انتهى إعلان أو صفحة."
       }
      ]
     }
