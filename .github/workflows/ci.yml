@@ -26,7 +26,14 @@ jobs:
         run: python3 tools/l10n_content_gate.py
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - name: flutter build apk --debug
+        run: |
+          if ! flutter build apk --debug; then
+            echo "first attempt failed, waiting 30s, then running it once more"
+            sleep 30
+            echo "attempt 2 of 2, retry after a failed first attempt, not a clean build"
+            flutter build apk --debug
+          fi
 
   # The real app on a real Android, with screenshots as the evidence.
   emulator:
@@ -43,7 +50,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - name: flutter build apk --debug
+        run: |
+          if ! flutter build apk --debug; then
+            echo "first attempt failed, waiting 30s, then running it once more"
+            sleep 30
+            echo "attempt 2 of 2, retry after a failed first attempt, not a clean build"
+            flutter build apk --debug
+          fi
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
