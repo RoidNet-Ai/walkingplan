@@ -1,0 +1,203 @@
+name: audit
+
+# Answers one question, from the build rather than from the source: what does
+# this app actually declare and actually link?
+#
+#   - the merged AndroidManifest that Gradle produces for release, which is what
+#     the store reads, not android/app/src/main/AndroidManifest.xml;
+#   - every SDK family present in the compiled dex, which is what "is the ads
+#     library really in the build" means, as opposed to "it is in pubspec".
+#
+# It builds nothing that can be shipped: no APK is uploaded, only text dumps. It
+# does not touch signing, does not use a keystore, and cannot publish anything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Merged release manifest, straight from Gradle
+        run: |
+          mkdir -p audit
+          cd android
+          ./gradlew --no-daemon :app:processReleaseManifest 2>&1 | tail -40 | tee ../audit/gradle-manifest.log
+          merged=$(find app/build/intermediates -name AndroidManifest.xml -path '*release*' | sort | tail -1)
+          echo "merged manifest: $merged"
+          if [ -z "$merged" ]; then
+            echo "::error::Gradle produced no release manifest to read"
+            exit 1
+          fi
+          cp "$merged" ../audit/AndroidManifest.release.xml
+          cp "$merged" ../audit/AndroidManifest.release.txt
+          echo "written: audit/AndroidManifest.release.xml"
+
+      - name: What the merged manifest declares
+        run: |
+          python3 - <<'PY' | tee audit/manifest-summary.txt
+          import xml.etree.ElementTree as ET
+          A = 'http://schemas.android.com/apk/res/android'
+          t = ET.parse('audit/AndroidManifest.release.xml')
+          r = t.getroot()
+          print(f'package: {r.get("package")}')
+          print(f'versionName: {r.get(f"{{{A}}}versionName")}  versionCode: {r.get(f"{{{A}}}versionCode")}')
+          print('')
+          print('permissions declared:')
+          for p in r.findall('uses-permission'):
+              print('  ' + str(p.get(f'{{{A}}}name')))
+          print('')
+          print('permissions granted by maxSdkVersion or tools:removal (declared above):')
+          for p in r.iter():
+              if p.tag in ('uses-permission', 'uses-permission-sdk-23', 'uses-permission-sdk-m'):
+                  mx = p.get(f'{{{A}}}maxSdkVersion')
+                  if mx:
+                      print(f'  {p.get(f"{{{A}}}name")} maxSdkVersion={mx}')
+          print('')
+          print('features:')
+          for f in r.findall('uses-feature'):
+              print(f'  {f.get(f"{{{A}}}name")} required={f.get(f"{{{A}}}required")}')
+          print('')
+          print('application flags:')
+          app = r.find('application')
+          for k in ('allowBackup', 'debuggable', 'usesCleartextTraffic', 'label', 'icon', 'name'):
+              v = app.get(f'{{{A}}}{k}')
+              if v is not None:
+                  print(f'  {k}={v}')
+          print('')
+          print('components:')
+          for kind in ('activity', 'activity-alias', 'service', 'receiver', 'provider'):
+              for c in app.findall(kind):
+                  exported = c.get(f'{{{A}}}exported')
+                  name = c.get(f'{{{A}}}name')
+                  extras = []
+                  if c.get(f'{{{A}}}authorities'):
+                      extras.append('authorities=' + c.get(f'{{{A}}}authorities'))
+                  for f in c.findall('intent-filter'):
+                      actions = [a.get(f'{{{A}}}name') for a in f.findall('action')]
+                      extras.append('actions=' + ','.join(str(a) for a in actions))
+                  for f in c.findall('meta-data'):
+                      if 'firebase' in str(f.get(f'{{{A}}}name')).lower() or 'com.google' in str(f.get(f'{{{A}}}name')).lower():
+                          extras.append('meta=' + str(f.get(f'{{{A}}}name')))
+                  print(f'  {kind}: {name} exported={exported}' + ('  ' + ' '.join(extras) if extras else ''))
+          PY
+
+      - name: Build a release APK to read the compiled class list
+        # The manifest above is the answer to the permission question. This step
+        # exists only so the dex can be read. If the project needs a keystore to
+        # build at all, this step records the failure instead of inventing one.
+        run: |
+          mkdir -p audit
+          set +e
+          flutter build apk --release --dart-define=RC_ANDROID_KEY="" --dart-define=RC_IOS_KEY="" \
+            > audit/apk-build.log 2>&1
+          rc=$?
+          set -e
+          echo "flutter build apk --release exit=$rc" | tee -a audit/apk-build.log
+          if [ $rc -ne 0 ]; then
+            echo "::warning::Release APK did not build; the SDK list below is unavailable. The merged manifest above still stands."
+          fi
+          tail -20 audit/apk-build.log
+
+      - name: Which SDK families are compiled into the dex
+        run: |
+          apk=build/app/outputs/apk/release/app-release.apk
+          if [ ! -f "$apk" ]; then
+            echo "no APK, so no class list: see audit/apk-build.log" | tee audit/sdk-classes.txt
+            exit 0
+          fi
+          rm -rf audit/dex && mkdir -p audit/dex
+          unzip -o -q "$apk" 'classes*.dex' -d audit/dex
+          ls -la audit/dex
+          python3 - <<'PY' | tee audit/sdk-classes.txt
+          import glob, re, collections
+          fams = {
+            'com/android/billingclient': 'Google Play Billing',
+            'com/android/vending/billing': 'Google Play Billing (AIDL)',
+            'com/revenuecat': 'RevenueCat purchases',
+            'com/adapty': 'Adapty purchases',
+            'com/google/android/gms/ads': 'Google Mobile Ads (AdMob)',
+            'com/google/ads': 'Google Ads',
+            'com/facebook/ads': 'Meta Audience Network',
+            'com/applovin': 'AppLovin',
+            'com/unity3d/ads': 'Unity Ads',
+            'com/ironsource': 'ironSource',
+            'com/google/android/ump': 'Google UMP (consent)',
+            'com/google/firebase/analytics': 'Firebase Analytics',
+            'com/google/firebase/crashlytics': 'Firebase Crashlytics',
+            'com/google/firebase/remoteconfig': 'Firebase Remote Config',
+            'com/google/firebase/messaging': 'Firebase Cloud Messaging',
+            'com/google/firebase/perf': 'Firebase Performance',
+            'com/google/firebase': 'Firebase (other)',
+            'com/google/android/gms/measurement': 'Google Analytics for Firebase',
+            'com/google/android/gms/auth': 'Google Sign-In',
+            'com/google/android/gms/common': 'Google Play services (base)',
+            'com/google/android/play/core': 'Play Core (in-app updates/reviews)',
+            'com/facebook/login': 'Facebook Login',
+            'com/facebook/appevents': 'Facebook App Events',
+            'com/appsflyer': 'AppsFlyer',
+            'com/adjust/sdk': 'Adjust',
+            'io/sentry': 'Sentry',
+            'com/bugsnag': 'Bugsnag',
+            'com/microsoft/appcenter': 'App Center',
+            'io/branch': 'Branch',
+            'com/onesignal': 'OneSignal',
+            'com/amplitude': 'Amplitude',
+            'com/mixpanel': 'Mixpanel',
+            'com/segment': 'Segment',
+            'com/superwall': 'Superwall',
+            'io/revenuecat': 'RevenueCat (io)',
+            'com/stripe': 'Stripe',
+            'com/android/billing': 'Android billing (other)',
+          }
+          found = collections.Counter()
+          total_classes = 0
+          for dex in sorted(glob.glob('audit/dex/classes*.dex')):
+              data = open(dex, 'rb').read()
+              strings = set(re.findall(rb'[ -~]{6,}', data))
+              total_classes += len(strings)
+              text = b'\n'.join(strings).decode('ascii', 'replace')
+              for key, label in fams.items():
+                  if key in text:
+                      found[label] += text.count(key)
+          print(f'dex files read: {len(glob.glob("audit/dex/classes*.dex"))}')
+          print('')
+          if not found:
+              print('No known purchase, ads, analytics, crash or auth SDK package appears in the dex.')
+          else:
+              print('SDK families whose classes are compiled into this build:')
+              for label, n in sorted(found.items()):
+                  print(f'  {label}  (package references: {n})')
+          print('')
+          print('Absence here is evidence of absence in this build: a library that is')
+          print('declared in pubspec but not compiled in leaves no classes behind.')
+          PY
+
+      - name: Hand back the evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-audit
+          path: |
+            audit/AndroidManifest.release.xml
+            audit/manifest-summary.txt
+            audit/sdk-classes.txt
+            audit/apk-build.log
+            audit/gradle-manifest.log
+          retention-days: 7
+          if-no-files-found: error
