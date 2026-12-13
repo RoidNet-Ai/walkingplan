@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import 'walk_clock.dart';
 
 class WalkArgs {
   const WalkArgs({required this.minutes, required this.title});
@@ -20,10 +21,17 @@ class WalkPage extends StatefulWidget {
   State<WalkPage> createState() => _WalkPageState();
 }
 
-class _WalkPageState extends State<WalkPage> {
+class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
   Timer? _timer;
   int _elapsed = 0;
   bool _paused = false;
+  bool _rang = false;
+
+  /// When the running stretch began, and what earlier stretches banked. The
+  /// elapsed time is derived from these and the wall clock, so a suspended app
+  /// catches up instead of quietly losing the minutes it was asleep.
+  DateTime? _runningSince;
+  Duration _banked = Duration.zero;
 
   int get _target => widget.args.minutes * 60;
   int get _remaining => (_target - _elapsed).clamp(0, _target);
@@ -32,20 +40,61 @@ class _WalkPageState extends State<WalkPage> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_paused || _finished) return;
-      setState(() => _elapsed++);
-      if (_finished) {
-        _timer?.cancel();
-        HapticFeedback.mediumImpact();
-      }
-    });
+    WidgetsBinding.instance.addObserver(this);
+    _runningSince = DateTime.now();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _sync());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back from the background is exactly when a tick counter is short.
+    if (state == AppLifecycleState.resumed) _sync();
+  }
+
+  void _sync() {
+    if (!mounted) return;
+    final elapsed = elapsedSeconds(
+      runningSince: _runningSince,
+      banked: _banked,
+      now: DateTime.now(),
+    );
+    if (elapsed != _elapsed) setState(() => _elapsed = elapsed);
+    if (_finished) {
+      _timer?.cancel();
+      if (!_rang) {
+        _rang = true;
+        HapticFeedback.mediumImpact();
+      }
+    }
+  }
+
+  void _togglePause() {
+    final now = DateTime.now();
+    if (_paused) {
+      setState(() {
+        _runningSince = now;
+        _paused = false;
+      });
+      _sync();
+      return;
+    }
+    setState(() {
+      final since = _runningSince;
+      if (since != null) {
+        final live = now.difference(since);
+        if (!live.isNegative) _banked += live;
+      }
+      _runningSince = null;
+      _paused = true;
+    });
+    _sync();
   }
 
   String _fmt(int seconds) {
@@ -162,7 +211,7 @@ class _WalkPageState extends State<WalkPage> {
                 )
               else ...[
                 FilledButton(
-                  onPressed: () => setState(() => _paused = !_paused),
+                  onPressed: _togglePause,
                   child: Text(
                       _paused ? context.tr('walkResume') : context.tr('walkPause')),
                 ),
