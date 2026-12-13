@@ -39,6 +39,10 @@ Future<void> _pumpWith(WidgetTester tester, String localeCode) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(UncontrolledProviderScope(
+  // A key per language: pumpWidget reuses State when the widget type matches, so without this the
+  // second language would be read through the first one's state and the case would pass without
+  // ever running in its own locale. Keep it when you add a third locale.
+    key: ValueKey(localeCode),
     container: container,
     child: const WalkingPlanApp(),
   ));
