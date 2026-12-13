@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,6 +108,13 @@ void main() {
     t.view.physicalSize = const Size(1500, 2600);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
+    // Warm the asset cache with real async work. The screen reads its bank
+    // through a FutureProvider, and inside a widget test the asset read only
+    // completes on the real event loop: pumping fake time is not enough once
+    // the file grows, so the screen was still on its spinner when the
+    // assertions ran. runAsync does the real await first, then the provider
+    // resolves from the cache.
+    await t.runAsync(() => rootBundle.loadString('assets/plan/plans.json'));
     await t.pumpWidget(UncontrolledProviderScope(
         container: container, child: const WalkingPlanApp()));
     await t.pump(const Duration(seconds: 1));
