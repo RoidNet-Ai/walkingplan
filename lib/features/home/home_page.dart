@@ -10,6 +10,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/walk_history.dart';
 import '../walk/walk_page.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -126,11 +127,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _indoor ? context.tr('outdoorTitle') : context.tr('cantGoOut')),
             );
             return LayoutBuilder(builder: (context, box) {
-              // A phone turned sideways has less height than the dial wants.
-              // There the page scrolls rather than clipping, because a screen
-              // that will not lay out in landscape is the complaint people
-              // leave one star for.
-              if (box.maxHeight < 560) {
+              // A phone turned sideways has less height than the dial wants,
+              // and so does a small phone with the two-week strip on it. There
+              // the page scrolls rather than clipping, because a screen that
+              // will not lay out in landscape is the complaint people leave one
+              // star for.
+              if (box.maxHeight < 660) {
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                   child: Column(
@@ -143,7 +145,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                       title,
                       const SizedBox(height: 8),
                       body,
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
+                      WalkHistoryStrip(doneDates: progress.doneDates),
+                      const SizedBox(height: 14),
                       start,
                       const SizedBox(height: 4),
                       toggle,
@@ -158,12 +162,22 @@ class _HomePageState extends ConsumerState<HomePage> {
                   children: [
                     kicker,
                     const Spacer(),
-                    dial,
+                    _Dial(
+                      minutes: slot.day.minutes,
+                      done: progress.doneDates.length,
+                      total: slots.length,
+                      pace: slot.day.pace == 'easy'
+                          ? context.tr('paceEasy')
+                          : context.tr('paceSteady'),
+                      maxSize: box.maxHeight * 0.34,
+                    ),
                     const SizedBox(height: 22),
                     title,
                     const SizedBox(height: 10),
                     body,
                     const Spacer(),
+                    WalkHistoryStrip(doneDates: progress.doneDates),
+                    const SizedBox(height: 18),
                     start,
                     const SizedBox(height: 6),
                     toggle,
@@ -201,6 +215,7 @@ class _Dial extends StatelessWidget {
     required this.done,
     required this.total,
     required this.pace,
+    this.maxSize,
   });
 
   final int minutes;
@@ -208,11 +223,16 @@ class _Dial extends StatelessWidget {
   final int total;
   final String pace;
 
+  /// A short screen gives the dial less room rather than letting the column
+  /// overflow: the two-week strip added height the dial used to take.
+  final double? maxSize;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final size = math.min(
-        math.min(MediaQuery.sizeOf(context).width * 0.82, 330.0),
+        math.min(MediaQuery.sizeOf(context).width * 0.82,
+            math.min(330.0, maxSize ?? 330.0)),
         MediaQuery.sizeOf(context).height * 0.40);
     final progress = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
     return SizedBox(

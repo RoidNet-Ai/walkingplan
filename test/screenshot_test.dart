@@ -45,6 +45,16 @@ void main() {
       nextSlot: 3,
       localeCode: 'ar',
       lastDoneAt: '2026-12-11',
+      // A few finished walks, so the two-week strip shows a pattern rather
+      // than an empty row in the store shot.
+      doneDates: [
+        '2026-12-01',
+        '2026-12-03',
+        '2026-12-05',
+        '2026-12-07',
+        '2026-12-09',
+        '2026-12-11',
+      ],
     );
     SharedPreferences.setMockInitialValues(
         {'walkingplan_progress_v1': jsonEncode(state.toJson())});
