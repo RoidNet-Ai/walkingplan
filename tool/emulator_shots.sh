@@ -121,4 +121,15 @@ tap_text '^الخطة$|^Plan$' 540 2300 5
 tap 540 1100 5
 shot 09-plan-or-paywall
 
+# Landscape: a one-star review of the app this replaces says it only ran in
+# portrait and turned upside down. Rotate the device, capture today's screen
+# sideways, then rotate back so nothing after this depends on it.
+tap_text '^اليوم$|^Today$' 900 2300 4
+adb shell settings put system accelerometer_rotation 0 || true
+adb shell settings put system user_rotation 1 || true
+sleep 4
+shot 10-landscape-today
+adb shell settings put system user_rotation 0 || true
+sleep 3
+
 ls -la "$out"
