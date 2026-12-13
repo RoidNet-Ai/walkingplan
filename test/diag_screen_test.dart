@@ -1,6 +1,4 @@
-// Temporary diagnostic, branch only. It builds the app the way the failing
-// tests do and prints every rendered string, so the screen that actually
-// appears is named instead of guessed.
+// Temporary diagnostic, branch only. Is the bank slow, or stuck?
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +9,7 @@ import 'package:walkingplan/app.dart';
 import 'package:walkingplan/core/state/app_state.dart';
 
 void main() {
-  testWidgets('diag: what the home screen actually renders', (t) async {
+  testWidgets('diag: does the bank ever arrive', (t) async {
     const state = WalkProgress(
       onboarded: true,
       disclaimerAccepted: true,
@@ -31,24 +29,25 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(UncontrolledProviderScope(
         container: container, child: const WalkingPlanApp()));
-    await t.pump(const Duration(seconds: 1));
-    await t.pump(const Duration(seconds: 1));
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 200; i++) {
       await t.pump(const Duration(milliseconds: 100));
+      if (i % 20 == 0) {
+        final texts = t
+            .widgetList<Text>(find.byType(Text))
+            .map((w) => w.data ?? '')
+            .where((d) => d.trim().isNotEmpty)
+            .length;
+        // ignore: avoid_print
+        print('DIAG t=${(i + 1) * 100}ms texts=$texts '
+            'spinner=${t.any(find.byType(CircularProgressIndicator))}');
+      }
+      if (!t.any(find.byType(CircularProgressIndicator))) {
+        // ignore: avoid_print
+        print('DIAG resolved at ${(i + 1) * 100}ms');
+        break;
+      }
     }
-
-    final texts = t
-        .widgetList<Text>(find.byType(Text))
-        .map((w) => w.data ?? '')
-        .where((d) => d.trim().isNotEmpty)
-        .toList();
     // ignore: avoid_print
-    print('DIAG widget count=${texts.length}');
-    for (final s in texts.take(25)) {
-      // ignore: avoid_print
-      print('DIAG text: ${s.length > 60 ? s.substring(0, 60) : s}');
-    }
-    // ignore: avoid_print
-    print('DIAG spinner=${t.any(find.byType(CircularProgressIndicator))}');
+    print('DIAG final spinner=${t.any(find.byType(CircularProgressIndicator))}');
   });
 }
