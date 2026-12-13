@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 /// Outdoors identity: coral and deep green, big round shapes, numbers as the
 /// hero. Daylight, movement, open air.
@@ -43,6 +44,17 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         foregroundColor: dark ? AppColors.cream : AppColors.ink,
         elevation: 0,
+        // A transparent AppBar makes Flutter guess the bar is dark and draw
+        // white status icons, which vanish on the sand ground. Say it
+        // explicitly so the icons follow the page, not the guess.
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness:
+              dark ? Brightness.light : Brightness.dark,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
