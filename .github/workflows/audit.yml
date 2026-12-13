@@ -72,15 +72,37 @@ jobs:
           fi
 
       - name: Take the merged release manifest
+        # The app module only. A first version of this took the last path that
+        # matched *release* and handed back url_launcher's own manifest, which
+        # is a plugin's declaration, not the app's. Every candidate is listed
+        # and the chosen one has to be the app package.
         run: |
-          merged=$(find build android/app/build -name AndroidManifest.xml -path '*release*' 2>/dev/null | sort | tail -1)
-          echo "merged release manifest: ${merged:-none found}" | tee audit/manifest-path.txt
+          find build android/app/build -name AndroidManifest.xml -path '*release*' 2>/dev/null \
+            | sort | tee audit/manifest-candidates.txt
+          merged=$(grep -E '^build/app/|^android/app/build/' audit/manifest-candidates.txt | tail -1)
+          echo "chosen: ${merged:-none}" | tee -a audit/manifest-path.txt
           if [ -z "$merged" ]; then
-            find build android/app/build -name AndroidManifest.xml 2>/dev/null | head -20 | tee -a audit/manifest-path.txt
-            echo "::error::Gradle produced no merged release manifest"
+            echo "::error::Gradle produced no merged release manifest for the app module"
             exit 1
           fi
           cp "$merged" audit/AndroidManifest.release.xml
+          python3 - <<'PY2'
+          import re, sys, xml.etree.ElementTree as ET
+          A = 'http://schemas.android.com/apk/res/android'
+          root = ET.parse('audit/AndroidManifest.release.xml').getroot()
+          pkg = root.get('package') or ''
+          app_id = ''
+          for line in open('android/app/build.gradle.kts'):
+              m = re.search(r'applicationId\s*=\s*"([^"]+)"', line)
+              if m:
+                  app_id = m.group(1)
+          print(f'manifest package: {pkg}   applicationId: {app_id}')
+          if app_id and pkg != app_id:
+              sys.exit(f'::error::that manifest is for {pkg}, not for {app_id}')
+          perms = [p.get(f'{{{A}}}name') for p in root.iter()
+                   if p.tag in ('uses-permission', 'uses-permission-sdk-23')]
+          print(f'permissions in it: {len(perms)}')
+          PY2
 
       - name: What the merged manifest declares
         run: |
