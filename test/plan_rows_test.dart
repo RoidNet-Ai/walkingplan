@@ -28,6 +28,8 @@ final _arRow = RegExp(r'^[٠-٩]+ (دقيقة|دقائق) · \S');
 final _enRow = RegExp(r'^[0-9]+ min · \S');
 
 void main() {
+  planTitlesTest();
+
   test('every plan row carries its unit, in both languages', () {
     final ar = Strings('ar');
     final en = Strings('en');
@@ -129,5 +131,56 @@ void main() {
       expect(_arRow.hasMatch(row), isTrue,
           reason: 'a row on the plan screen has no unit: $row');
     }
+  });
+}
+
+// A row already states the length with its unit, so a title that only restates
+// the length says nothing twice. ١٥ دقيقة · خمس عشرة دقيقة was the frame that
+// showed it: the label was dead weight from the day the unit moved in front.
+const _numberWords = [
+  'إحدى', 'اثنتا', 'اثنتي', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني',
+  'تسع', 'عشر', 'عشرة', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'واحدة',
+];
+const _unitWords = ['دقيقة', 'دقائق', 'دقيقتان'];
+const _connectors = ['و', 'من', 'إلى'];
+
+const _englishNumbers = {
+  'ten', 'twelve', 'fifteen', 'eighteen', 'twenty', 'twenty-five',
+  'thirty', 'thirty-five', 'forty', 'twenty five',
+};
+
+bool _onlyRestatesLength(String ar, String en) {
+  var rest = ar.replaceAll(RegExp(r'[\u064B-\u0652]'), '');
+  for (final w in [..._numberWords, ..._unitWords, ..._connectors]) {
+    rest = rest.replaceAll(w, '');
+  }
+  rest = rest.replaceAll(RegExp(r'\s+'), '');
+  final arabic = rest.length < 3;
+  final english = _englishNumbers.contains(en.trim().toLowerCase());
+  return arabic || english;
+}
+
+void planTitlesTest() {
+  test('no title only restates the length the row already states', () {
+    final raw = jsonDecode(File('assets/plan/plans.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final offenders = <String>[];
+    var seen = 0;
+    for (final level in raw['levels'] as List) {
+      for (final week in (level as Map<String, dynamic>)['weeks'] as List) {
+        for (final day in (week as Map<String, dynamic>)['days'] as List) {
+          final d = day as Map<String, dynamic>;
+          seen++;
+          if (_onlyRestatesLength(
+              d['titleAr'] as String, d['titleEn'] as String)) {
+            offenders.add('${d['min']} min: ${d['titleAr']} / ${d['titleEn']}');
+          }
+        }
+      }
+    }
+    expect(seen, 66);
+    expect(offenders, isEmpty,
+        reason: 'these titles repeat the row length instead of naming the '
+            'walk:\n${offenders.join('\n')}');
   });
 }
