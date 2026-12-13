@@ -69,77 +69,108 @@ class _HomePageState extends ConsumerState<HomePage> {
                 },
               );
             }
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      // Flexible, so a long title or a large system font
-                      // shrinks the words instead of pushing the pill off the
-                      // screen.
-                      Expanded(
-                        child: Text(context.tr('todayKicker'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
-                      ),
-                      const SizedBox(width: 12),
-                      _Pill(
-                        label: context.tr('weekDay', {
-                          'w': '${slot.week.number}',
-                          'd': '${progress.nextSlot + 1}',
-                        }),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Center(
-                    child: _Dial(
-                      minutes: slot.day.minutes,
-                      done: progress.doneDates.length,
-                      total: slots.length,
-                      pace: slot.day.pace == 'easy'
-                          ? context.tr('paceEasy')
-                          : context.tr('paceSteady'),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  Center(
-                    child: Text(
-                      slot.day.title(code),
-                      textAlign: TextAlign.center,
+            final kicker = Row(
+              children: [
+                // Flexible, so a long title or a large system font shrinks
+                // the words instead of pushing the pill off the screen.
+                Expanded(
+                  child: Text(context.tr('todayKicker'),
                       style: Theme.of(context)
                           .textTheme
-                          .headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Center(
-                    child: Text(
-                      _indoor ? slot.day.indoor(code) : slot.day.outdoor(code),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: () => _start(slot, code),
-                    child: Text(context.tr('startWalk')),
-                  ),
-                  const SizedBox(height: 6),
-                  TextButton(
-                    onPressed: () => setState(() => _indoor = !_indoor),
-                    child: Text(_indoor
-                        ? context.tr('outdoorTitle')
-                        : context.tr('cantGoOut')),
-                  ),
-                ],
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 12),
+                _Pill(
+                  label: context.tr('weekDay', {
+                    'w': '${slot.week.number}',
+                    'd': '${progress.nextSlot + 1}',
+                  }),
+                ),
+              ],
+            );
+            final dial = Center(
+              child: _Dial(
+                minutes: slot.day.minutes,
+                done: progress.doneDates.length,
+                total: slots.length,
+                pace: slot.day.pace == 'easy'
+                    ? context.tr('paceEasy')
+                    : context.tr('paceSteady'),
               ),
             );
+            final title = Center(
+              child: Text(
+                slot.day.title(code),
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            );
+            final body = Center(
+              child: Text(
+                _indoor ? slot.day.indoor(code) : slot.day.outdoor(code),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            );
+            final start = FilledButton(
+              onPressed: () => _start(slot, code),
+              child: Text(context.tr('startWalk')),
+            );
+            final toggle = TextButton(
+              onPressed: () => setState(() => _indoor = !_indoor),
+              child: Text(
+                  _indoor ? context.tr('outdoorTitle') : context.tr('cantGoOut')),
+            );
+            return LayoutBuilder(builder: (context, box) {
+              // A phone turned sideways has less height than the dial wants.
+              // There the page scrolls rather than clipping, because a screen
+              // that will not lay out in landscape is the complaint people
+              // leave one star for.
+              if (box.maxHeight < 560) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      kicker,
+                      const SizedBox(height: 14),
+                      dial,
+                      const SizedBox(height: 14),
+                      title,
+                      const SizedBox(height: 8),
+                      body,
+                      const SizedBox(height: 18),
+                      start,
+                      const SizedBox(height: 4),
+                      toggle,
+                    ],
+                  ),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    kicker,
+                    const Spacer(),
+                    dial,
+                    const SizedBox(height: 22),
+                    title,
+                    const SizedBox(height: 10),
+                    body,
+                    const Spacer(),
+                    start,
+                    const SizedBox(height: 6),
+                    toggle,
+                  ],
+                ),
+              );
+            });
           },
         ),
       ),
@@ -179,7 +210,9 @@ class _Dial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final size = math.min(MediaQuery.sizeOf(context).width * 0.82, 330.0);
+    final size = math.min(
+        math.min(MediaQuery.sizeOf(context).width * 0.82, 330.0),
+        MediaQuery.sizeOf(context).height * 0.40);
     final progress = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
     return SizedBox(
       width: size,
