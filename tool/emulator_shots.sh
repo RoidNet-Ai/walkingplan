@@ -106,6 +106,12 @@ tap_text 'فهمت|I understand' 540 1800 6
 wait_node 'اليوم|Today' 90
 shot 04-today
 tap_text '^الخطة$|^Plan$' 540 2300 5; shot 05-plan
+# The plan runs past one screen, and the later weeks are where the labels
+# that state a change live (دقيقتان أكثر من الأسبوع الأول). Scroll until
+# those rows are on the glass, then capture them.
+adb shell input swipe 540 1800 540 700 400; sleep 2
+adb shell input swipe 540 1800 540 700 400; sleep 2
+shot 05b-plan-weeks
 tap_text '^الإعدادات$|^Settings$' 180 2300 5; shot 06-settings
 tap_text '^اليوم$|^Today$' 900 2300 5
 
