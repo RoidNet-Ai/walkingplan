@@ -57,7 +57,7 @@ class LevelsPage extends ConsumerWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  level.name(code),
+                                  trData(context, level.name(code)),
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleLarge
@@ -73,7 +73,7 @@ class LevelsPage extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text(level.summary(code),
+                          Text(trData(context, level.summary(code)),
                               style: Theme.of(context).textTheme.bodyMedium),
                           const SizedBox(height: 10),
                           Text(

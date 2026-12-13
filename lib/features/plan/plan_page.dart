@@ -44,13 +44,13 @@ class PlanPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(level.name(code),
+                    Text(trData(context, level.name(code)),
                         style: Theme.of(context)
                             .textTheme
                             .titleLarge
                             ?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text(level.summary(code),
+                    Text(trData(context, level.summary(code)),
                         style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
@@ -71,7 +71,7 @@ class PlanPage extends ConsumerWidget {
                                   .titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
-                          Text(week.focus(code),
+                          Text(trData(context, week.focus(code)),
                               style: Theme.of(context).textTheme.bodyMedium),
                           const SizedBox(height: 8),
                           for (final PlanDay day in week.days)
@@ -88,7 +88,7 @@ class PlanPage extends ConsumerWidget {
                                             .primary)
                                     : const Icon(Icons.circle_outlined, size: 18),
                                 title: Text(
-                                    '${Strings.of(context).d('${day.minutes}')} · ${day.title(code)}',
+                                    '${Strings.of(context).d('${day.minutes}')} · ${trData(context, day.title(code))}',
                                     style: TextStyle(
                                         fontWeight: isCurrent
                                             ? FontWeight.w700

@@ -11,6 +11,19 @@ void main() {
     expect(arabicDigits('1 من 8'), '١ من ٨');
     expect(arabicDigits('01:12'), '٠١:١٢');
     expect(arabicDigits('4.5'), '٤٫٥');
+    expect(arabicDigits('1,000'), '١٬٠٠٠');
+  });
+
+  test('a full stop in a sentence stays a full stop', () {
+    // The separator only belongs between two digits. A converter that rewrites
+    // every dot ends every Arabic sentence on a comma-shaped mark, which is a
+    // defect nobody notices in a frame until someone reads the punctuation.
+    expect(arabicDigits('انتهت الحكاية.'), 'انتهت الحكاية.');
+    expect(arabicDigits('من ٥ إلى ٢٥ دقيقة. ولم يمشِ كثيرًا.'),
+        'من ٥ إلى ٢٥ دقيقة. ولم يمشِ كثيرًا.');
+    expect(arabicDigits('مرحبًا، كيف حالك؟'), 'مرحبًا، كيف حالك؟');
+    expect(arabicDigits('خمس دقائق. ثم يعود'),
+        isNot(contains('٫')));
   });
 
   test('no Arabic string in the table renders a Latin digit', () {

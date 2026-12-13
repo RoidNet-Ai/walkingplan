@@ -101,7 +101,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             );
             final title = Center(
               child: Text(
-                slot.day.title(code),
+                trData(context, slot.day.title(code)),
                 textAlign: TextAlign.center,
                 style: Theme.of(context)
                     .textTheme
@@ -111,7 +111,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             );
             final body = Center(
               child: Text(
-                _indoor ? slot.day.indoor(code) : slot.day.outdoor(code),
+                trData(context,
+                    _indoor ? slot.day.indoor(code) : slot.day.outdoor(code)),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -180,7 +181,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   Future<void> _start(PlanSlot slot, String code) async {
     final done = await context.push<int>(
       '/walk',
-      extra: WalkArgs(minutes: slot.day.minutes, title: slot.day.title(code)),
+      extra: WalkArgs(
+          minutes: slot.day.minutes, title: trData(context, slot.day.title(code))),
     );
     if (done == null || !mounted) return;
     await ref.read(walkProvider.notifier).finishWalk(done, DateTime.now());

@@ -63,5 +63,16 @@ void main() {
     expect(minutes, isNotEmpty, reason: 'the dial number must render');
     expect(minutes.first, arabicDigits(minutes.first!));
 
+    // The plan screen renders content straight out of plans.json, which is
+    // where the Latin digits in its summary came from.
+    await t.tap(find.text('الخطة'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    final planOffenders =
+        _renderedText(t).where(_latinDigit.hasMatch).toList();
+    expect(planOffenders, isEmpty,
+        reason: 'the plan screen shows Latin digits: '
+            '${planOffenders.join(' | ')}');
+
   });
 }

@@ -255,6 +255,11 @@ class Strings {
   };
 }
 
+/// Content that comes from the plan data rather than the string table. It
+/// reaches the screen through the same digit rule, because a number in a
+/// sentence is a number whatever file it came from.
+String trData(BuildContext context, String raw) => Strings.of(context).d(raw);
+
 extension Tr on BuildContext {
   String tr(String key, [Map<String, String> args = const {}]) =>
       Strings.of(this).t(key, args);
