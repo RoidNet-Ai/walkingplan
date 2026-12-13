@@ -82,10 +82,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(width: 12),
                 _Pill(
-                  label: context.tr('weekDay', {
-                    'w': '${slot.week.number}',
-                    'd': '${progress.nextSlot + 1}',
-                  }),
+                  label:
+                      '${Strings.of(context).weekTitle(slot.week.number)} · '
+                      '${context.tr('walkN', {'d': '${progress.nextSlot + 1}'})}',
                 ),
               ],
             );

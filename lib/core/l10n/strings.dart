@@ -20,6 +20,20 @@ class Strings {
   /// A numeral the user will read. Arabic UI shows Arabic-Indic digits.
   String d(String value) => code == 'ar' ? arabicDigits(value) : value;
 
+  /// Weeks in a plan are named, not numbered: الأسبوع الأول, الثاني ... الثامن.
+  /// A bare ١ at heading size is a vertical stroke the same shape as the alef
+  /// in الأسبوع, so the card reads الأسبوع ا while its own body text says
+  /// الأسبوع الأول in words.
+  String weekTitle(int n) {
+    if (code != 'ar') return 'Week $n';
+    const ordinals = [
+      'الأول', 'الثاني', 'الثالث', 'الرابع',
+      'الخامس', 'السادس', 'السابع', 'الثامن',
+    ];
+    final i = (n - 1).clamp(0, ordinals.length - 1);
+    return 'الأسبوع ${ordinals[i]}';
+  }
+
   /// The Arabic table, for the guard test that keeps Latin digits out of it.
   static Map<String, String> get arabicTable => _table['ar']!;
 
@@ -73,7 +87,7 @@ class Strings {
       'outdoorTitle': 'Outside',
       'indoorTitle': 'Indoors',
       'seePlan': 'See the whole plan',
-      'weekDay': 'Week {w} · Walk {d}',
+      'walkN': 'Walk {d}',
       'missedTitle': 'Welcome back',
       'missedBody': 'It has been {n} days since your last walk. You do not start over: pick up where you stopped, or step back one week if you want an easier return.',
       'pickUp': 'Pick up where I stopped',
@@ -182,7 +196,7 @@ class Strings {
       'outdoorTitle': 'في الخارج',
       'indoorTitle': 'في الداخل',
       'seePlan': 'شاهد الخطة كاملة',
-      'weekDay': 'الأسبوع {w} · المشية {d}',
+      'walkN': 'المشية {d}',
       'missedTitle': 'أهلًا بعودتك',
       'missedBody': 'مرّ {n} يومًا منذ مشيتك الأخيرة. لا تبدأ من الصفر: أكمل من حيث توقفت، أو ارجع أسبوعًا واحدًا إن أردت عودة أسهل.',
       'pickUp': 'أكمل من حيث توقفت',

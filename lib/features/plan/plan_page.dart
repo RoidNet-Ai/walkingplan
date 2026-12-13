@@ -65,7 +65,7 @@ class PlanPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                              context.tr('planWeek', {'n': '${week.number}'}),
+                              Strings.of(context).weekTitle(week.number),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
