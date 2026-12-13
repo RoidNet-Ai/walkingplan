@@ -43,12 +43,24 @@ class Strings {
     return (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
   }
 
-  /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة").
+  /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة"), the
+  /// dual for two, and the singular for one.
   String minutes(int n) {
     if (code != 'ar') return t('minutes', {'n': '$n'});
+    if (n == 1) return 'دقيقة واحدة';
+    if (n == 2) return 'دقيقتان';
     final unit = (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
     return d('$n $unit');
   }
+
+  /// One row of the plan: how long the walk is, then what it is.
+  ///
+  /// The number never stands alone. In Almarai ٥ is a ring with a dot in it
+  /// and ٠ is a bare diamond dot, so a row that read "٥ · أول خطوة" was read
+  /// as a zero-minute walk even though the bytes were right. A numeral
+  /// followed by its noun cannot be mistaken for another numeral, and it says
+  /// what the number means.
+  String planRow(int n, String title) => '${minutes(n)} · $title';
 
   static const Map<String, Map<String, String>> _table = {
     'en': {
