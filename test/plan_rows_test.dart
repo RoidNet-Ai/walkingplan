@@ -108,17 +108,10 @@ void main() {
     t.view.physicalSize = const Size(1500, 2600);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
-    // Warm the asset cache with real async work. The screen reads its bank
-    // through a FutureProvider, and inside a widget test the asset read only
-    // completes on the real event loop: pumping fake time is not enough once
-    // the file grows, so the screen was still on its spinner when the
-    // assertions ran. runAsync does the real await first, then the provider
-    // resolves from the cache.
-    await t.runAsync(() => rootBundle.loadString('assets/plan/plans.json'));
     await t.pumpWidget(UncontrolledProviderScope(
         container: container, child: const WalkingPlanApp()));
     await t.pump(const Duration(seconds: 1));
-    await t.pump(const Duration(seconds: 1));
+    await _waitForBank(t);
     await t.tap(find.text('الخطة'));
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
@@ -191,4 +184,17 @@ void planTitlesTest() {
         reason: 'these titles repeat the row length instead of naming the '
             'walk:\n${offenders.join('\n')}');
   });
+}
+
+/// Wait for the plan bank to arrive. The screen reads it through a
+/// FutureProvider, and inside a widget test the asset read only advances on the
+/// real event loop: pumping fake time alone does not complete it once the file
+/// is large enough, so the assertions used to run against a spinner. This
+/// alternates real time with a frame until the spinner is gone.
+Future<void> _waitForBank(WidgetTester t) async {
+  for (var i = 0; i < 40; i++) {
+    if (!t.any(find.byType(CircularProgressIndicator))) return;
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await t.pump();
+  }
 }
