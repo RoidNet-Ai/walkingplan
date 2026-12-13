@@ -1,0 +1,17 @@
+{
+  "locales": ["en", "ar"],
+  "min_coverage": 1.0,
+  "sources": [
+    {"kind": "json", "path": "assets/plan/plans.json",
+     "neutral": ["id", "n", "i", "min", "pace", "version"],
+     "fields": [
+       {"name": "name", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "summary", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "focus", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "title", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "why", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "indoor", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}},
+       {"name": "outdoor", "style": "suffix", "suffix": {"en": "En", "ar": "Ar"}}
+     ]}
+  ]
+}
