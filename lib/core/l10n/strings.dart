@@ -158,7 +158,7 @@ class Strings {
       'totalWalks': '{n} walks done',
       // paywall
       'paywallTitle': 'Unlock the longer plans',
-      'paywallSub': 'You have done your first walks. The other two plans go further: 6 weeks and 4 weeks, with the same step-by-step days.',
+      'paywallSub': 'You have done your first walks. The other two plans go further: {a} weeks and {b} weeks, with the same step-by-step days.',
       'paywallB1': 'Two more plans, 40 more walks',
       'paywallB2': 'Indoor and outdoor version for every walk',
       'paywallB3': 'One payment, no subscription',
@@ -262,7 +262,7 @@ class Strings {
       'changeLevel': 'تغيير المستوى',
       'totalWalks': '{n} مشية منجزة',
       'paywallTitle': 'افتح الخطتين الأطول',
-      'paywallSub': 'أنجزت مشياتك الأولى. الخطتان الأخريان تذهبان أبعد: 6 أسابيع و4 أسابيع، بالطريقة نفسها يومًا بيوم.',
+      'paywallSub': 'أنجزت مشياتك الأولى. الخطتان الأخريان تذهبان أبعد: {a} أسابيع و{b} أسابيع، بالطريقة نفسها يومًا بيوم.',
       'paywallB1': 'خطتان إضافيتان، 40 مشية أخرى',
       'paywallB2': 'نسخة داخلية وخارجية لكل مشية',
       'paywallB3': 'دفعة واحدة، بلا اشتراك',

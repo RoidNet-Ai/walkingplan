@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../core/billing/billing.dart';
+import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/models/plan.dart';
 
 class PaywallArgs {
   const PaywallArgs({this.source = 'home'});
@@ -28,6 +30,8 @@ class PaywallPage extends ConsumerWidget {
     final billing = ref.watch(billingProvider);
     final packages = billing.current?.availablePackages ?? const <Package>[];
     final package = packages.isEmpty ? null : packages.first;
+    final paidWeeks = paidPlanWeeks(
+        ref.watch(plansProvider).asData?.value ?? const <PlanLevel>[]);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('paywallTitle')),
@@ -40,8 +44,13 @@ class PaywallPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          Text(context.tr('paywallSub'),
-              style: theme.textTheme.bodyLarge?.copyWith(height: 1.6)),
+          if (paidWeeks.length >= 2)
+            Text(
+                context.tr('paywallSub', {
+                  'a': '${paidWeeks.first}',
+                  'b': '${paidWeeks.last}',
+                }),
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.6)),
           const SizedBox(height: 20),
           Card(
             child: Padding(

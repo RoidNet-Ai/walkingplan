@@ -14,6 +14,15 @@ final plansProvider = FutureProvider<List<PlanLevel>>((ref) async {
       .toList();
 });
 
+/// The lengths, in weeks, of the plans behind the one-time unlock, in the
+/// order the plan bank lists them. Copy that names those lengths reads them
+/// from here so a change to the bank cannot leave the sentence saying 6 and 4
+/// when the bank says something else.
+List<int> paidPlanWeeks(List<PlanLevel> levels) => [
+      for (final l in levels)
+        if (l.id != 'zero') l.weeks.length,
+    ];
+
 PlanLevel? levelById(List<PlanLevel> levels, String id) {
   for (final l in levels) {
     if (l.id == id) return l;
