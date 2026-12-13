@@ -68,6 +68,10 @@ void main() {
     await t.tap(find.text('الخطة'));
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
+    // If the tap missed, the assertions below would read tonight's screen and
+    // pass without ever seeing the plan.
+    expect(find.textContaining('الأسبوع'), findsWidgets,
+        reason: 'the plan screen did not open');
     final planOffenders =
         _renderedText(t).where(_latinDigit.hasMatch).toList();
     expect(planOffenders, isEmpty,
