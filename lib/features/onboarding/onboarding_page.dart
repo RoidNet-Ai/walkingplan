@@ -13,12 +13,15 @@ class OnboardingPage extends ConsumerWidget {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-          child: Column(
+        child: LayoutBuilder(builder: (context, box) {
+          // A phone turned sideways cannot hold the intro and its button. The
+          // bounded case keeps its spacers; the short one scrolls instead of
+          // clipping, which is what a release build would do silently.
+          final compact = box.maxHeight < 600;
+          final content = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
+              if (!compact) const Spacer() else const SizedBox(height: 8),
               Icon(Icons.directions_walk,
                   size: 64, color: theme.colorScheme.primary),
               const SizedBox(height: 24),
@@ -44,7 +47,7 @@ class OnboardingPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const Spacer(),
+              if (!compact) const Spacer() else const SizedBox(height: 20),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () async {
@@ -54,8 +57,12 @@ class OnboardingPage extends ConsumerWidget {
                 child: Text(context.tr('onboardingDone')),
               ),
             ],
-          ),
-        ),
+          );
+          const pad = EdgeInsets.fromLTRB(24, 24, 24, 32);
+          return compact
+              ? SingleChildScrollView(padding: pad, child: content)
+              : Padding(padding: pad, child: content);
+        }),
       ),
     );
   }

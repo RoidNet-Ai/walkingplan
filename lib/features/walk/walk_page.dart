@@ -85,12 +85,15 @@ class _WalkPageState extends State<WalkPage> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+        child: LayoutBuilder(builder: (context, box) {
+          // The dial and the buttons do not fit a phone turned sideways, so
+          // the short viewport scrolls while the bounded one keeps its
+          // spacers and centres the screen.
+          final compact = box.maxHeight < 520;
+          final content = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
+              if (!compact) const Spacer() else const SizedBox(height: 4),
               Text(
                 context.tr('walkTarget', {'n': '${widget.args.minutes}'}),
                 textAlign: TextAlign.center,
@@ -99,8 +102,8 @@ class _WalkPageState extends State<WalkPage> {
               const SizedBox(height: 20),
               Center(
                 child: SizedBox(
-                  width: 280,
-                  height: 280,
+                  width: compact ? 200 : 280,
+                  height: compact ? 200 : 280,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -150,7 +153,7 @@ class _WalkPageState extends State<WalkPage> {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge),
               ],
-              const Spacer(),
+              if (!compact) const Spacer() else const SizedBox(height: 20),
               if (_finished)
                 FilledButton(
                   onPressed: () =>
@@ -170,8 +173,12 @@ class _WalkPageState extends State<WalkPage> {
                 ),
               ],
             ],
-          ),
-        ),
+          );
+          const pad = EdgeInsets.all(24);
+          return compact
+              ? SingleChildScrollView(padding: pad, child: content)
+              : Padding(padding: pad, child: content);
+        }),
       ),
     );
   }
