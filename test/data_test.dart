@@ -68,6 +68,7 @@ void main() {
 
   test('no body, calorie or weight language in the content', () {
     final raw = File('assets/plan/plans.json').readAsStringSync().toLowerCase();
+    expect(raw, isNotEmpty, reason: 'the subject of this test must not be empty, or it passes over nothing');
     for (final word in [
       'calorie',
       'kcal',
