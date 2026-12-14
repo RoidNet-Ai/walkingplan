@@ -79,9 +79,17 @@ jobs:
             for i in $(seq 1 30); do adb shell dumpsys window | grep -q "mCurrentFocus.*walkingplan" && break; sleep 2; done
             if ! adb shell dumpsys window | grep -q "mCurrentFocus.*walkingplan"; then echo "::error::the app never came to the foreground"; exit 1; fi
             adb exec-out screencap -p > build/ads-shots/00_before.png
+            sleep 8
+            adb exec-out screencap -p > build/ads-shots/01_welcome.png
+            if adb logcat -d | grep -q "AdsInit: banner requesting"; then echo "::error::the banner was requested while the welcome screen was up, so the gate is one screen too early"; exit 1; fi
+            echo "no ad was requested on the welcome screen"
+            adb shell input tap 540 2250; sleep 3
+            adb exec-out screencap -p > build/ads-shots/02_disclaimer.png
+            adb shell input tap 540 2250; sleep 4
+            adb exec-out screencap -p > build/ads-shots/03_after_accept.png
             timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the committed ids"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "the ads SDK reported ready"
-            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
+            timeout 210 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "a creative was drawn"
             sleep 3
             adb exec-out screencap -p > build/ads-shots/01_home_with_ad.png
