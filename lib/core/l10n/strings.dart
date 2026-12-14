@@ -43,6 +43,39 @@ class Strings {
     return (n >= 3 && n <= 10) ? 'دقائق' : 'دقيقة';
   }
 
+  /// The Arabic form a count takes, as the language defines it.
+  ///
+  /// Arabic is not two forms with an exception: zero, one, two, a few (3 to 10),
+  /// many (11 to 99) and everything else each have their own noun shape. English
+  /// has one and other.
+  static String _arabicForm(int n) {
+    if (n == 0) return 'zero';
+    if (n == 1) return 'one';
+    if (n == 2) return 'two';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return 'few';
+    if (rest >= 11 && rest <= 99) return 'many';
+    return 'other';
+  }
+
+  /// A count with its noun, in the forms the language actually uses.
+  ///
+  /// Rows are looked up as `<key>_<form>`; a key with no row for a form falls
+  /// back to the plain key, so a string that never needs the distinction stays
+  /// one row. Everything that counts something a person reads goes through
+  /// here: "1 walks" is not a translation problem, it is a missing form.
+  String plural(String key, int n, [Map<String, String> args = const {}]) {
+    final form = code == 'ar' ? _arabicForm(n) : (n == 1 ? 'one' : 'other');
+    final table = _table[code] ?? _table['en']!;
+    final candidate = '${key}_$form';
+    return t(table.containsKey(candidate) ? candidate : key,
+        {...args, 'n': '$n'});
+  }
+
+  /// The two numbers on a plan card, each with its own noun form.
+  String planMeta(int weeks, int walks) =>
+      '${plural('weeksNoun', weeks)} · ${plural('walksNoun', walks)}';
+
   /// Arabic needs the plural form for 3-10 ("7 دقائق", "20 دقيقة"), the
   /// dual for two, and the singular for one.
   String minutes(int n) {
@@ -161,6 +194,14 @@ class Strings {
       'rate': 'Rate the app',
       'changeLevel': 'Change level',
       'totalWalks': '{n} walks done',
+      'totalWalks_one': '1 walk done',
+      'totalWalks_other': '{n} walks done',
+      'planWalkCount_one': '1 walk',
+      'planWalkCount_other': '{n} walks',
+      'weeksNoun_one': '1 week',
+      'weeksNoun_other': '{n} weeks',
+      'walksNoun_one': '1 walk',
+      'walksNoun_other': '{n} walks',
       // paywall
       'paywallTitle': 'Unlock the longer plans',
       'paywallSub': 'You have done your first walks. The other two plans go further: {a} weeks and {b} weeks, with the same step-by-step days.',
@@ -271,6 +312,30 @@ class Strings {
       'rate': 'قيّم التطبيق',
       'changeLevel': 'تغيير المستوى',
       'totalWalks': '{n} مشية منجزة',
+      'totalWalks_zero': 'لا مشيات بعد',
+      'totalWalks_one': 'مشية واحدة',
+      'totalWalks_two': 'مشيتان',
+      'totalWalks_few': '{n} مشيات',
+      'totalWalks_many': '{n} مشية منجزة',
+      'totalWalks_other': '{n} مشية منجزة',
+      'planWalkCount_zero': 'لا مشيات',
+      'planWalkCount_one': 'مشية واحدة',
+      'planWalkCount_two': 'مشيتان',
+      'planWalkCount_few': '{n} مشيات',
+      'planWalkCount_many': '{n} مشية',
+      'planWalkCount_other': '{n} مشية',
+      'weeksNoun_zero': 'لا أسابيع',
+      'weeksNoun_one': 'أسبوع واحد',
+      'weeksNoun_two': 'أسبوعان',
+      'weeksNoun_few': '{n} أسابيع',
+      'weeksNoun_many': '{n} أسبوعًا',
+      'weeksNoun_other': '{n} أسبوع',
+      'walksNoun_zero': 'لا مشيات',
+      'walksNoun_one': 'مشية واحدة',
+      'walksNoun_two': 'مشيتان',
+      'walksNoun_few': '{n} مشيات',
+      'walksNoun_many': '{n} مشية',
+      'walksNoun_other': '{n} مشية',
       'paywallTitle': 'افتح الخطتين الأطول',
       'paywallSub': 'أنجزت مشياتك الأولى. الخطتان الأخريان تذهبان أبعد: {a} أسابيع و{b} أسابيع، بالطريقة نفسها يومًا بيوم.',
       'paywallB1': 'خطتان إضافيتان، 40 مشية أخرى',
@@ -299,4 +364,8 @@ String trData(BuildContext context, String raw) => Strings.of(context).d(raw);
 extension Tr on BuildContext {
   String tr(String key, [Map<String, String> args = const {}]) =>
       Strings.of(this).t(key, args);
+
+  /// A count with its noun. See [Strings.plural].
+  String plural(String key, int n, [Map<String, String> args = const {}]) =>
+      Strings.of(this).plural(key, n, args);
 }

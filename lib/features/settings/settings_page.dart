@@ -90,8 +90,8 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.directions_walk_outlined),
-                  title: Text(
-                      context.tr('totalWalks', {'n': '${progress.doneDates.length}'})),
+                  title: Text(context
+                      .plural('totalWalks', progress.doneDates.length)),
                 ),
                 ListTile(
                   leading: const Icon(Icons.share_outlined),

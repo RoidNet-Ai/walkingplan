@@ -77,10 +77,8 @@ class LevelsPage extends ConsumerWidget {
                               style: Theme.of(context).textTheme.bodyMedium),
                           const SizedBox(height: 10),
                           Text(
-                            context.tr('planMeta', {
-                              'weeks': '${level.weeks.length}',
-                              'days': '${level.totalDays}',
-                            }),
+                            Strings.of(context)
+                                .planMeta(level.weeks.length, level.totalDays),
                             style: Theme.of(context).textTheme.labelLarge,
                           ),
                         ],
