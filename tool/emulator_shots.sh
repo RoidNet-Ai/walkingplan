@@ -12,7 +12,35 @@ LANG_CODE=${LOCALE%%-*}
 out=${OUT:-build/emulator-shots}
 mkdir -p "$out"
 
-shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
+# Pixel Launcher throws an "isn't responding" dialog over the app when the
+# runner is starved, and the frame underneath it is fine. The dialog is the
+# launcher's, not the app's, so it is sent away before the capture and never
+# reaches an artifact. The focus check stays: if the dialog survives the
+# dismissal, the frame is not taken and the step says so.
+dismiss_system_dialog() {
+  local focus
+  focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus || true)
+  case "$focus" in
+    *"isn't responding"*|*"Not Responding"*|*"Application Error"*|*"System UI"*)
+      echo "a system dialog is in front ($focus), sending it away"
+      adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 2
+      focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus || true)
+      case "$focus" in
+        *"isn't responding"*|*"Not Responding"*|*"Application Error"*)
+          echo "the dialog is still in front ($focus), not capturing over it"
+          return 1 ;;
+      esac ;;
+  esac
+  return 0
+}
+
+shot() {
+  dismiss_system_dialog || return 0
+  adb exec-out screencap -p > "$out/$1.png" || true
+  echo "captured $1"
+}
 tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
 # The first on-screen node whose text or description matches, printed as "x y".
