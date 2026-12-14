@@ -119,6 +119,24 @@ adb wait-for-device
 sleep 20
 adb shell settings put global anr_show_background 0 || true
 
+# Google Play asks for phone screenshots at 9:16 and this emulator is 9:20, which
+# would mean cutting a fifth of every frame away. The device is told to be a 9:16
+# phone instead, and every coordinate below is read from wm size so that no part
+# of the walk depends on the height.
+adb shell wm size 1080x1920 || true
+sleep 3
+size=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //')
+W=${size%x*}; H=${size#*x}
+echo "capturing at ${W}x${H}"
+mid_x=$((W / 2))
+tab_y=$((H - 110))
+today_x=$((W / 6))
+settings_x=$((W * 5 / 6))
+card_y=$((H * 39 / 100))
+accept_y=$((H * 63 / 100))
+start_y=$((H * 75 / 100))
+pause_y=$((H * 83 / 100))
+
 echo "installing"
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
@@ -129,13 +147,13 @@ wait_node 'اختر مستواي|Choose my level' 240
 shot 01-first-screen
 
 # The intro asks for a level first, then shows the disclaimer once.
-tap_text 'اختر مستواي|Choose my level' 540 2150 5
+tap_text 'اختر مستواي|Choose my level' "$mid_x" "$((H - 250))" 5
 wait_node 'أبدأ من الصفر|Starting from zero' 90
 shot 02-levels
-tap_text 'أبدأ من الصفر|Starting from zero' 540 900 6
+tap_text 'أبدأ من الصفر|Starting from zero' "$mid_x" "$card_y" 6
 wait_node 'فهمت|I understand' 90
 shot 03-disclaimer
-tap_text 'فهمت|I understand' 540 1800 6
+tap_text 'فهمت|I understand' "$mid_x" "$accept_y" 6
 
 # Today, the plan and the settings, in that order.
 #
@@ -145,24 +163,28 @@ tap_text 'فهمت|I understand' 540 1800 6
 # Arabic, so in English the settings tap landed on today and the frame came out
 # as a second copy of today's screen, which the frame check caught. The slots
 # are tapped by position now and mirrored for Arabic, which reads right to left.
-if [ "$LANG_CODE" = "ar" ]; then today_x=900; settings_x=180; else today_x=180; settings_x=900; fi
+if [ "$LANG_CODE" = "ar" ]; then
+  today_x=$((W * 5 / 6)); settings_x=$((W / 6))
+else
+  today_x=$((W / 6)); settings_x=$((W * 5 / 6))
+fi
 wait_node 'اليوم|Today' 90
 shot 04-today
-tap 540 2300 5; shot 05-plan
+tap "$mid_x" "$tab_y" 5; shot 05-plan
 # The plan runs past one screen, and the later weeks are where the labels
 # that state a change live (دقيقتان أكثر من الأسبوع الأول). Scroll until
 # those rows are on the glass, then capture them.
-adb shell input swipe 540 1800 540 700 400; sleep 2
-adb shell input swipe 540 1800 540 700 400; sleep 2
+adb shell input swipe "$mid_x" "$((H * 75 / 100))" "$mid_x" "$((H * 29 / 100))" 400; sleep 2
+adb shell input swipe "$mid_x" "$((H * 75 / 100))" "$mid_x" "$((H * 29 / 100))" 400; sleep 2
 shot 05b-plan-weeks
-tap "$settings_x" 2300 5; shot 06-settings
-tap "$today_x" 2300 5
+tap "$settings_x" "$tab_y" 5; shot 06-settings
+tap "$today_x" "$tab_y" 5
 
 # Today's walk: start it, then pause it.
 wait_node 'ابدأ المشي|Start the walk' 90
-tap_text 'ابدأ المشي|Start the walk' 540 1980 6
+tap_text 'ابدأ المشي|Start the walk' "$mid_x" "$start_y" 6
 shot 07-walk
-tap_text 'إيقاف مؤقت|Pause' 540 2150 4
+tap_text 'إيقاف مؤقت|Pause' "$mid_x" "$pause_y" 4
 shot 08-walk-next
 
 # The plan tab's first card used to be tapped here as a paywall probe, but on a
@@ -177,7 +199,7 @@ shot 08-walk-next
 # The close button asks before it ends the walk, and what follows is today's
 # screen, which is the screen this captures turned sideways.
 tap 54 204 3
-tap_text 'أنهِ المشية|Finish the walk' 700 1400 3
+tap_text 'أنهِ المشية|Finish the walk' "$((W * 65 / 100))" "$((H * 58 / 100))" 3
 wait_node 'ابدأ المشي|Start the walk' 60 || true
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
