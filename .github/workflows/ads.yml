@@ -79,13 +79,15 @@ jobs:
             for i in $(seq 1 30); do adb shell dumpsys window | grep -q "mCurrentFocus.*walkingplan" && break; sleep 2; done
             if ! adb shell dumpsys window | grep -q "mCurrentFocus.*walkingplan"; then echo "::error::the app never came to the foreground"; exit 1; fi
             adb exec-out screencap -p > build/ads-shots/00_before.png
-            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the committed ids"; adb logcat -d | grep -i AdsInit | tail -20; exit 1; }
+            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the committed ids"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "the ads SDK reported ready"
-            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -i AdsInit | tail -20; exit 1; }
+            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "a creative was drawn"
             sleep 3
             adb exec-out screencap -p > build/ads-shots/01_home_with_ad.png
             adb logcat -d | grep -i AdsInit | tail -10 || true
+            adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -80 > ads-shots/logcat.txt || true
+            cat ads-shots/logcat.txt || true
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
       - uses: actions/upload-artifact@v4
         if: always()
