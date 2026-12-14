@@ -9,7 +9,7 @@
 //
 // This test reads every name from the files the platforms actually build from:
 // android/app/src/main/res/values*/strings.xml and ios/Runner/Info.plist with
-// its <locale>.lproj/InfoPlist.strings overrides.
+// its `<locale>.lproj/InfoPlist.strings` overrides.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -23,25 +23,25 @@ String? androidName(String dir) {
   if (!f.existsSync()) return null;
   final m = RegExp(r'<string name="app_name">(.*?)</string>')
       .firstMatch(f.readAsStringSync());
-  return m == null ? null : m.group(1)!.trim();
+  return m?.group(1)?.trim();
 }
 
 /// A key from Info.plist's own dictionary.
 String? plistString(String key) {
   final s = File('ios/Runner/Info.plist').readAsStringSync();
   final m = RegExp('<key>$key</key>\\s*<string>(.*?)</string>').firstMatch(s);
-  return m == null ? null : m.group(1)!.trim();
+  return m?.group(1)?.trim();
 }
 
-/// A key from a <locale>.lproj/InfoPlist.strings override.
+/// A key from a `<locale>.lproj/InfoPlist.strings` override.
 String? lprojString(String locale, String key) {
   final f = File('ios/Runner/$locale.lproj/InfoPlist.strings');
   if (!f.existsSync()) return null;
   final m = RegExp('"$key"\\s*=\\s*"(.*?)";').firstMatch(f.readAsStringSync());
-  return m == null ? null : m.group(1)!.trim();
+  return m?.group(1)?.trim();
 }
 
-/// The languages Android actually ships names for, from values-<locale>.
+/// The languages Android actually ships names for, from `values-<locale>`.
 List<String> androidLocales() {
   final dir = Directory('android/app/src/main/res');
   if (!dir.existsSync()) return const [];
@@ -57,7 +57,7 @@ List<String> androidLocales() {
     ..sort();
 }
 
-/// The languages iOS ships name overrides for, from <locale>.lproj.
+/// The languages iOS ships name overrides for, from `<locale>.lproj`.
 List<String> iosLocales() {
   final dir = Directory('ios/Runner');
   if (!dir.existsSync()) return const [];
