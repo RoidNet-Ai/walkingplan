@@ -56,3 +56,8 @@ The keys are the owner's. No agent generates, replaces or exports them.
 Run the workflow with no secrets and it stops at the first step with a message
 naming all five. That is the dry run: no bundle is produced, so no debug-signed
 artifact can exist.
+
+## Standard
+
+Release standard: names, store art, counts and the ar-SA case live in one place,
+https://github.com/RoidNet-Projects/skills/blob/main/docs/release-standard.md
