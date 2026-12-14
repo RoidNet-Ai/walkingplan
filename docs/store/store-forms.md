@@ -11,7 +11,7 @@ Written 14 Dec 2026. This is the answer sheet for Play Console and App Store Con
 
 - Contains ads: **yes**. The app id and banner unit are in `lib/core/ads/ad_config.dart`, and the SDK starts on launch behind Google's UMP consent form.
 - In-app purchases: **yes**. One lifetime unlock (`pro_lifetime`). A build without the RevenueCat key shows no paywall and sells nothing.
-- `AppConfig.adsEnabled` is `false` in `lib/core/config/app_config.dart` and nothing reads it, so it does not turn ads off: the AdMob banner is live regardless. Whether that flag gets wired or deleted is with the ads lane, and this file does not claim the flag decides the answer.
+- There is no ads on/off flag in this app. `AppConfig.adsEnabled` was deleted on 14 Dec 2026 because nothing read it; a flag that looks like a switch and decides nothing is worse than no flag. The AdMob banner is live in every build of this app, and this file records the ads-on answers that follow from that.
 - Every answer below about the advertising identifier is the ads-on set. This app has no ads-off state.
 
 ## Google Play content rating (IARC questionnaire)

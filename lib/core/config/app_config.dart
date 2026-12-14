@@ -10,9 +10,6 @@ class AppConfig {
   static const String appNameAr = 'خطة المشي';
   static const String developerName = 'RoidNet';
 
-  /// A Google AdMob banner is the only third-party SDK in this app.
-  static const bool adsEnabled = false;
-
   /// Health app: the disclaimer screen is required before first use.
   static const bool isHealthApp = true;
   static const bool isReligiousApp = false;
