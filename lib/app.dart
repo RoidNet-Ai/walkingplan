@@ -58,6 +58,10 @@ class WalkingPlanApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(walkProvider);
     ref.watch(billingProvider); // starts billing; limits follow it
+    // No ad on the way in: the banner waits until onboarding, the level and the
+    // health note are done, so the first thing a reader sees is the app.
+    final pastFirstRun =
+        progress.onboarded && progress.hasPlan && progress.disclaimerAccepted;
     final systemLang =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     final lang = progress.localeCode == 'system'
@@ -101,7 +105,7 @@ class WalkingPlanApp extends ConsumerWidget {
           child: Column(
             children: [
               Expanded(child: _FirstRunGate(child: child!)),
-              const BannerAdBar(),
+              if (pastFirstRun) const BannerAdBar(),
             ],
           ),
         );
