@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/ads/banner_ad_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +33,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     final progress = ref.watch(walkProvider);
     ref.watch(billingProvider);
     return Scaffold(
+      // Collapses to nothing until an ad has loaded, so a build with ads off,
+      // unfilled or unconfigured leaves no empty box behind.
+      bottomNavigationBar: const BannerAdBar(),
       body: SafeArea(
         child: plans.when(
           loading: () => const Center(child: CircularProgressIndicator()),

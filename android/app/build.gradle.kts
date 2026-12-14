@@ -12,6 +12,17 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// The AdMob application id, injected through the same placeholder mechanism the
+// unit ids use. Committed in android/gradle.properties for every build type; a
+// build whose id is missing or is Google test publisher fails here.
+val admobAppId: String =
+    (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
+        ?.trim()
+        ?.takeIf { it.startsWith("ca-app-pub-") && !it.startsWith("ca-app-pub-3940256099942544") }
+        ?: throw GradleException(
+            "ADMOB_APP_ID_ANDROID is missing or points at Google test publisher. Set it in android/gradle.properties."
+        )
+
 android {
     namespace = "com.roidnet.walkingplan"
     compileSdk = 37
@@ -29,6 +40,7 @@ android {
 
     defaultConfig {
         applicationId = "com.roidnet.walkingplan"
+        manifestPlaceholders["admobAppId"] = admobAppId
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
