@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The frames a store listing will actually upload, checked before anyone looks.
 
-Three things have gone wrong with screenshots on this fleet: a frame captured
+Four things have gone wrong with screenshots on this fleet: a frame captured
 before the app drew anything (the splash), a frame so small it was mostly one
-colour, and two frames that were the same picture under different names. None of
-them is visible from a file listing, and all of them are cheap to catch here.
+colour, two frames that were the same picture under different names, and a set
+captured on a 9:20 emulator, which Play does not take for a phone. None of them
+is visible from a file listing, and all of them are cheap to catch here.
 
     python3 tool/check_shots.py build/emulator-shots
 
@@ -39,6 +40,16 @@ def flatness(path):
         return len(set(small.getdata()))
 
 
+def shape(path):
+    """The frame's pixel size, or None when Pillow is not installed."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    with Image.open(path) as im:
+        return im.size
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit('usage: check_shots.py <dir> [<dir> ...]')
@@ -58,9 +69,12 @@ def main():
             size = os.path.getsize(path)
             digest = hashlib.sha256(open(path, 'rb').read()).hexdigest()
             colours = flatness(path)
-            print('  %-24s %7d bytes  %s' % (name, size, 'colours unknown'
-                                             if colours is None
-                                             else '%d colours' % colours))
+            pixels = shape(path)
+            print('  %-24s %7d bytes  %s  %s' % (
+                name, size,
+                'colours unknown' if colours is None else '%d colours' % colours,
+                'size unknown' if pixels is None
+                else '%dx%d' % (pixels[0], pixels[1])))
             if size < MIN_BYTES:
                 failed.append('%s: %d bytes, under the %d-byte floor. A real '
                               'screen at this size is either the splash or a '
@@ -69,6 +83,15 @@ def main():
             if colours is not None and colours < MIN_COLOURS:
                 failed.append('%s: %d distinct colours, which is a flat frame, '
                               'not a screen with text on it' % (path, colours))
+            if pixels is not None:
+                wide, tall = pixels
+                ratio = max(wide, tall) / min(wide, tall)
+                # Play's phone screenshots are 9:16 portrait or 16:9 landscape.
+                # A frame off a 9:20 emulator is neither, and the difference is
+                # invisible until the upload is refused.
+                if abs(ratio - 16 / 9) > 0.02:
+                    failed.append('%s: %dx%d is %.2f:1, and a phone screenshot '
+                                  'is 9:16 or 16:9' % (path, wide, tall, ratio))
             if digest in seen:
                 failed.append('%s and %s are the same picture' % (path, seen[digest]))
             seen[digest] = path
