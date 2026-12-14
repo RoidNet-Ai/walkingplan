@@ -61,3 +61,18 @@ artifact can exist.
 
 Release standard: names, store art, counts and the ar-SA case live in one place,
 https://github.com/RoidNet-Projects/skills/blob/main/docs/release-standard.md
+
+## The name under the icon
+
+The default name is English, and every language the app ships gets an override:
+`android/app/src/main/res/values/strings.xml` and
+`ios/Runner/Info.plist` for the default, `values-<locale>/strings.xml` and
+`<locale>.lproj/InfoPlist.strings` for the rest. Both platforms say the same
+words in the same language, and the icon name is the short form of the store
+title, keeping its leading words, because a launcher truncates and
+`CFBundleName` caps at fifteen characters.
+
+`test/app_name_test.dart` reads all of it out of the files the platforms build
+from and fails if the default carries Arabic script, if an override is missing
+on one platform, or if the two disagree.
+
