@@ -21,9 +21,9 @@ class AppConfig {
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=$packageName&utm_source=$packageSuffix';
   static String get privacyPolicyUrl =>
-      'https://roidnet.com/links/app-privacy.html?utm_source=$packageSuffix';
+      'https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html?utm_source=$packageSuffix';
   static String get termsOfUseUrl =>
-      'https://roidnet.com/links/app-terms.html?utm_source=$packageSuffix';
+      'https://roidnet-ai.github.io/roidnet-dashboard/legal/app-terms.html?utm_source=$packageSuffix';
   static String get iqraUrl =>
       'https://roidnet.com/links/iqra.html?utm_source=$packageSuffix';
   static String get ourAppsUrl =>
