@@ -130,9 +130,9 @@ shot 01-first-screen
 
 # The intro asks for a level first, then shows the disclaimer once.
 tap_text 'اختر مستواي|Choose my level' 540 2150 5
-wait_node 'أبدأ من الصفر|Start from zero' 90
+wait_node 'أبدأ من الصفر|Starting from zero' 90
 shot 02-levels
-tap_text 'أبدأ من الصفر|Start from zero' 540 900 6
+tap_text 'أبدأ من الصفر|Starting from zero' 540 900 6
 wait_node 'فهمت|I understand' 90
 shot 03-disclaimer
 tap_text 'فهمت|I understand' 540 1800 6
@@ -157,10 +157,10 @@ shot 07-walk
 tap_text 'إيقاف مؤقت|Pause' 540 2150 4
 shot 08-walk-next
 
-# The plan tab's first card, which should show the plan in full.
-tap_text '^الخطة$|^Plan$' 540 2300 5
-tap 540 1100 5
-shot 09-plan-or-paywall
+# The plan tab's first card used to be tapped here as a paywall probe, but on a
+# device with no store connection the tap changes nothing and the frame is the
+# walk screen again under a second name, which the frame check correctly calls a
+# duplicate. The store set does not use it, so it is not captured.
 
 # Landscape: a one-star review of the app this replaces says it only ran in
 # portrait and turned upside down. Rotate the device, capture today's screen

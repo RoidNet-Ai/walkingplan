@@ -17,7 +17,11 @@ import os
 import sys
 
 MIN_BYTES = 40 * 1024
-MIN_COLOURS = 400
+# A real screen, downsampled to 64x64, lands between 200 and 600 distinct
+# colours in these captures. The splash and a frame that never drew are far
+# below 100. The first version of this check used 400 and called every real
+# screen flat, which is the check being wrong rather than the capture.
+MIN_COLOURS = 120
 
 
 def flatness(path):
