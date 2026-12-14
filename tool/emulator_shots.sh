@@ -138,17 +138,25 @@ shot 03-disclaimer
 tap_text 'فهمت|I understand' 540 1800 6
 
 # Today, the plan and the settings, in that order.
+#
+# The tab bar has three slots and the dump does not expose their labels: this
+# build keeps the NavigationBar text out of the accessibility tree, which is why
+# every tab tap fell through to a fixed point. Those points were tuned for
+# Arabic, so in English the settings tap landed on today and the frame came out
+# as a second copy of today's screen, which the frame check caught. The slots
+# are tapped by position now and mirrored for Arabic, which reads right to left.
+if [ "$LANG_CODE" = "ar" ]; then today_x=900; settings_x=180; else today_x=180; settings_x=900; fi
 wait_node 'اليوم|Today' 90
 shot 04-today
-tap_text '^الخطة$|^Plan$' 540 2300 5; shot 05-plan
+tap 540 2300 5; shot 05-plan
 # The plan runs past one screen, and the later weeks are where the labels
 # that state a change live (دقيقتان أكثر من الأسبوع الأول). Scroll until
 # those rows are on the glass, then capture them.
 adb shell input swipe 540 1800 540 700 400; sleep 2
 adb shell input swipe 540 1800 540 700 400; sleep 2
 shot 05b-plan-weeks
-tap_text '^الإعدادات$|^Settings$' 180 2300 5; shot 06-settings
-tap_text '^اليوم$|^Today$' 900 2300 5
+tap "$settings_x" 2300 5; shot 06-settings
+tap "$today_x" 2300 5
 
 # Today's walk: start it, then pause it.
 wait_node 'ابدأ المشي|Start the walk' 90
@@ -165,7 +173,7 @@ shot 08-walk-next
 # Landscape: a one-star review of the app this replaces says it only ran in
 # portrait and turned upside down. Rotate the device, capture today's screen
 # sideways, then rotate back so nothing after this depends on it.
-tap_text '^اليوم$|^Today$' 900 2300 4
+tap "$today_x" 2300 4
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 sleep 4
