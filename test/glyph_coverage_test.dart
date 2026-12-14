@@ -1,9 +1,8 @@
 // A box where a glyph belongs is the defect this test exists for: a character
-// the app can put on screen that neither bundled face carries is drawn by
+// the app can put on screen that the face drawing it does not carry is drawn by
 // whatever the device happens to provide, and a device without that glyph shows
-// the reader a box. English asked for no face at all until now, so its text was
-// drawn entirely by the platform and nothing could be asked about it. The app
-// carries both faces, and this holds it to them.
+// the reader a box. This holds every shipped string to the faces that actually
+// draw it.
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -78,35 +77,59 @@ Set<int> coverage(String path) {
   return covered;
 }
 
+/// A line break is a break, not a glyph: the tables carry newlines in the long
+/// paragraphs, and no face maps them.
+bool drawn(int rune) => rune >= 0x20 && rune != 0x7F;
+
+/// Every string the tables answer for [lang] that [face] cannot draw.
+List<String> uncoveredBy(String lang, Set<int> face) {
+  final missing = <String>[];
+  final s = Strings(lang);
+  for (final key in Strings.debugKeys) {
+    for (final rune in s.t(key).runes) {
+      if (!drawn(rune) || face.contains(rune)) continue;
+      missing.add('$lang/$key U+${rune.toRadixString(16).toUpperCase()}');
+    }
+  }
+  return missing.toSet().toList();
+}
+
 void main() {
   final faces = {
-    'Almarai': coverage('assets/fonts/almarai/Almarai-Regular.ttf'),
-    'Noto Sans': coverage('assets/fonts/noto/NotoSans-Regular.ttf'),
-    'Noto Sans Bold': coverage('assets/fonts/noto/NotoSans-Bold.ttf'),
+    'Almarai Regular': coverage('assets/fonts/almarai/Almarai-Regular.ttf'),
+    'Almarai Bold': coverage('assets/fonts/almarai/Almarai-Bold.ttf'),
+    'Almarai ExtraBold': coverage('assets/fonts/almarai/Almarai-ExtraBold.ttf'),
+    'Noto Regular': coverage('assets/fonts/noto/NotoSans-Regular.ttf'),
+    'Noto Bold': coverage('assets/fonts/noto/NotoSans-Bold.ttf'),
   };
 
-  bool covered(int rune) => faces.values.any((set) => set.contains(rune));
-
-  test('every string in the locale tables has a glyph', () {
-    final missing = <String>[];
-    for (final lang in const ['en', 'ar']) {
-      final s = Strings(lang);
-      for (final key in Strings.debugKeys) {
-        for (final rune in s.t(key).runes) {
-          if (!covered(rune)) {
-            missing.add(
-              '$lang/$key U+${rune.toRadixString(16).toUpperCase()}',
-            );
-          }
-        }
-      }
+  test('every Arabic string is drawable in every Almarai weight', () {
+    // Arabic draws in Almarai, and the theme sets w400, w700 and w800 in three
+    // separate files. A weight that lacked a glyph would box exactly the
+    // headings and buttons.
+    const weights = ['Almarai Regular', 'Almarai Bold', 'Almarai ExtraBold'];
+    for (final name in weights) {
+      final missing = uncoveredBy('ar', faces[name]!);
+      expect(missing, isEmpty, reason: '$name: ${missing.join(', ')}');
     }
-    expect(missing.toSet(), isEmpty, reason: missing.toSet().join(', '));
   });
+
+  test('every English string is drawable in Noto Sans, regular and bold', () {
+    const weights = ['Noto Regular', 'Noto Bold'];
+    for (final name in weights) {
+      final missing = uncoveredBy('en', faces[name]!);
+      expect(missing, isEmpty, reason: '$name: ${missing.join(', ')}');
+    }
+  });
+
 
   test('every character the code writes into the UI has a glyph', () {
     // Literals in the source, not only the tables: a unit suffix or a separator
     // written straight into a widget is just as visible to the reader.
+    final shipped = <int>{};
+    for (final face in faces.values) {
+      shipped.addAll(face);
+    }
     final missing = <String>[];
     final literal = RegExp(r"'([^'\\\n]|\\.)*'");
     for (final file in Directory('lib')
@@ -117,7 +140,7 @@ void main() {
         final text = match.group(0)!;
         for (final rune in text.runes) {
           if (rune == 0x5C) continue; // the escape character itself
-          if (!covered(rune)) {
+          if (drawn(rune) && !shipped.contains(rune)) {
             missing.add(
               '${file.path} U+${rune.toRadixString(16).toUpperCase()} in $text',
             );
@@ -128,31 +151,17 @@ void main() {
     expect(missing.toSet(), isEmpty, reason: missing.toSet().join('\n'));
   });
 
-  test('the English text is drawable in the bold face too', () {
-    // The buttons and headings that carry the most weight are set at w700 and
-    // w800, which draw in this face; a glyph the regular face has and this one
-    // lacks would box exactly where the app is loudest.
-    final bold = faces['Noto Sans Bold']!;
-    final missing = <String>[];
-    final s = Strings('en');
-    for (final key in Strings.debugKeys) {
-      for (final rune in s.t(key).runes) {
-        if (!bold.contains(rune)) {
-          missing.add('$key U+${rune.toRadixString(16).toUpperCase()}');
-        }
-      }
-    }
-    expect(missing.toSet(), isEmpty, reason: missing.toSet().join(', '));
-  });
-
-
   test('the check can fail: a face does not cover what it does not carry', () {
-    expect(faces['Noto Sans']!.contains(0x627), isFalse,
-        reason: 'Noto Sans has no Arabic; if this passes the parser is not '
-            'reading the cmap and the tests above prove nothing');
-    expect(faces['Almarai']!.contains(0x1F600), isFalse,
+    expect(faces['Noto Regular']!.contains(0x627), isFalse,
+        reason: 'Noto Sans has no Arabic, so English draws an Arabic word only '
+            'through the Almarai fallback; if this passes the parser is not '
+            'reading glyphs and the tests above prove nothing');
+    expect(faces['Almarai Regular']!.contains(0x1F600), isFalse,
         reason: 'no emoji in the Arabic face');
-    expect(faces['Almarai']!.contains(0x2014), isTrue,
+    expect(faces['Almarai Regular']!.contains(0x2014), isTrue,
         reason: 'the em dash the app writes');
+    expect(faces['Almarai Regular']!.contains(0x0A), isFalse,
+        reason: 'a newline has no glyph, which is why the loops skip control '
+            'characters instead of reporting them as missing');
   });
 }
