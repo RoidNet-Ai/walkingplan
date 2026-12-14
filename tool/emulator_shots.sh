@@ -173,7 +173,12 @@ shot 08-walk-next
 # Landscape: a one-star review of the app this replaces says it only ran in
 # portrait and turned upside down. Rotate the device, capture today's screen
 # sideways, then rotate back so nothing after this depends on it.
-tap "$today_x" 2300 4
+# The walk page has no tab bar, so the sideways frame has to leave it first.
+# The close button asks before it ends the walk, and what follows is today's
+# screen, which is the screen this captures turned sideways.
+tap 54 204 3
+tap_text 'أنهِ المشية|Finish the walk' 700 1400 3
+wait_node 'ابدأ المشي|Start the walk' 60 || true
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 sleep 4
