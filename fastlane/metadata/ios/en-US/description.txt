@@ -1,0 +1,19 @@
+A walking plan for people who are starting from zero.
+
+Open the app and it tells you one thing: today's walk, and how long it takes. Start the timer, walk, and it tells you when to stop. That is the whole app.
+
+WHAT IS INSIDE
+- Three plans, written for this app: Starting from zero (8 weeks, 3 walks a week, 5 to 25 minutes), I walk a little (6 weeks, 4 walks a week, 10 to 35 minutes), and I walk most days (4 weeks, 4 walks a week, 20 to 45 minutes).
+- 66 walks in total. Every walk has a pace, an outdoor route note, an indoor alternative for rainy days, and one line that explains why the plan is shaped that way.
+- A missed week does not restart you. If it has been a while, the app offers to pick up where you stopped, or to step back one week for an easier return.
+- Works offline. No account.
+
+WHAT THIS APP DOES NOT DO
+No calorie counting. No weight promises. No numbers about your body. It gives you a walk, and that is all.
+
+HEALTH NOTE
+This is a plan, not medical advice. It does not diagnose or treat anything. If you have a heart condition, high blood pressure, diabetes, joint or back problems, you are pregnant, or you have not been active for a long time, check with a doctor before you start. Stop and rest if you feel chest pain, dizziness, or unusual shortness of breath, and seek medical help.
+
+Arabic and English are both included.
+
+Contains ads (Google AdMob).

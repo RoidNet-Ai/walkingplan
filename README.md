@@ -39,12 +39,14 @@ and asserts the resolved style is Almarai.
   out rather than a dead button.
 
 ## Technical
-- Flutter, Riverpod, GoRouter, shared_preferences. Offline, no account, no ads.
+- Flutter, Riverpod, GoRouter, shared_preferences. Offline, no account. A Google
+  AdMob banner is the only third-party SDK that calls out.
 - Strings in English and Arabic, RTL-safe layouts.
 - iOS privacy manifest (`ios/Runner/PrivacyInfo.xcprivacy`): no tracking, no
   collected data beyond the purchase history RevenueCat would report if billing
   keys are supplied at build time, UserDefaults access (CA92.1).
-- No AdMob of any kind, so no test ad ID can reach a release build.
+- No AdMob *test* id anywhere: the app carries its own app id and banner unit, and
+  `AdConfig.isReal` refuses Google's test publisher.
 - Billing (RevenueCat) is wired but off unless `RC_ANDROID_KEY` / `RC_IOS_KEY`
   are passed at build time; without keys nothing is gated.
 
