@@ -45,7 +45,13 @@ shot() {
   focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus || true)
   case "$focus" in
     *"$pkg"*) ;;
-    *) echo "WARNING: the app is not in front before $1 ($focus)" ;;
+    *)
+      echo "WARNING: the app is not in front before $1 ($focus)"
+      # The whole buffer is dumped at the end of the run, and by then it has
+      # rolled over: the first time this fired, the reason was already gone.
+      # Keep the buffer as it stands at the moment the app is missing.
+      adb logcat -d -v time 2>/dev/null | tail -2000 > "$out/not-in-front-$1.txt" || true
+      ;;
   esac
   adb exec-out screencap -p > "$out/$1.png" || true
   echo "captured $1"
