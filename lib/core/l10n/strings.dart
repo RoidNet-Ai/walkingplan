@@ -95,6 +95,11 @@ class Strings {
   /// what the number means.
   String planRow(int n, String title) => '${minutes(n)} · $title';
 
+  /// Every key any locale table carries, for the font-coverage test: a string
+  /// the tables can answer has to be drawable in the faces the app ships.
+  static Iterable<String> get debugKeys =>
+      _table.values.expand((m) => m.keys).toSet();
+
   static const Map<String, Map<String, String>> _table = {
     'en': {
       'appName': 'Walking Plan',

@@ -39,3 +39,11 @@ flutter:
           weight: 700
         - asset: assets/fonts/almarai/Almarai-ExtraBold.ttf
           weight: 800
+    # The Latin face. English draws in this, and it is the fallback for any
+    # glyph the Arabic face does not carry. Both are SIL OFL 1.1; the notice
+    # beside them says so.
+    - family: Noto Sans
+      fonts:
+        - asset: assets/fonts/noto/NotoSans-Regular.ttf
+        - asset: assets/fonts/noto/NotoSans-Bold.ttf
+          weight: 700

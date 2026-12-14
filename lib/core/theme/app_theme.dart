@@ -14,12 +14,18 @@ class AppColors {
 }
 
 class AppTheme {
-  /// Arabic text is always drawn in Almarai, which is bundled with the app
-  /// (assets/fonts/almarai, SIL OFL 1.1). When the app runs in Arabic the whole
-  /// theme switches to Almarai so digits inside Arabic sentences match; in any
-  /// other locale Almarai stays as the fallback that picks up Arabic glyphs.
+  /// Both faces are bundled with the app, each under SIL OFL 1.1: Almarai in
+  /// assets/fonts/almarai for Arabic, Noto Sans in assets/fonts/noto for
+  /// English. The theme picks the face for the language on screen and keeps the
+  /// other as the fallback, so a stray word in the other script still draws.
+  /// English used to name no face at all and was drawn by whatever the device
+  /// provided: invisible on a phone, and a store frame showing a face the app
+  /// does not ship.
   static ThemeData build(Brightness brightness, {bool arabic = false}) {
     final dark = brightness == Brightness.dark;
+    // The app draws with faces it carries, never with the device's.
+    final family = arabic ? 'Almarai' : 'Noto Sans';
+    final fallback = arabic ? const ['Noto Sans'] : const ['Almarai'];
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.coral,
       brightness: brightness,
@@ -31,7 +37,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: arabic ? 'Almarai' : null,
+      fontFamily: family,
       scaffoldBackgroundColor: dark ? const Color(0xFF0E2A1D) : AppColors.cream,
       cardTheme: CardThemeData(
         elevation: 0,
@@ -64,8 +70,8 @@ class AppTheme {
           textStyle: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            fontFamily: arabic ? 'Almarai' : null,
-            fontFamilyFallback: const ['Almarai'],
+            fontFamily: family,
+            fontFamilyFallback: fallback,
           ),
           shape: const StadiumBorder(),
         ),
@@ -76,15 +82,15 @@ class AppTheme {
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          fontFamily: arabic ? 'Almarai' : null,
-          fontFamilyFallback: const ['Almarai'],
+          fontFamily: family,
+          fontFamilyFallback: fallback,
         )),
       ),
     );
     return base.copyWith(
-      textTheme: base.textTheme.apply(fontFamilyFallback: const ['Almarai']),
+      textTheme: base.textTheme.apply(fontFamilyFallback: fallback),
       primaryTextTheme:
-          base.primaryTextTheme.apply(fontFamilyFallback: const ['Almarai']),
+          base.primaryTextTheme.apply(fontFamilyFallback: fallback),
     );
   }
 }
