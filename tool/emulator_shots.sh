@@ -38,6 +38,15 @@ dismiss_system_dialog() {
 
 shot() {
   dismiss_system_dialog || return 0
+  # A frame that shows the launcher means the app left the foreground, and the
+  # picture cannot say why. Name the moment here and keep logcat with the
+  # frames, so the next such run explains itself.
+  local focus
+  focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus || true)
+  case "$focus" in
+    *"$pkg"*) ;;
+    *) echo "WARNING: the app is not in front before $1 ($focus)" ;;
+  esac
   adb exec-out screencap -p > "$out/$1.png" || true
   echo "captured $1"
 }
@@ -216,5 +225,10 @@ sleep 4
 shot 10-landscape-today
 adb shell settings put system user_rotation 0 || true
 sleep 3
+
+# logcat travels with the frames: a run that ends on the launcher, or with a
+# screen that never advanced, is explained here and nowhere else.
+adb logcat -d -v time 2>/dev/null | grep -iE "flutter|AdsInit|AndroidRuntime|roidnet|ANR in" | tail -300 > "$out/logcat.txt" || true
+echo "logcat written to $out/logcat.txt"
 
 ls -la "$out"
