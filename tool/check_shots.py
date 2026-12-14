@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""The frames a store listing will actually upload, checked before anyone looks.
+
+Three things have gone wrong with screenshots on this fleet: a frame captured
+before the app drew anything (the splash), a frame so small it was mostly one
+colour, and two frames that were the same picture under different names. None of
+them is visible from a file listing, and all of them are cheap to catch here.
+
+    python3 tool/check_shots.py build/emulator-shots
+
+Exits 1 and names the file when a frame is missing, too small, a flat colour, or
+identical to another frame. It also prints the sizes, because the difference
+between two runs is easier to read than to describe.
+"""
+import hashlib
+import os
+import sys
+
+MIN_BYTES = 40 * 1024
+MIN_COLOURS = 400
+
+
+def flatness(path):
+    """Roughly how many distinct colours a PNG has, without decoding it fully.
+
+    A screenshot of a real screen has thousands. The splash is a logo on one
+    background, and a blank frame is one colour; both are far below this.
+    """
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    with Image.open(path) as im:
+        small = im.convert('RGB').resize((64, 64))
+        return len(set(small.getdata()))
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit('usage: check_shots.py <dir> [<dir> ...]')
+    failed = []
+    for directory in sys.argv[1:]:
+        if not os.path.isdir(directory):
+            failed.append('%s: no such directory' % directory)
+            continue
+        frames = sorted(f for f in os.listdir(directory) if f.endswith('.png'))
+        if not frames:
+            failed.append('%s: no frames captured' % directory)
+            continue
+        print('%s: %d frames' % (directory, len(frames)))
+        seen = {}
+        for name in frames:
+            path = os.path.join(directory, name)
+            size = os.path.getsize(path)
+            digest = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+            colours = flatness(path)
+            print('  %-24s %7d bytes  %s' % (name, size, 'colours unknown'
+                                             if colours is None
+                                             else '%d colours' % colours))
+            if size < MIN_BYTES:
+                failed.append('%s: %d bytes, under the %d-byte floor. A real '
+                              'screen at this size is either the splash or a '
+                              'frame that did not draw.'
+                              % (path, size, MIN_BYTES))
+            if colours is not None and colours < MIN_COLOURS:
+                failed.append('%s: %d distinct colours, which is a flat frame, '
+                              'not a screen with text on it' % (path, colours))
+            if digest in seen:
+                failed.append('%s and %s are the same picture' % (path, seen[digest]))
+            seen[digest] = path
+    if failed:
+        print()
+        print('frame check failed, %d problem%s:' % (len(failed),
+                                                     '' if len(failed) == 1 else 's'))
+        for line in failed:
+            print('  ' + line)
+        return 1
+    print()
+    print('frame check passed: every frame is a distinct, drawn screen')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

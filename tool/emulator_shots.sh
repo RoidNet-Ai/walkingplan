@@ -4,7 +4,12 @@
 set -uo pipefail
 
 pkg=com.roidnet.walkingplan
-out=build/emulator-shots
+# Which language the device runs in, and where the frames land. The walk below
+# matches nodes in both languages, so the only difference between the two runs
+# is this and the output directory.
+LOCALE=${LOCALE:-ar-SA}
+LANG_CODE=${LOCALE%%-*}
+out=${OUT:-build/emulator-shots}
 mkdir -p "$out"
 
 shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
@@ -71,12 +76,14 @@ adb shell wm size || true
 # The stock launcher ANRs on a cold, slow emulator and covers the app with a
 # dialog. Our app does not need it.
 adb shell am force-stop com.google.android.apps.nexuslauncher || true
-# Arabic, the way someone here will run it. The framework restarts once.
+# The device language decides which of the app's two languages it starts in,
+# because the app's own setting is "system" until someone changes it. The
+# framework restarts once.
 adb root >/dev/null 2>&1 || true
 sleep 2
-adb shell setprop persist.sys.locale ar-SA || true
-adb shell setprop persist.sys.language ar || true
-adb shell setprop persist.sys.country SA || true
+adb shell setprop persist.sys.locale "$LOCALE" || true
+adb shell setprop persist.sys.language "$LANG_CODE" || true
+adb shell setprop persist.sys.country "${LOCALE##*-}" || true
 adb shell stop || true
 sleep 2
 adb shell start || true
