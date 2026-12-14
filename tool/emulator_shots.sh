@@ -66,10 +66,15 @@ tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 # that is narrower than the screen. The banner and the start button are both
 # wide, so both are skipped.
 tab_tap() {
-  local index="$1" wait="${2:-4}" coords
+  local index="$1" wait="${2:-4}" coords slot
+  # The destinations follow the reading direction, so the leftmost node is the
+  # first destination in English and the last one in Arabic. Without this the
+  # Arabic pass tapped Today where it meant Settings, the walk never started, and
+  # the fallback tap landed on the ad.
+  if [ "$LANG_CODE" = "ar" ]; then slot=$((2 - index)); else slot=$index; fi
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-  coords=$(python3 - "$H" "$W" "$index" <<'PY2'
+  coords=$(python3 - "$H" "$W" "$slot" <<'PY2'
 import re, sys, xml.etree.ElementTree as ET
 H, W, idx = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 try:
@@ -99,7 +104,7 @@ PY2
     adb shell input tap $coords || true
   else
     echo "no tab nodes found, tapping the fallback for $index"
-    case "$index" in
+    case "$slot" in
       0) adb shell input tap "$today_x" "$tab_y" || true ;;
       1) adb shell input tap "$mid_x" "$tab_y" || true ;;
       2) adb shell input tap "$settings_x" "$tab_y" || true ;;
