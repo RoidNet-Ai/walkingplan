@@ -58,6 +58,58 @@ shot() {
 }
 tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
+# The tab bar's three destinations, found rather than assumed. The labels are
+# not in the dump and the bar moves when an ad banner loads, so a fixed point
+# near the bottom lands on the creative (that tap opened Chrome once) or on the
+# start button above it (that tap started nothing). What identifies a
+# destination is its shape: a clickable node in the bottom quarter of the glass
+# that is narrower than the screen. The banner and the start button are both
+# wide, so both are skipped.
+tab_tap() {
+  local index="$1" wait="${2:-4}" coords
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  coords=$(python3 - "$H" "$W" "$index" <<'PY2'
+import re, sys, xml.etree.ElementTree as ET
+H, W, idx = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    sys.exit(0)
+groups = {}
+for n in root.iter('node'):
+    if n.get('clickable') != 'true':
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cx, cy, w = (x1 + x2) // 2, (y1 + y2) // 2, x2 - x1
+    if cy < H * 0.75 or w > W * 0.6:
+        continue
+    groups.setdefault(cy // 40, []).append((cx, cy))
+best = max(groups.values(), key=len) if groups else []
+if len(best) >= 3:
+    best.sort()
+    print(best[idx][0], best[idx][1])
+PY2
+)
+  if [ -n "$coords" ]; then
+    echo "tab $index at $coords"
+    adb shell input tap $coords || true
+  else
+    echo "no tab nodes found, tapping the fallback for $index"
+    case "$index" in
+      0) adb shell input tap "$today_x" "$tab_y" || true ;;
+      1) adb shell input tap "$mid_x" "$tab_y" || true ;;
+      2) adb shell input tap "$settings_x" "$tab_y" || true ;;
+    esac
+  fi
+  sleep "$wait"
+}
+
+tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
+
 # Where the tab bar starts, measured rather than assumed. An ad banner is the
 # last thing on the screen and it moves the tab bar up by its own height, so a
 # fixed point near the bottom lands on the ad: the run that found this tapped a
@@ -218,22 +270,15 @@ else
 fi
 wait_node 'اليوم|Today' 90
 shot 04-today
-# The banner is on the screen by now if it is going to be: measure where the tab
-# bar ends instead of assuming the bottom of the glass.
-bar_bottom=$(tab_bar_bottom)
-if [ -n "$bar_bottom" ]; then
-  tab_y=$((bar_bottom - 110))
-  echo "tab bar ends at $bar_bottom, tapping at $tab_y"
-fi
-tap "$mid_x" "$tab_y" 5; shot 05-plan
+tab_tap 1 5; shot 05-plan
 # The plan runs past one screen, and the later weeks are where the labels
 # that state a change live (دقيقتان أكثر من الأسبوع الأول). Scroll until
 # those rows are on the glass, then capture them.
 adb shell input swipe "$mid_x" "$((H * 75 / 100))" "$mid_x" "$((H * 29 / 100))" 400; sleep 2
 adb shell input swipe "$mid_x" "$((H * 75 / 100))" "$mid_x" "$((H * 29 / 100))" 400; sleep 2
 shot 05b-plan-weeks
-tap "$settings_x" "$tab_y" 5; shot 06-settings
-tap "$today_x" "$tab_y" 5
+tab_tap 2 5; shot 06-settings
+tab_tap 0 5
 
 # Today's walk: start it, then pause it.
 wait_node 'ابدأ المشي|Start the walk' 90
