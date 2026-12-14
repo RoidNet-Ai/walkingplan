@@ -11,6 +11,7 @@ Written 14 Dec 2026. This is the answer sheet for Play Console and App Store Con
 
 - Contains ads: **yes**. The app id and banner unit are in `lib/core/ads/ad_config.dart`, and the SDK starts on launch behind Google's UMP consent form.
 - In-app purchases: **yes**. One lifetime unlock (`pro_lifetime`). A build without the RevenueCat key shows no paywall and sells nothing.
+- `AppConfig.adsEnabled` is `false` in `lib/core/config/app_config.dart` and nothing reads it, so it does not turn ads off: the AdMob banner is live regardless. Whether that flag gets wired or deleted is with the ads lane, and this file does not claim the flag decides the answer.
 - Every answer below about the advertising identifier is the ads-on set. This app has no ads-off state.
 
 ## Google Play content rating (IARC questionnaire)
@@ -67,7 +68,7 @@ Apple's App Privacy, same state:
 - Identifiers > Device ID: collected, used for **third-party advertising**.
 - Identifiers > User ID: collected, app functionality.
 - Purchases > Purchase history: collected, app functionality.
-- **Tracking: no.** `ios/Runner/Info.plist` has no `NSUserTrackingUsageDescription`, so no tracking permission is asked for and the advertising identifier is not used for tracking. If an ATT prompt is added later, this answer changes to yes.
+- **Tracking: no.** No app in this fleet asks for tracking permission: `NSUserTrackingUsageDescription` may still sit in `Info.plist`, but nothing requests authorisation, so the advertising identifier is never used for tracking across apps. If a request is added later, this answer changes to yes.
 
 ## What this document does not prove
 
