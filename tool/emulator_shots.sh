@@ -58,6 +58,39 @@ shot() {
 }
 tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
+# Where the tab bar starts, measured rather than assumed. An ad banner is the
+# last thing on the screen and it moves the tab bar up by its own height, so a
+# fixed point near the bottom lands on the ad: the run that found this tapped a
+# test creative and opened Chrome. The widest clickable node in the bottom third
+# is the banner; its top edge is where the tab bar ends.
+tab_bar_bottom() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  python3 - <<'PY2'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    sys.exit(0)
+best = None
+for n in root.iter('node'):
+    if n.get('clickable') != 'true':
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    w, h = x2 - x1, y2 - y1
+    if w < 700 or h > 400 or y1 < 1200:
+        continue
+    if best is None or w > best[0]:
+        best = (w, y1)
+if best:
+    print(best[1])
+PY2
+}
+
+
 # The first on-screen node whose text or description matches, printed as "x y".
 find_node() {
   local pattern="$1"
@@ -185,6 +218,13 @@ else
 fi
 wait_node 'اليوم|Today' 90
 shot 04-today
+# The banner is on the screen by now if it is going to be: measure where the tab
+# bar ends instead of assuming the bottom of the glass.
+bar_bottom=$(tab_bar_bottom)
+if [ -n "$bar_bottom" ]; then
+  tab_y=$((bar_bottom - 110))
+  echo "tab bar ends at $bar_bottom, tapping at $tab_y"
+fi
 tap "$mid_x" "$tab_y" 5; shot 05-plan
 # The plan runs past one screen, and the later weeks are where the labels
 # that state a change live (دقيقتان أكثر من الأسبوع الأول). Scroll until
