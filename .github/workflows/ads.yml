@@ -87,10 +87,8 @@ jobs:
             adb exec-out screencap -p > build/ads-shots/21_level.png
             adb shell input tap 540 654; sleep 3
             adb exec-out screencap -p > build/ads-shots/22_after_level.png
-            adb shell input tap 540 2169; sleep 3
-            adb exec-out screencap -p > build/ads-shots/23_next.png
-            adb shell input tap 886 2241; sleep 4
-            adb exec-out screencap -p > build/ads-shots/24_accept.png
+            adb shell input tap 540 1580; sleep 4
+            adb exec-out screencap -p > build/ads-shots/23_after_accept.png
             timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the committed ids"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "the ads SDK reported ready"
             timeout 210 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
