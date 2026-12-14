@@ -50,7 +50,14 @@ shot() {
       # The whole buffer is dumped at the end of the run, and by then it has
       # rolled over: the first time this fired, the reason was already gone.
       # Keep the buffer as it stands at the moment the app is missing.
-      adb logcat -d -v time 2>/dev/null | tail -2000 > "$out/not-in-front-$1.txt" || true
+      # Filtered here rather than later: the uiautomator dumps this walk makes
+      # every three seconds fill the buffer, and an unfiltered 2000-line tail
+      # came back with no mention of the app at all. The process id goes with it,
+      # so an empty id says the app is gone rather than unfocused.
+      adb logcat -d -v time 2>/dev/null \
+        | grep -iE "roidnet|flutter|AndroidRuntime|ActivityManager|FATAL" \
+        | tail -400 > "$out/not-in-front-$1.txt" || true
+      echo "process: $(adb shell pidof "$pkg" 2>/dev/null || echo none)" >> "$out/not-in-front-$1.txt"
       ;;
   esac
   adb exec-out screencap -p > "$out/$1.png" || true
