@@ -4,7 +4,7 @@
 // asks for the bundled Latin face, Arabic asks for the bundled Arabic face, and
 // each keeps the other as its fallback so a stray word in the other script still
 // draws from a face the app carries.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walkingplan/core/theme/app_theme.dart';
 
