@@ -196,10 +196,13 @@ shot 08-walk-next
 # portrait and turned upside down. Rotate the device, capture today's screen
 # sideways, then rotate back so nothing after this depends on it.
 # The walk page has no tab bar, so the sideways frame has to leave it first.
-# The close button asks before it ends the walk, and what follows is today's
-# screen, which is the screen this captures turned sideways.
-tap 54 204 3
-tap_text 'أنهِ المشية|Finish the walk' "$((W * 65 / 100))" "$((H * 58 / 100))" 3
+# The close button opens a confirmation dialog whose text and buttons do not
+# appear in the accessibility dump, so the fallback tap hit nothing and the frame
+# kept coming out as the walk screen. Back leaves the same route without a
+# dialog: the page has no back interceptor. What follows is today's screen,
+# which is the screen this captures turned sideways.
+adb shell input keyevent KEYCODE_BACK || true
+sleep 3
 wait_node 'ابدأ المشي|Start the walk' 60 || true
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
