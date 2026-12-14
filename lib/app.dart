@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/billing/billing.dart';
 import 'core/l10n/strings.dart';
+import 'core/ads/banner_ad_bar.dart';
 import 'core/state/app_state.dart';
 import 'core/theme/app_theme.dart';
 import 'features/about/disclaimer_page.dart';
@@ -22,15 +23,17 @@ final _router = GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/home', builder: (_, _) => const HomePage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/plan', builder: (_, _) => const PlanPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
-        ]),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/home', builder: (_, _) => const HomePage())],
+        ),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/plan', builder: (_, _) => const PlanPage())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+          ],
+        ),
       ],
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
@@ -38,8 +41,8 @@ final _router = GoRouter(
     GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
     GoRoute(
       path: '/paywall',
-      builder: (_, state) => PaywallPage(
-          args: state.extra as PaywallArgs? ?? const PaywallArgs()),
+      builder: (_, state) =>
+          PaywallPage(args: state.extra as PaywallArgs? ?? const PaywallArgs()),
     ),
     GoRoute(
       path: '/walk',
@@ -57,8 +60,9 @@ class WalkingPlanApp extends ConsumerWidget {
     ref.watch(billingProvider); // starts billing; limits follow it
     final systemLang =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    final lang =
-        progress.localeCode == 'system' ? systemLang : progress.localeCode;
+    final lang = progress.localeCode == 'system'
+        ? systemLang
+        : progress.localeCode;
     final arabic = lang == 'ar';
     final mode = switch (progress.themeCode) {
       'light' => ThemeMode.light,
@@ -72,7 +76,9 @@ class WalkingPlanApp extends ConsumerWidget {
       theme: AppTheme.build(Brightness.light, arabic: arabic),
       darkTheme: AppTheme.build(Brightness.dark, arabic: arabic),
       themeMode: mode,
-      locale: progress.localeCode == 'system' ? null : Locale(progress.localeCode),
+      locale: progress.localeCode == 'system'
+          ? null
+          : Locale(progress.localeCode),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
@@ -83,14 +89,21 @@ class WalkingPlanApp extends ConsumerWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: surface,
-            statusBarIconBrightness:
-                dark ? Brightness.light : Brightness.dark,
+            statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
             statusBarBrightness: dark ? Brightness.dark : Brightness.light,
             systemNavigationBarColor: surface,
-            systemNavigationBarIconBrightness:
-                dark ? Brightness.light : Brightness.dark,
+            systemNavigationBarIconBrightness: dark
+                ? Brightness.light
+                : Brightness.dark,
           ),
-          child: _FirstRunGate(child: child!),
+          // The banner sits above the routed subtree, so a route change cannot
+          // dispose it and leave the ad request stranded on a dead State.
+          child: Column(
+            children: [
+              Expanded(child: _FirstRunGate(child: child!)),
+              const BannerAdBar(),
+            ],
+          ),
         );
       },
     );
@@ -149,9 +162,12 @@ class _ShellState extends State<_Shell> {
           return;
         }
         _lastBack = now;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
             duration: const Duration(seconds: 2),
-            content: Text(context.tr('pressBackAgain'))));
+            content: Text(context.tr('pressBackAgain')),
+          ),
+        );
       },
       child: Scaffold(
         body: shell,
@@ -161,17 +177,20 @@ class _ShellState extends State<_Shell> {
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
           destinations: [
             NavigationDestination(
-                icon: const Icon(Icons.directions_walk_outlined),
-                selectedIcon: const Icon(Icons.directions_walk),
-                label: context.tr('tabToday')),
+              icon: const Icon(Icons.directions_walk_outlined),
+              selectedIcon: const Icon(Icons.directions_walk),
+              label: context.tr('tabToday'),
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.calendar_view_week_outlined),
-                selectedIcon: const Icon(Icons.calendar_view_week),
-                label: context.tr('tabPlan')),
+              icon: const Icon(Icons.calendar_view_week_outlined),
+              selectedIcon: const Icon(Icons.calendar_view_week),
+              label: context.tr('tabPlan'),
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings),
-                label: context.tr('tabSettings')),
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: context.tr('tabSettings'),
+            ),
           ],
         ),
       ),

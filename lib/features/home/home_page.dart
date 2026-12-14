@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ads/banner_ad_bar.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,9 +34,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     final progress = ref.watch(walkProvider);
     ref.watch(billingProvider);
     return Scaffold(
-      // Collapses to nothing until an ad has loaded, so a build with ads off,
-      // unfilled or unconfigured leaves no empty box behind.
-      bottomNavigationBar: const BannerAdBar(),
       body: SafeArea(
         child: plans.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -59,9 +57,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             }
             final slot = slots[progress.nextSlot];
             final missedDays = progress.daysSinceLast(DateTime.now());
-            final showMissed = !_missedDismissed &&
-                progress.nextSlot > 0 &&
-                missedDays >= 7;
+            final showMissed =
+                !_missedDismissed && progress.nextSlot > 0 && missedDays >= 7;
             if (showMissed) {
               return _MissedCard(
                 days: missedDays,
@@ -80,11 +77,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 // Flexible, so a long title or a large system font shrinks
                 // the words instead of pushing the pill off the screen.
                 Expanded(
-                  child: Text(context.tr('todayKicker'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  child: Text(
+                    context.tr('todayKicker'),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 _Pill(
@@ -108,16 +105,16 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: Text(
                 trData(context, slot.day.title(code)),
                 textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
+                style: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
             );
             final body = Center(
               child: Text(
-                trData(context,
-                    _indoor ? slot.day.indoor(code) : slot.day.outdoor(code)),
+                trData(
+                  context,
+                  _indoor ? slot.day.indoor(code) : slot.day.outdoor(code),
+                ),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -129,67 +126,70 @@ class _HomePageState extends ConsumerState<HomePage> {
             final toggle = TextButton(
               onPressed: () => setState(() => _indoor = !_indoor),
               child: Text(
-                  _indoor ? context.tr('outdoorTitle') : context.tr('cantGoOut')),
+                _indoor ? context.tr('outdoorTitle') : context.tr('cantGoOut'),
+              ),
             );
-            return LayoutBuilder(builder: (context, box) {
-              // A phone turned sideways has less height than the dial wants,
-              // and so does a small phone with the two-week strip on it. There
-              // the page scrolls rather than clipping, because a screen that
-              // will not lay out in landscape is the complaint people leave one
-              // star for.
-              if (box.maxHeight < 660) {
-                return SingleChildScrollView(
+            return LayoutBuilder(
+              builder: (context, box) {
+                // A phone turned sideways has less height than the dial wants,
+                // and so does a small phone with the two-week strip on it. There
+                // the page scrolls rather than clipping, because a screen that
+                // will not lay out in landscape is the complaint people leave one
+                // star for.
+                if (box.maxHeight < 660) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        kicker,
+                        const SizedBox(height: 14),
+                        dial,
+                        const SizedBox(height: 14),
+                        title,
+                        const SizedBox(height: 8),
+                        body,
+                        const SizedBox(height: 14),
+                        WalkHistoryStrip(doneDates: progress.doneDates),
+                        const SizedBox(height: 14),
+                        start,
+                        const SizedBox(height: 4),
+                        toggle,
+                      ],
+                    ),
+                  );
+                }
+                return Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       kicker,
-                      const SizedBox(height: 14),
-                      dial,
-                      const SizedBox(height: 14),
+                      const Spacer(),
+                      _Dial(
+                        minutes: slot.day.minutes,
+                        done: progress.doneDates.length,
+                        total: slots.length,
+                        pace: slot.day.pace == 'easy'
+                            ? context.tr('paceEasy')
+                            : context.tr('paceSteady'),
+                        maxSize: box.maxHeight * 0.34,
+                      ),
+                      const SizedBox(height: 22),
                       title,
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       body,
-                      const SizedBox(height: 14),
+                      const Spacer(),
                       WalkHistoryStrip(doneDates: progress.doneDates),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       start,
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       toggle,
                     ],
                   ),
                 );
-              }
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    kicker,
-                    const Spacer(),
-                    _Dial(
-                      minutes: slot.day.minutes,
-                      done: progress.doneDates.length,
-                      total: slots.length,
-                      pace: slot.day.pace == 'easy'
-                          ? context.tr('paceEasy')
-                          : context.tr('paceSteady'),
-                      maxSize: box.maxHeight * 0.34,
-                    ),
-                    const SizedBox(height: 22),
-                    title,
-                    const SizedBox(height: 10),
-                    body,
-                    const Spacer(),
-                    WalkHistoryStrip(doneDates: progress.doneDates),
-                    const SizedBox(height: 18),
-                    start,
-                    const SizedBox(height: 6),
-                    toggle,
-                  ],
-                ),
-              );
-            });
+              },
+            );
           },
         ),
       ),
@@ -200,15 +200,19 @@ class _HomePageState extends ConsumerState<HomePage> {
     final done = await context.push<int>(
       '/walk',
       extra: WalkArgs(
-          minutes: slot.day.minutes, title: trData(context, slot.day.title(code))),
+        minutes: slot.day.minutes,
+        title: trData(context, slot.day.title(code)),
+      ),
     );
     if (done == null || !mounted) return;
     await ref.read(walkProvider.notifier).finishWalk(done, DateTime.now());
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      duration: const Duration(seconds: 3),
-      content: Text(context.tr('doneTodayBody')),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 3),
+        content: Text(context.tr('doneTodayBody')),
+      ),
+    );
   }
 }
 
@@ -236,9 +240,12 @@ class _Dial extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final size = math.min(
-        math.min(MediaQuery.sizeOf(context).width * 0.82,
-            math.min(330.0, maxSize ?? 330.0)),
-        MediaQuery.sizeOf(context).height * 0.40);
+      math.min(
+        MediaQuery.sizeOf(context).width * 0.82,
+        math.min(330.0, maxSize ?? 330.0),
+      ),
+      MediaQuery.sizeOf(context).height * 0.40,
+    );
     final progress = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
     return SizedBox(
       width: size,
@@ -246,7 +253,9 @@ class _Dial extends StatelessWidget {
       child: CustomPaint(
         painter: _DialPainter(
           progress: progress,
-          track: (dark ? Colors.white : AppColors.green).withValues(alpha: 0.14),
+          track: (dark ? Colors.white : AppColors.green).withValues(
+            alpha: 0.14,
+          ),
           ring: AppColors.coral,
         ),
         child: Center(
@@ -273,11 +282,14 @@ class _Dial extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(pace,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: (dark ? AppColors.cream : AppColors.ink)
-                            .withValues(alpha: 0.7),
-                      )),
+              Text(
+                pace,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: (dark ? AppColors.cream : AppColors.ink).withValues(
+                    alpha: 0.7,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -287,7 +299,11 @@ class _Dial extends StatelessWidget {
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter({required this.progress, required this.track, required this.ring});
+  _DialPainter({
+    required this.progress,
+    required this.track,
+    required this.ring,
+  });
   final double progress;
   final Color track;
   final Color ring;
@@ -362,17 +378,25 @@ class _MissedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.waving_hand_outlined,
-              size: 44, color: theme.colorScheme.primary),
+          Icon(
+            Icons.waving_hand_outlined,
+            size: 44,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(height: 16),
-          Text(context.tr('missedTitle'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            context.tr('missedTitle'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 10),
-          Text(context.tr('missedBody', {'n': '$days'}),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(height: 1.6)),
+          Text(
+            context.tr('missedBody', {'n': '$days'}),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
+          ),
           const SizedBox(height: 24),
           FilledButton(onPressed: onPickUp, child: Text(context.tr('pickUp'))),
           const SizedBox(height: 6),
@@ -399,17 +423,25 @@ class _PlanDone extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.emoji_events_outlined,
-                size: 64, color: theme.colorScheme.primary),
+            Icon(
+              Icons.emoji_events_outlined,
+              size: 64,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(height: 16),
-            Text(context.tr('planDoneTitle'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              context.tr('planDoneTitle'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(context.tr('planDoneBody'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge),
+            Text(
+              context.tr('planDoneBody'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => context.go('/levels'),
