@@ -83,7 +83,10 @@ def main():
             if colours is not None and colours < MIN_COLOURS:
                 failed.append('%s: %d distinct colours, which is a flat frame, '
                               'not a screen with text on it' % (path, colours))
-            if pixels is not None:
+            # The landscape frame is a capability check, not a store frame: it
+            # exists to show the app runs sideways, so it is taken at the
+            # device's own size and is not held to the 9:16 store rule.
+            if pixels is not None and not name.startswith('10-'):
                 wide, tall = pixels
                 ratio = max(wide, tall) / min(wide, tall)
                 # Play's phone screenshots are 9:16 portrait or 16:9 landscape.

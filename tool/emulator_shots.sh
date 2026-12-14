@@ -204,6 +204,12 @@ shot 08-walk-next
 adb shell input keyevent KEYCODE_BACK || true
 sleep 3
 wait_node 'ابدأ المشي|Start the walk' 60 || true
+# This frame is evidence that the app runs sideways, not a store frame, and the
+# 9:16 override is a portrait size: rotating with it on leaves a black band down
+# one side, because the panel is wider than the surface the app is given. The
+# override comes off for this one capture and stays off, since nothing follows it.
+adb shell wm size reset || true
+sleep 3
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 sleep 4
