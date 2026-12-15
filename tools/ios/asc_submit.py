@@ -110,10 +110,14 @@ if not sub:
     print("create submission", s, json.dumps(d)[:400]); d["data"]["id"]
     sub = d["data"]
 sid = sub["id"]
-items = [("appStoreVersion", vid)] + [
-    ("inAppPurchaseVersion", iaps[p]["id"]) for p in
-    ("com.roidnet.walkingplan.pro_lifetime",
-     "com.roidnet.walkingplan.pro_lifetime_discount") if p in iaps]
+items = [("appStoreVersion", vid)]
+for p in ("com.roidnet.walkingplan.pro_lifetime",
+          "com.roidnet.walkingplan.pro_lifetime_discount"):
+    if p in iaps:
+        vs = getall(f"/v2/inAppPurchases/{iaps[p]['id']}/versions")
+        print("iap versions", p, [(v["id"], v["attributes"].get("state")) for v in vs])
+        if vs:
+            items.append(("inAppPurchaseVersion", vs[0]["id"]))
 for rel, rid in items:
     body = {"data": {"type": "reviewSubmissionItems",
                      "relationships": {
@@ -121,10 +125,10 @@ for rel, rid in items:
                              "type": "reviewSubmissions", "id": sid}},
                          rel: {"data": {"type": {
                              "appStoreVersion": "appStoreVersions",
-                             "inAppPurchaseVersion": "inAppPurchases"}[rel],
+                             "inAppPurchaseVersion": "inAppPurchaseVersions"}[rel],
                              "id": rid}}}}}
     s, d = call("POST", "/v1/reviewSubmissionItems", body)
-    print("add item", rel, rid, s, json.dumps(d)[:300])
+    print("add item", rel, rid, s, json.dumps(d)[:2500], flush=True)
 s, d = call("PATCH", f"/v1/reviewSubmissions/{sid}",
             {"data": {"type": "reviewSubmissions", "id": sid,
                       "attributes": {"submitted": True}}})
