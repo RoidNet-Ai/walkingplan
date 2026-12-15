@@ -1,0 +1,117 @@
+name: iOS simulator screenshots
+
+# Device captures for store art, on the two display types Apple asks for: an
+# iPhone Pro Max and an iPad Pro 13 simulator, in one job.
+#
+# This is capture tooling. It changes no app code: the walker lives in
+# .github/ci/ and is copied into integration_test/ at run time, and the two
+# capture scripts are the shared ones.
+#
+# The frames decide whether the run worked, not the exit code of flutter test:
+# tool/capture_run.sh ends the walk on its flush, and the pixel-size check below
+# reads the frames.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: 'Capture language: en or ar'
+        default: 'en'
+      device:
+        description: 'both, phone or pad'
+        default: 'both'
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare the walker
+        run: |
+          mkdir -p integration_test
+          cp .github/ci/shots_test.dart integration_test/shots_test.dart
+          flutter pub get
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}' || true
+          flutter pub get
+
+      - name: Block ad and billing hosts
+        run: |
+          sudo sh -c 'printf "127.0.0.1 googleads.g.doubleclick.net\n127.0.0.1 pagead2.googlesyndication.com\n127.0.0.1 googleads4.g.doubleclick.net\n127.0.0.1 www.googleadservices.com\n127.0.0.1 admob-gmats.uc.r.appspot.com\n127.0.0.1 fundingchoicesmessages.google.com\n127.0.0.1 api.revenuecat.com\n" >> /etc/hosts'
+
+      - name: Capture
+        env:
+          LANG_CODE: ${{ inputs.lang }}
+          DEVICE: ${{ inputs.device }}
+        run: |
+          case "$LANG_CODE" in
+            en) LOC=en_US ;;
+            ar) LOC=ar_SA ;;
+            *) echo "::error::lang must be en or ar; got '$LANG_CODE'"; exit 1 ;;
+          esac
+          PHONE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          PAD=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          if [ -z "$PAD" ]; then PAD=$(xcrun simctl list devices available | grep -E "iPad Pro 12.9" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/'); fi
+          echo "phone=$PHONE pad=$PAD lang=$LANG_CODE device=$DEVICE"
+          [ -n "$PAD" ] || { echo "::error::no iPad simulator on this runner"; exit 1; }
+          for entry in "phone:$PHONE" "pad:$PAD"; do
+            kind=${entry%%:*}; UDID=${entry#*:}
+            [ -n "$UDID" ] || { echo "::warning::no $kind simulator, skipping"; continue; }
+            if [ "$DEVICE" != "both" ] && [ "$DEVICE" != "$kind" ]; then continue; fi
+            xcrun simctl boot "$UDID" || true
+            sleep 25
+            if [ "$LANG_CODE" != "en" ]; then
+              xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE" || true
+              xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOC" || true
+              xcrun simctl shutdown "$UDID" || true
+              sleep 5
+              xcrun simctl boot "$UDID" || true
+              sleep 40
+            fi
+            SHOTS=/tmp/shots/${kind}_${LANG_CODE}
+            bash tool/capture_run.sh "$SHOTS" "$UDID" "$LANG_CODE" integration_test/shots_test.dart || true
+            . scripts/capture_done.sh
+            if capture_done "$SHOTS"; then
+              echo "$kind: a complete set was written"
+            else
+              echo "::error::$kind: the walker wrote no complete set"
+            fi
+            xcrun simctl shutdown "$UDID" || true
+          done
+          find /tmp/shots -name '*.png' | sort | head -40
+
+      - name: Report the pixel size of every frame
+        if: always()
+        run: |
+          fail=0
+          for dir in /tmp/shots/*/; do
+            [ -d "$dir" ] || continue
+            kind=$(basename "$dir" | cut -d_ -f1)
+            for f in "$dir"*.png; do
+              [ -f "$f" ] || continue
+              dims=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixelWidth/{w=$2}/pixelHeight/{h=$2}END{print w"x"h}')
+              echo "$f $dims"
+              case "$kind" in
+                pad) case "$dims" in 2064x2752|2048x2732|2752x2064|2732x2048) ;; *) echo "::error::$f is $dims, not an iPad 13-inch size"; fail=1 ;; esac ;;
+                phone) case "$dims" in 1290x2796|1320x2868|2796x1290|2868x1320) ;; *) echo "::warning::$f is $dims, not the iPhone Pro Max size" ;; esac ;;
+              esac
+            done
+            n=$(ls "$dir"*.png 2>/dev/null | wc -l | tr -d ' ')
+            echo "$kind frames: $n"
+            [ "$n" -ge 10 ] || echo "::warning::$kind has $n frames, wanted 10"
+          done
+          exit $fail
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ inputs.lang }}
+          path: /tmp/shots/**
+          if-no-files-found: warn
+          retention-days: 7
