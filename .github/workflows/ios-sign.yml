@@ -123,17 +123,21 @@ jobs:
               for d in res.get("data", []):
                   attrs = d["attributes"]
                   name = attrs.get("displayName") or attrs.get("name")
-                  listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')})")
                   content = attrs.get("certificateContent")
                   if not content:
-                      continue
-                  c = x509.load_der_x509_certificate(base64.b64decode(content))
-                  if c.public_key().public_numbers().n % p == 0:
-                      cert = c
-                      cert_id = d["id"]
-                      print("distribution certificates in the account:", json.dumps(listing))
-                      print("matched:", name)
-                      break
+                      content = call("GET", "/v1/certificates/" + d["id"])["data"]["attributes"].get("certificateContent")
+                  if content:
+                      c = x509.load_der_x509_certificate(base64.b64decode(content))
+                      matches = (c.public_key().public_numbers().n % p == 0)
+                      listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, key match: {matches})")
+                      if matches:
+                          cert = c
+                          cert_id = d["id"]
+                          print("distribution certificates in the account:", json.dumps(listing))
+                          print("matched:", name)
+                          break
+                  else:
+                      listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, no certificate content returned)")
               else:
                   print("distribution certificates in the account:", json.dumps(listing))
               if cert is None:
