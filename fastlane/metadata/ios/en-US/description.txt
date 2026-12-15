@@ -19,7 +19,7 @@ Arabic and English are both included.
 Contains ads (Google AdMob).
 
 ONE-TIME UNLOCK
-The Starting from zero plan (24 walks) is free. A single one-time purchase unlocks the other two plans (42 more walks) forever. There is no subscription.
+25 of the 66 walks are free (9 in Starting from zero, 10 in I walk a little, 6 in I walk most days); the other 41 are locked. Watching a rewarded ad opens one more day in that plan. A single one-time purchase (pro_lifetime, USD 9.99) unlocks all 66 walks forever and removes ads. There is no subscription.
 
 Support: info@roidnet.com
 Privacy Policy: https://roidnet.com/links/app-privacy.html

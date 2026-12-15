@@ -14,12 +14,14 @@ Levels screen, open the Plan screen to see the weeks, and tap Start on the
 Walk screen to run the timer.
 
 FREE AND PAID CONTENT
-The "Starting from zero" plan (8 weeks, 24 walks) is completely free.
-The other two plans ("I walk a little", 6 weeks/26 walks, and "I walk most
-days", 4 weeks/16 walks) are locked and open with one in-app purchase:
+25 of the 66 walks are free: 9 of 24 in "Starting from zero" (8 weeks),
+10 of 26 in "I walk a little" (6 weeks) and 6 of 16 in "I walk most
+days" (4 weeks). The other 41 walks are locked (fail-closed: they stay
+locked if RevenueCat cannot be reached). Watching a rewarded ad opens
+one more day in that plan. One in-app purchase opens everything:
 - pro_lifetime (non-consumable, one-time, USD 9.99 base price): unlocks
-  both longer plans forever. There is no subscription.
-Tapping a locked plan opens the paywall, which shows the price, a Restore
+  all 66 walks forever and removes ads. There is no subscription.
+Tapping a locked walk opens the paywall, which shows the price, a Restore
 Purchases button, and links to the Privacy Policy and Terms of Use (EULA).
 Purchases are handled by RevenueCat on top of StoreKit; the entitlement is
 named "pro".

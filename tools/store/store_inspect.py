@@ -41,6 +41,18 @@ def play():
             d = s.get(f"{base}/edits/{eid}/{what}")
             print(f"PLAY {what}", d.status_code,
                   json.dumps(d.json())[:2500] if d.ok else d.text[:300])
+        for l in (s.get(f"{base}/edits/{eid}/listings").json()
+                  .get("listings", [])):
+            fd = l.get("fullDescription") or ""
+            print("PLAY listing claims", l["language"],
+                  "len", len(fd), "25/41", ("25" in fd or "٢٥" in fd)
+                  and ("41" in fd or "٤١" in fd),
+                  "rewarded", "rewarded" in fd or "بمكافأة" in fd,
+                  "pro_lifetime", "pro_lifetime" in fd,
+                  "9.99", "9.99" in fd,
+                  "old42", "42" in fd or "٤٢" in fd,
+                  "eula", "Terms of Use (EULA)" in fd,
+                  "privacy", "app-privacy" in fd)
         # images per listing language
         d = s.get(f"{base}/edits/{eid}/listings")
         langs = [l["language"] for l in d.json().get("listings", [])] if d.ok else []
@@ -49,7 +61,10 @@ def play():
                           "sevenInchScreenshots", "tenInchScreenshots"):
                 r = s.get(f"{base}/edits/{eid}/listings/{lang}/{itype}")
                 n = len(r.json().get("images", [])) if r.ok else -1
-                print("PLAY images", lang, itype, r.status_code, "count", n)
+                print("PLAY images", lang, itype, r.status_code, "count", n,
+                      [(i.get("sha1"), i.get("url"))
+                       for i in r.json().get("images", [])]
+                      if itype in ("icon", "featureGraphic") else "")
         s.delete(f"{base}/edits/{eid}")
         print("PLAY edit deleted (nothing committed)")
     for name in NAMES:
@@ -183,7 +198,20 @@ def apple():
                   "marketingUrl", a.get("marketingUrl"),
                   "promo_len", len(a.get("promotionalText") or ""),
                   "keywords", a.get("keywords"),
-                  "desc", footer_check(a.get("description")))
+                  "desc", footer_check(a.get("description")),
+                  "claims", {
+                      "25/41": ("25" in (a.get("description") or "")
+                                or "٢٥" in (a.get("description") or ""))
+                      and ("41" in (a.get("description") or "")
+                           or "٤١" in (a.get("description") or "")),
+                      "rewarded": "rewarded" in (a.get("description") or "")
+                      or "بمكافأة" in (a.get("description") or ""),
+                      "pro_lifetime": "pro_lifetime" in
+                      (a.get("description") or ""),
+                      "9.99": "9.99" in (a.get("description") or ""),
+                      "old42": "42" in (a.get("description") or "")
+                      or "٤٢" in (a.get("description") or "")},
+                  "promo", a.get("promotionalText"))
             for ss in asc_all(
                     f"/v1/appStoreVersionLocalizations/{loc['id']}"
                     "/appScreenshotSets"):
@@ -204,6 +232,10 @@ def apple():
         if s < 300 and d.get("data"):
             a = d["data"]["attributes"]
             notes = a.get("notes") or ""
+            print("APPLE reviewDetail claims",
+                  "25/41", "25 of the 66" in notes and "41" in notes,
+                  "rewarded", "rewarded" in notes,
+                  "old", "completely free" in notes)
             print("APPLE reviewDetail notes_len", len(notes),
                   "contactEmail set", bool(a.get("contactEmail")),
                   "demoAccountRequired", a.get("demoAccountRequired"))

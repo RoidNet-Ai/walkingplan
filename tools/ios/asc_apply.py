@@ -18,10 +18,10 @@ USD = 9.99
 FAIL = []
 PROMO = {
     "en-US": ("Today's walk, one step at a time: 3 plans, 66 walks, a "
-              "timer and an indoor alternative for rainy days. Free "
-              "beginner plan, no account, works offline."),
+              "timer and an indoor alternative for rainy days. 25 walks "
+              "free, no account, works offline."),
     "ar-SA": ("مشية اليوم خطوة بخطوة: ثلاث خطط و٦٦ مشية ومؤقت وبديل داخلي "
-              "لأيام المطر. خطة المبتدئين مجانية، بلا حساب، وتعمل دون إنترنت."),
+              "لأيام المطر. ٢٥ مشية مجانية، بلا حساب، وتعمل دون إنترنت."),
 }
 
 
@@ -217,9 +217,9 @@ def main():
         return 1
     print("IAP", pid, iap["attributes"].get("state"))
     locs = {"en-US": ("Walking Plan Pro",
-                      "Both longer plans, every walk, one payment."),
+                      "All 66 walks, no ads, one payment."),
             "ar-SA": ("خطة المشي الكاملة",
-                      "الخطتان الأطول وكل المشيات، دفعة واحدة.")}
+                      "المشيات الست والستون كلها، بلا إعلانات، دفعة واحدة.")}
     have = {l["attributes"]["locale"]: l for l in
             getall(f"/v2/inAppPurchases/{iap['id']}/inAppPurchaseLocalizations")}
     for locale, (name, desc) in locs.items():
