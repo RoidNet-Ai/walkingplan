@@ -18,9 +18,13 @@ FREE AND PAID CONTENT
 10 of 26 in "I walk a little" (6 weeks) and 6 of 16 in "I walk most
 days" (4 weeks). The other 41 walks are locked (fail-closed: they stay
 locked if RevenueCat cannot be reached). Watching a rewarded ad opens
-one more day in that plan. One in-app purchase opens everything:
+one more day in that plan. Two in-app purchases open the same thing (either one is enough):
 - pro_lifetime (non-consumable, one-time, USD 9.99 base price): unlocks
   all 66 walks forever and removes ads. There is no subscription.
+- pro_lifetime_discount (non-consumable, one-time, USD 6.99 base
+  price): the welcome offer shown once after the user closes the
+  first paywall; closing it returns home. Same unlock, same
+  entitlement.
 Tapping a locked walk opens the paywall, which shows the price, a Restore
 Purchases button, and links to the Privacy Policy and Terms of Use (EULA).
 Purchases are handled by RevenueCat on top of StoreKit; the entitlement is
@@ -37,7 +41,7 @@ EXTERNAL SERVICES
 REGIONAL DIFFERENCES
 None. The same plans, features and purchase are offered in every territory
 and both languages. Prices outside the US are Apple's equalized equivalents
-of the USD 9.99 base price.
+of the USD 9.99 / 6.99 base prices.
 
 HEALTH / REGULATED MATERIAL
 This is a general walking schedule, not medical advice and not a medical
