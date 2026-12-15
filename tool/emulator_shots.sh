@@ -57,6 +57,20 @@ tap_text() {
   sleep "$wait"
 }
 
+tapw() {  # pattern fx% fy% [wait]  -- content-desc tap with retries, fraction fallback
+  local pat="$1" fx="$2" fy="$3" wait="${4:-3}" i=0 coords W H
+  while [ "$i" -lt 3 ]; do
+    coords=$(find_node "$pat"); [ -n "$coords" ] && break
+    sleep 3; i=$((i+1))
+  done
+  read W H <<EOF2
+$(adb shell wm size | sed 's/.*: //' | tr 'x' ' ')
+EOF2
+  if [ -n "$coords" ]; then echo "tapw '$pat' at $coords"; adb shell input tap $coords || true
+  else echo "tapw '$pat' missed; tapping $((W*fx/100)),$((H*fy/100))"; adb shell input tap $((W*fx/100)) $((H*fy/100)) || true; fi
+  sleep "$wait"
+}
+
 echo "waiting for device"; adb wait-for-device
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$s" 0 || true
@@ -72,24 +86,26 @@ echo "launching"
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 || true
 sleep 12
 
-# 1. First run asks where you are starting.
-wait_node 'Where are you starting|Today.s walk|I walk a little' 240
-shot 01-levels; dump_ui 01
-tap_text 'I walk a little' 540 800 6
-shot 02-home; dump_ui 02
+# 1. First run: the welcome screen, then where you are starting.
+wait_node 'Choose my level|Where are you starting|Today.s walk' 240
+shot 01-welcome; dump_ui 01
+tapw 'Choose my level' 50 92 8
+shot 02-levels; dump_ui 02
+tapw 'I walk a little' 50 30 8
+shot 03-home; dump_ui 03
 
 # 2. The walk itself: the screen the app exists for, with the clock running.
-tap_text 'Start the walk' 540 2040 8
-shot 03-walk; dump_ui 03
-sleep 6
-shot 04-walk-running; dump_ui 04
+tapw 'Start the walk' 50 92 10
+shot 04-walk; dump_ui 04
+sleep 8
+shot 05-walk-running; dump_ui 05
 
-# 3. Plan, settings and the safety screen.
+# 3. Plan and settings.
 adb shell input keyevent 4 || true; sleep 4
-tap_text '^Plan$' 540 2300 5
-shot 05-plan; dump_ui 05
-tap_text '^Settings$' 900 2300 5
-shot 06-settings; dump_ui 06
+tapw '^Plan$' 50 96 6
+shot 06-plan; dump_ui 06
+tapw 'Settings' 90 96 6
+shot 07-settings; dump_ui 07
 adb shell input keyevent 4 || true; sleep 3
 
 ls -la "$out"
