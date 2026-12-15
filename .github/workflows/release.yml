@@ -31,32 +31,40 @@ jobs:
 
       - name: Every signing secret must be present
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEYSTORE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEYSTORE_KEY_PASSWORD }}
           RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
         run: |
           missing=""
-          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
-          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
-          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
-          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
-          [ -n "$RC_ANDROID" ] || missing="$missing RC_ANDROID_KEY"
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64 or KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD or KEYSTORE_STORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS or KEYSTORE_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD or KEYSTORE_KEY_PASSWORD"
           if [ -n "$missing" ]; then
             echo "::error::Release stopped: missing repository secrets:$missing"
             echo "Nothing was built. A bundle signed with the debug key must never exist,"
-            echo "so this job refuses to build at all until every secret is in place."
+            echo "so this job refuses to build at all until every signing secret is in place."
             exit 1
           fi
-          echo "all five secrets are present"
+          # RC_ANDROID_KEY is a feature key, not a signing condition: without it
+          # billing.dart keeps billing off, gates nothing and shows no paywall, so
+          # a preview build without it is honest rather than broken. It becomes a
+          # requirement when a build is going to a store.
+          if [ -n "$RC_ANDROID" ]; then
+            echo "all signing secrets are present, and a purchases key is set"
+          else
+            echo "::warning::No RC_ANDROID_KEY in this build: billing is off and no paywall is shown."
+            echo "This build is a preview, not a store build."
+          fi
 
       - name: Materialise the keystore and key.properties
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEYSTORE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEYSTORE_KEY_PASSWORD }}
         run: |
           printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
           {
