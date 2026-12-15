@@ -1,0 +1,53 @@
+Walking Plan: Start From Zero — App Review notes
+
+PURPOSE AND AUDIENCE
+A simple walking-plan app for beginners and people returning to activity
+after a long break. The app shows one thing each day: today's walk, its
+duration and a suggested pace, with a timer. It is available in English and
+Arabic and works fully offline.
+
+HOW TO ACCESS FEATURES (NO ACCOUNT)
+No account, login or demo credentials are needed; nothing is behind a
+sign-in. On first launch the app shows a short onboarding and a health
+disclaimer, then the home screen with today's walk. Choose a level on the
+Levels screen, open the Plan screen to see the weeks, and tap Start on the
+Walk screen to run the timer.
+
+FREE AND PAID CONTENT
+The "Starting from zero" plan (8 weeks, 24 walks) is completely free.
+The other two plans ("I walk a little", 6 weeks/26 walks, and "I walk most
+days", 4 weeks/16 walks) are locked and open with one in-app purchase:
+- pro_lifetime (non-consumable, one-time, USD 9.99 base price): unlocks
+  both longer plans forever. There is no subscription.
+Tapping a locked plan opens the paywall, which shows the price, a Restore
+Purchases button, and links to the Privacy Policy and Terms of Use (EULA).
+Purchases are handled by RevenueCat on top of StoreKit; the entitlement is
+named "pro".
+
+EXTERNAL SERVICES
+- RevenueCat (purchases_flutter) for the in-app purchase and restore.
+- Google AdMob banner ads, started only after Google's UMP consent flow.
+  Ads are non-personalized on iOS; the app does not request App Tracking
+  Transparency permission and does not track users across apps.
+- No backend, no analytics SDK, no location/GPS, no HealthKit. Plan data is
+  bundled in the app; progress is stored on-device only.
+
+REGIONAL DIFFERENCES
+None. The same plans, features and purchase are offered in every territory
+and both languages. Prices outside the US are Apple's equalized equivalents
+of the USD 9.99 base price.
+
+HEALTH / REGULATED MATERIAL
+This is a general walking schedule, not medical advice and not a medical
+device. It does not diagnose, treat or monitor any condition, does not
+count calories and makes no weight-loss promises. The app and the store
+description carry a health note advising users with heart conditions, high
+blood pressure, diabetes, joint/back problems, pregnancy, or long
+inactivity to consult a doctor before starting, and to stop and seek help
+on chest pain, dizziness or unusual shortness of breath. No third-party or
+protected material is used; all plan text was written for this app.
+
+CONTACT
+Support: info@roidnet.com, +905510185488
+Privacy Policy: https://roidnet.com/links/app-privacy.html
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html
