@@ -51,6 +51,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
               '${AdsInit.logTag}: banner ${error.code} ${error.message}',
             );
             ad.dispose();
+            if (mounted && _loaded) setState(() => _loaded = false);
             _ad = null;
             _requested = false;
             // One quiet retry: a transient no-fill must not leave the
@@ -99,7 +100,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
       label: 'banner-ad',
       child: Container(
         alignment: Alignment.center,
-        padding: const EdgeInsets.only(top: 4, bottom: 4),
+        padding: const EdgeInsets.only(top: 2, bottom: 2),
         child: SizedBox(
           width: ad.size.width.toDouble(),
           height: ad.size.height.toDouble(),

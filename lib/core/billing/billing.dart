@@ -64,7 +64,10 @@ class BillingState {
   Package? packageFor(String productId) {
     for (final offering in [current, welcome]) {
       for (final pkg in offering?.availablePackages ?? const <Package>[]) {
-        if (pkg.storeProduct.identifier == productId) return pkg;
+        final id = pkg.storeProduct.identifier;
+        // Apple identifiers carry the bundle prefix
+        // (com.roidnet.walkingplan.pro_lifetime); Play ones do not.
+        if (id == productId || id.endsWith('.$productId')) return pkg;
       }
     }
     return null;
@@ -103,7 +106,9 @@ class BillingNotifier extends Notifier<BillingState> {
     final key = BillingConfig.apiKey;
     if (key.isEmpty) return;
     try {
+      await Purchases.setLogLevel(LogLevel.debug);
       await Purchases.configure(PurchasesConfiguration(key));
+      debugPrint('Billing: configured keyPrefix=${key.substring(0, 5)}');
       state = state.copyWith(configured: true);
       Purchases.addCustomerInfoUpdateListener(_apply);
       _apply(await Purchases.getCustomerInfo());
@@ -125,12 +130,23 @@ class BillingNotifier extends Notifier<BillingState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final offerings = await Purchases.getOfferings();
+      for (final o in offerings.all.values) {
+        for (final pkg in o.availablePackages) {
+          debugPrint('Billing: offering=${o.identifier} '
+              'product=${pkg.storeProduct.identifier} '
+              'price=${pkg.storeProduct.priceString}');
+        }
+      }
+      if (offerings.all.isEmpty) {
+        debugPrint('Billing: offerings EMPTY (no packages from store)');
+      }
       state = state.copyWith(
         current: offerings.current,
         welcome: offerings.all[BillingConfig.welcomeOffering],
         loading: false,
       );
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Billing: offerings failed $e');
       state = state.copyWith(loading: false, error: 'offerings');
     }
   }

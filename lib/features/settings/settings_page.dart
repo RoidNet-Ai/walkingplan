@@ -28,7 +28,7 @@ class SettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('settingsTitle'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           Card(
             child: Column(
@@ -43,25 +43,37 @@ class SettingsPage extends ConsumerWidget {
                 // Arabic labels are shorter, so nothing showed it until the
                 // English frames were captured.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(
-                            value: 'system',
-                            label: Text(context.tr('themeSystem'))),
-                        ButtonSegment(
-                            value: 'light',
-                            label: Text(context.tr('themeLight'))),
-                        ButtonSegment(
-                            value: 'dark',
-                            label: Text(context.tr('themeDark'))),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: Row(
+                    children: [
+                      for (final (value, key) in const [
+                        ('system', 'themeSystem'),
+                        ('light', 'themeLight'),
+                        ('dark', 'themeDark'),
+                      ]) ...[
+                        Expanded(
+                          child: ChoiceChip(
+                            label: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                context.tr(key),
+                                maxLines: 1,
+                                softWrap: false,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    fontSize: 15, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            selected: progress.themeCode == value,
+                            showCheckmark: false,
+                            onSelected: (_) => ref
+                                .read(walkProvider.notifier)
+                                .setTheme(value),
+                          ),
+                        ),
+                        if (value != 'dark') const SizedBox(width: 8),
                       ],
-                      selected: {progress.themeCode},
-                      onSelectionChanged: (s) =>
-                          ref.read(walkProvider.notifier).setTheme(s.first),
-                    ),
+                    ],
                   ),
                 ),
                 ListTile(
