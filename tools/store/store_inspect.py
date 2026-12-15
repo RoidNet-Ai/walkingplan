@@ -147,20 +147,18 @@ def apple():
             print("APPLE appInfoLoc", a.get("locale"), "name", a.get("name"),
                   "subtitle", a.get("subtitle"),
                   "privacyPolicyUrl", a.get("privacyPolicyUrl"))
-    # availability
-    s, d = asc_get(f"/v2/appAvailabilities/{aid}",
-                   include="territoryAvailabilities",
-                **{"limit[territoryAvailabilities]": 200})
+    # availability (paginated relationship read; included caps at 50)
+    s, d = asc_get(f"/v2/appAvailabilities/{aid}")
     if s >= 300:
         print("APPLE availability", s, json.dumps(d)[:300])
     else:
-        inc = [i for i in d.get("included", [])
-               if i["type"] == "territoryAvailabilities"]
-        avail = [i for i in inc if i["attributes"].get("available")]
+        tas = asc_all(f"/v2/appAvailabilities/{aid}/territoryAvailabilities",
+                      include="territory")
+        avail = [i for i in tas if i["attributes"].get("available")]
         terr = {i["relationships"]["territory"]["data"]["id"]
                 for i in avail
                 if i.get("relationships", {}).get("territory", {}).get("data")}
-        print("APPLE availability territories", len(inc),
+        print("APPLE availability territories", len(tas),
               "available", len(avail), "TUR", "TUR" in terr,
               "USA", "USA" in terr,
               "availableInNewTerritories",
