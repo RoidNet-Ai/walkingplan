@@ -69,8 +69,13 @@ close_ad() { # try X corners then back, a few rounds
 
 # --- Launcher icon proof ---
 adb shell input keyevent KEYCODE_HOME; sleep 3
-adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*35/100)) 400; sleep 3
+adb shell input swipe $((W/2)) $((H*95/100)) $((W/2)) $((H*40/100)) 300; sleep 3
+adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*30/100)) 300; sleep 3
 shot 00_launcher_drawer; dump 00
+# Scroll the drawer toward W and capture again; the icon must be visible.
+for i in 1 2 3 4 5 6; do adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*25/100)) 250; sleep 1; done
+shot 00b_launcher_drawer_w; dump 00b
+adb shell input keyevent KEYCODE_HOME; sleep 2
 grep -o 'Walking Plan' "$OUT/ui-00.xml" | head -2 || echo "icon label not in drawer dump (see screenshot)"
 
 adb logcat -c || true
@@ -116,8 +121,9 @@ wait_log "AdsInit: rewarded earned" 10 "rewarded-earned" || true
 
 # --- Plan: native ad labelled, locked sheet ---
 tap_text "Plan" || true; sleep 3
+adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*40/100)) 400; sleep 2
 wait_log "AdsInit: native loaded" 120 "native" || true
-adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*35/100)) 400; sleep 2
+sleep 3
 shot 12_plan_native; dump 12
 adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
 adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
@@ -183,7 +189,7 @@ grep -q "Start the walk" "$OUT/ui-06.xml" || grep -q "Start the walk" "$OUT/ui-1
 grep -q "Watch an ad" "$OUT/ui-08.xml" || { echo "MISSING rewarded entry"; fail=1; }
 grep -q "Locked" "$OUT/ui-13.xml" || grep -q "Locked" "$OUT/ui-12.xml" || { echo "MISSING plan locked rows"; fail=1; }
 grep -q "Settings" "$OUT/ui-15.xml" || { echo "MISSING settings"; fail=1; }
-grep -q "مشية اليوم" "$OUT/ui-16.xml" || { echo "MISSING arabic home"; fail=1; }
+grep -qE "ابدأ المشي|أول خطوة" "$OUT/ui-16.xml" || { echo "MISSING arabic home"; fail=1; }
 for pat in "banner loaded" "native loaded" "rewarded loaded" "interstitial showing" "appOpen showing"; do
   grep -q "AdsInit: $pat" "$OUT/logcat.txt" || { echo "ADPROOF MISSING $pat"; fail=1; }
 done
