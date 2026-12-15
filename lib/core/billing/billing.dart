@@ -31,6 +31,10 @@ class BillingConfig {
   /// (and removal of all ads).
   /// Product id (Play, App Store and RevenueCat must match):
   static const String lifetime = 'pro_lifetime';
+
+  /// The discount product shown when the first paywall is closed
+  /// (owner rule 2026-12-15). Same unlock, lower one-time price.
+  static const String lifetimeDiscount = 'pro_lifetime_discount';
 }
 
 class BillingState {
@@ -53,6 +57,18 @@ class BillingState {
   /// True when free-tier limits and paywalls apply. Fail-closed: gating
   /// does not depend on RevenueCat being configured or reachable.
   bool get gating => !pro;
+
+  /// The package selling [productId], searched in the current and the
+  /// welcome offerings so the discount product is found wherever the
+  /// store setup placed it. Null means the price is not available yet.
+  Package? packageFor(String productId) {
+    for (final offering in [current, welcome]) {
+      for (final pkg in offering?.availablePackages ?? const <Package>[]) {
+        if (pkg.storeProduct.identifier == productId) return pkg;
+      }
+    }
+    return null;
+  }
 
   BillingState copyWith({
     bool? configured,

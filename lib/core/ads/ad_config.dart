@@ -22,7 +22,7 @@ class AdConfig {
   /// Every unit of each record, live-verified 2026-12-15 (AdMob run
   /// 49543321580): banner, rewarded (unlocks one extra plan day),
   /// interstitial (after a finished walk, capped), app open (warm resume
-  /// only) and native (recorded; no native placement in this design).
+  /// only) and native (inside the plan list, labelled Ad).
   static const String androidBannerUnitId =
       'ca-app-pub-1953373847953177/8624866836';
   static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/2875339999';
@@ -78,7 +78,9 @@ class AdConfig {
       isReal(androidInterstitialUnitId) &&
       isReal(iosInterstitialUnitId) &&
       isReal(androidAppOpenUnitId) &&
-      isReal(iosAppOpenUnitId);
+      isReal(iosAppOpenUnitId) &&
+      isReal(androidNativeUnitId) &&
+      isReal(iosNativeUnitId);
 
   static final RegExp _shape = RegExp(r'^ca-app-pub-\d{16}[~/]\d+$');
 

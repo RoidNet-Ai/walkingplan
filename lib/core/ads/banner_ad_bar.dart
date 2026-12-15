@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
   BannerAd? _ad;
   bool _loaded = false;
   bool _requested = false;
+  Timer? _retry;
 
   Future<void> _load() async {
     if (_requested || !mounted || kIsWeb) return;
@@ -48,6 +51,14 @@ class _BannerAdBarState extends State<BannerAdBar> {
               '${AdsInit.logTag}: banner ${error.code} ${error.message}',
             );
             ad.dispose();
+            _ad = null;
+            _requested = false;
+            // One quiet retry: a transient no-fill must not leave the
+            // placement dead for the whole session.
+            _retry?.cancel();
+            _retry = Timer(const Duration(seconds: 30), () {
+              if (mounted && !_loaded) _load();
+            });
           },
         ),
       );
@@ -63,6 +74,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
 
   @override
   void dispose() {
+    _retry?.cancel();
     _ad?.dispose();
     super.dispose();
   }
@@ -81,12 +93,18 @@ class _BannerAdBarState extends State<BannerAdBar> {
   Widget build(BuildContext context) {
     final ad = _ad;
     if (!_loaded || ad == null) return const SizedBox.shrink();
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
+    // Centred above the bottom navigation bar (the shell places this
+    // widget over the NavigationBar, never under it).
+    return Semantics(
+      label: 'banner-ad',
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.only(top: 4, bottom: 4),
+        child: SizedBox(
+          width: ad.size.width.toDouble(),
+          height: ad.size.height.toDouble(),
+          child: AdWidget(ad: ad),
+        ),
       ),
     );
   }

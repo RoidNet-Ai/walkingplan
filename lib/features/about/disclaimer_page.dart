@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/billing/billing.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/walk_scene.dart';
 import '../paywall/paywall_page.dart';
 
 class DisclaimerPage extends ConsumerWidget {
@@ -18,9 +19,8 @@ class DisclaimerPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Icon(Icons.health_and_safety_outlined,
-              size: 48, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 16),
+          const WalkScene(height: 150),
+          const SizedBox(height: 18),
           Text(context.tr('disclaimerBody'),
               style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 24),

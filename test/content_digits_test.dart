@@ -1,12 +1,13 @@
-// Every numeral a parent reads is Arabic-Indic, and most of what they read
-// comes from plans.json rather than the string table. This checks the source,
-// so a screen nobody thought to walk cannot smuggle a Latin digit in.
+// Latin digits everywhere: plan content rendered in Arabic must not carry
+// Arabic-Indic digits. The converter is the guard; this checks it over the
+// real content.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walkingplan/core/l10n/digits.dart';
 
-final _latinDigit = RegExp(r'[0-9]');
+final _arabicIndic = RegExp(r'[٠-٩]');
 
 void main() {
   final raw = jsonDecode(File('assets/plan/plans.json').readAsStringSync());
@@ -26,14 +27,12 @@ void main() {
 
   walk(raw, 'plans');
 
-  test('the plan content itself has no Latin digits in Arabic', () {
+  test('Arabic plan content renders with Latin digits only', () {
+    expect(arabicFields.length, greaterThan(20));
     final offenders = arabicFields.entries
-        .where((e) => _latinDigit.hasMatch(e.value))
+        .where((e) => _arabicIndic.hasMatch(latinDigits(e.value)))
         .map((e) => '${e.key}: ${e.value}')
         .toList();
-    expect(arabicFields.length, greaterThan(20),
-        reason: 'the sweep did not find the Arabic fields');
-    expect(offenders, isEmpty,
-        reason: 'Latin digits in Arabic content:\n${offenders.join('\n')}');
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 }

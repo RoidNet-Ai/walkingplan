@@ -10,7 +10,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walkingplan/core/data/plans.dart';
-import 'package:walkingplan/core/l10n/digits.dart';
 import 'package:walkingplan/core/l10n/strings.dart';
 import 'package:walkingplan/core/models/plan.dart';
 
@@ -40,9 +39,8 @@ void main() {
       expect(rendered.contains('{'), isFalse, reason: '$code: $rendered');
       // The rendered sentence must show the real numbers, in the digits that
       // language reads: Latin in English, Arabic-Indic in Arabic.
-      final want = code == 'ar'
-          ? [arabicDigits('${paid.first}'), arabicDigits('${paid.last}')]
-          : ['${paid.first}', '${paid.last}'];
+      // Latin digits in both languages (owner rule 2026-12-15).
+      final want = ['${paid.first}', '${paid.last}'];
       for (final n in want) {
         expect(rendered.contains(n), isTrue,
             reason: '$code: "$n" missing from "$rendered"');

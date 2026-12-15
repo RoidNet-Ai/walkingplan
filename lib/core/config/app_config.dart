@@ -30,12 +30,12 @@ class AppConfig {
       'https://roidnet.com/links/apps.html?utm_source=$packageSuffix';
   static String get whatsappChannelUrl =>
       'https://roidnet.com/l/wa-channel/?utm_source=$packageSuffix';
-  static String get whatsapp =>
-      'https://wa.me/905510185488?utm_source=$packageSuffix';
+  /// In-app contact: WhatsApp button only, on the owner's Syrian number.
+  /// The number is never displayed as text in the UI (owner rule 2026-12-15).
+  static String get whatsapp => 'https://wa.me/$whatsappNumber';
   static const String roidnetUrl = 'https://roidnet.com/';
   static const String supportEmail = 'info@roidnet.com';
-  static const String whatsappNumber = '+905510185488';
-  static const String contactPhone = '+90 551 018 54 88';
+  static const String whatsappNumber = '963933025098';
 
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
@@ -43,6 +43,6 @@ class AppConfig {
     final message = isArabic
         ? 'السلام عليكم، أنا قادم من تطبيق ($appName) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
         : 'Hello, I am coming from ($appName) app and I want to inquire about custom app development services.';
-    return 'https://wa.me/${whatsappNumber.replaceAll('+', '').replaceAll(' ', '')}?text=${Uri.encodeComponent(message)}';
+    return 'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}';
   }
 }

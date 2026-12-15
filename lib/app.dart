@@ -61,10 +61,6 @@ class WalkingPlanApp extends ConsumerWidget {
     final progress = ref.watch(walkProvider);
     final billing = ref.watch(billingProvider); // starts billing
     AdsInit.pro = billing.pro; // pro removes every ad
-    // No ad on the way in: the banner waits until onboarding, the level and the
-    // health note are done, so the first thing a reader sees is the app.
-    final pastFirstRun =
-        progress.onboarded && progress.hasPlan && progress.disclaimerAccepted;
     final systemLang =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     final lang = progress.localeCode == 'system'
@@ -103,14 +99,7 @@ class WalkingPlanApp extends ConsumerWidget {
                 ? Brightness.light
                 : Brightness.dark,
           ),
-          // The banner sits above the routed subtree, so a route change cannot
-          // dispose it and leave the ad request stranded on a dead State.
-          child: Column(
-            children: [
-              Expanded(child: _FirstRunGate(child: child!)),
-              if (pastFirstRun && !billing.pro) const BannerAdBar(),
-            ],
-          ),
+          child: _FirstRunGate(child: child!),
         );
       },
     );
@@ -155,8 +144,12 @@ class _FirstRunGateState extends ConsumerState<_FirstRunGate>
       final pastFirstRun = progress.onboarded &&
           progress.hasPlan &&
           progress.disclaimerAccepted;
-      // Warm resume only, past first run, capped inside. Never cold start.
-      if (since != null && pastFirstRun) {
+      // Warm resume only, past first run, capped inside. Never cold start,
+      // never over onboarding or the paywall.
+      final loc = _router.routeInformationProvider.value.uri.path;
+      final blocked = const {'/onboarding', '/levels', '/disclaimer', '/paywall', '/walk'}
+          .contains(loc);
+      if (since != null && pastFirstRun && !blocked) {
         FullscreenAds.maybeShowAppOpen(DateTime.now().difference(since));
       }
     }
@@ -179,15 +172,15 @@ class _FirstRunGateState extends ConsumerState<_FirstRunGate>
   }
 }
 
-class _Shell extends StatefulWidget {
+class _Shell extends ConsumerStatefulWidget {
   const _Shell({required this.shell});
   final StatefulNavigationShell shell;
 
   @override
-  State<_Shell> createState() => _ShellState();
+  ConsumerState<_Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<_Shell> {
+class _ShellState extends ConsumerState<_Shell> {
   DateTime? _lastBack;
   StatefulNavigationShell get shell => widget.shell;
 
@@ -217,11 +210,19 @@ class _ShellState extends State<_Shell> {
       },
       child: Scaffold(
         body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) =>
+        // Banner ABOVE the bottom navigation bar (owner rule 2026-12-15).
+        // It used to sit in the MaterialApp builder under the whole routed
+        // subtree, which put it below the NavigationBar at the very bottom
+        // of the screen. Here it is the first row of the bottom bar itself.
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!ref.watch(billingProvider).pro) const BannerAdBar(),
+            NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: [
+              destinations: [
             NavigationDestination(
               icon: const Icon(Icons.directions_walk_outlined),
               selectedIcon: const Icon(Icons.directions_walk),
@@ -232,10 +233,12 @@ class _ShellState extends State<_Shell> {
               selectedIcon: const Icon(Icons.calendar_view_week),
               label: context.tr('tabPlan'),
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: context.tr('tabSettings'),
+              NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
+                label: context.tr('tabSettings'),
+              ),
+            ],
             ),
           ],
         ),

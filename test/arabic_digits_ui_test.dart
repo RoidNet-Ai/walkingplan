@@ -8,10 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walkingplan/app.dart';
-import 'package:walkingplan/core/l10n/digits.dart';
 import 'package:walkingplan/core/state/app_state.dart';
 
-final _latinDigit = RegExp(r'[0-9]');
+final _arabicIndic = RegExp(r'[٠-٩]');
 
 List<String> _renderedText(WidgetTester t) {
   final out = <String>[];
@@ -24,7 +23,7 @@ List<String> _renderedText(WidgetTester t) {
 }
 
 void main() {
-  testWidgets('every rendered number on the Arabic screens is Arabic-Indic',
+  testWidgets('every rendered number on the Arabic screens is Latin',
       (t) async {
     final state = const WalkProgress(
       onboarded: true,
@@ -51,17 +50,16 @@ void main() {
     await _waitForBank(t);
 
     final texts = _renderedText(t);
-    final offenders = texts.where(_latinDigit.hasMatch).toList();
+    final offenders = texts.where(_arabicIndic.hasMatch).toList();
     expect(offenders, isEmpty, reason: offenders.join(' | '));
 
-    // The dial's hero number specifically: the biggest numeral on the screen.
+    // The hero number specifically: the biggest numeral on the screen.
     final minutes = t
         .widgetList<Text>(find.byType(Text))
         .map((w) => w.data)
-        .where((d) => d != null && RegExp(r'^[٠-٩]+$').hasMatch(d))
+        .where((d) => d != null && RegExp(r'^[0-9]+$').hasMatch(d))
         .toList();
-    expect(minutes, isNotEmpty, reason: 'the dial number must render');
-    expect(minutes.first, arabicDigits(minutes.first!));
+    expect(minutes, isNotEmpty, reason: 'the hero number must render');
 
     // The plan screen renders content straight out of plans.json, which is
     // where the Latin digits in its summary came from.
@@ -73,9 +71,9 @@ void main() {
     expect(find.textContaining('الأسبوع'), findsWidgets,
         reason: 'the plan screen did not open');
     final planOffenders =
-        _renderedText(t).where(_latinDigit.hasMatch).toList();
+        _renderedText(t).where(_arabicIndic.hasMatch).toList();
     expect(planOffenders, isEmpty,
-        reason: 'the plan screen shows Latin digits: '
+        reason: 'the plan screen shows Arabic-Indic digits: '
             '${planOffenders.join(' | ')}');
 
   });

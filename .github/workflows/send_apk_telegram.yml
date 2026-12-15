@@ -10,8 +10,13 @@ on:
         description: 'Caption after the version (what changed)'
         required: false
         default: ''
+      source_run_id:
+        description: 'Release-emulator run id whose proven APK artifact to send as-is'
+        required: false
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -36,15 +41,19 @@ jobs:
           fi
           echo "telegram secrets present"
       - uses: actions/setup-java@v4
+        if: inputs.source_run_id == ''
         with:
           distribution: temurin
           java-version: '17'
       - uses: subosito/flutter-action@v2
+        if: inputs.source_run_id == ''
         with:
           channel: stable
           cache: true
       - run: flutter pub get
+        if: inputs.source_run_id == ''
       - name: Signing secrets when present
+        if: inputs.source_run_id == ''
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_STORE_PASSWORD }}
@@ -64,6 +73,7 @@ jobs:
             echo "no signing secrets: test APK will use the debug fallback"
           fi
       - name: Build release APK
+        if: inputs.source_run_id == ''
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
         run: |
@@ -71,6 +81,21 @@ jobs:
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
           ls -la build/app/outputs/flutter-apk/
+          grep '^version:' pubspec.yaml
+      - name: Download the emulator-proven APK artifact
+        if: inputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: walkingplan-apk
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: proven-apk
+      - name: Place the proven APK where the sender expects it
+        if: inputs.source_run_id != ''
+        run: |
+          mkdir -p build/app/outputs/flutter-apk
+          cp proven-apk/app-release.apk build/app/outputs/flutter-apk/app-release.apk
+          sha256sum build/app/outputs/flutter-apk/app-release.apk
           grep '^version:' pubspec.yaml
       - uses: actions/setup-python@v5
         with:

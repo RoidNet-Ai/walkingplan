@@ -1,51 +1,39 @@
-// Arabic UI shows Arabic-Indic digits. This guard fails if a Latin digit ever
-// reaches a string a user can read.
+// Latin digits (0-9) in every language, Arabic included (owner rule
+// 2026-12-15). This guard fails if an Arabic-Indic digit ever reaches a
+// string a user can read.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walkingplan/core/l10n/digits.dart';
 import 'package:walkingplan/core/l10n/strings.dart';
 
-final _latinDigit = RegExp(r'[0-9]');
+final _arabicIndic = RegExp(r'[٠-٩]');
 
 void main() {
-  test('the converter maps digits and the decimal separator', () {
-    expect(arabicDigits('1 من 8'), '١ من ٨');
-    expect(arabicDigits('01:12'), '٠١:١٢');
-    expect(arabicDigits('4.5'), '٤٫٥');
-    expect(arabicDigits('1,000'), '١٬٠٠٠');
+  test('the converter maps Arabic-Indic digits to Latin', () {
+    expect(latinDigits('١ من ٨'), '1 من 8');
+    expect(latinDigits('٠١:١٢'), '01:12');
+    expect(latinDigits('٤٫٥'), '4.5');
+    expect(latinDigits('١٬٠٠٠'), '1,000');
+    expect(latinDigits('5 دقائق'), '5 دقائق');
   });
 
-  test('a full stop in a sentence stays a full stop', () {
-    // The separator only belongs between two digits. A converter that rewrites
-    // every dot ends every Arabic sentence on a comma-shaped mark, which is a
-    // defect nobody notices in a frame until someone reads the punctuation.
-    expect(arabicDigits('انتهت الحكاية.'), 'انتهت الحكاية.');
-    expect(arabicDigits('من ٥ إلى ٢٥ دقيقة. ولم يمشِ كثيرًا.'),
-        'من ٥ إلى ٢٥ دقيقة. ولم يمشِ كثيرًا.');
-    expect(arabicDigits('مرحبًا، كيف حالك؟'), 'مرحبًا، كيف حالك؟');
-    expect(arabicDigits('خمس دقائق. ثم يعود'),
-        isNot(contains('٫')));
-  });
-
-  test('no Arabic string in the table renders a Latin digit', () {
+  test('no Arabic string in the table renders an Arabic-Indic digit', () {
     final strings = Strings('ar');
     final offenders = <String>[];
-    expect(Strings.arabicTable.keys, isNotEmpty, reason: 'the subject of this test must not be empty, or it passes over nothing');
+    expect(Strings.arabicTable.keys, isNotEmpty);
     for (final key in Strings.arabicTable.keys) {
       final rendered = strings.t(key, {
-        'n': '1',
-        'w': '2',
-        'd': '3',
-        'i': '4',
-        'v': '01:12',
+        'n': '1', 'w': '2', 'd': '3', 'i': '4', 'v': '01:12',
+        'a': '6', 'b': '8', 'free': '9', 'locked': '15',
+        'done': '3', 'total': '24', 'phone': '123',
       });
-      if (_latinDigit.hasMatch(rendered)) offenders.add('$key = $rendered');
+      if (_arabicIndic.hasMatch(rendered)) offenders.add('$key = $rendered');
     }
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  test('minutes carries Arabic-Indic digits in Arabic only', () {
-    expect(Strings('ar').minutes(7), '٧ دقائق');
-    expect(Strings('ar').minutes(21), '٢١ دقيقة');
+  test('minutes carries Latin digits in Arabic too', () {
+    expect(Strings('ar').minutes(7), '7 دقائق');
+    expect(Strings('ar').minutes(21), '21 دقيقة');
     expect(Strings('en').minutes(7), contains('7'));
   });
 }

@@ -77,15 +77,15 @@ void main() {
     final style = DefaultTextStyle.of(element).style;
     expect([style.fontFamily, ...?style.fontFamilyFallback], contains('Almarai'));
 
-    // The dial's big number is the most visible numeral in the app, so the
-    // golden test states it outright: it must be Arabic-Indic.
+    // The hero's big number is the most visible numeral in the app, so the
+    // golden test states it outright: Latin digits even in Arabic.
     final hero = t
         .widgetList<Text>(find.byType(Text))
         .map((w) => w.data)
-        .firstWhere((d) => d != null && RegExp(r'^[٠-٩]+$').hasMatch(d),
+        .firstWhere((d) => d != null && RegExp(r'^[0-9]+$').hasMatch(d),
             orElse: () => null);
     expect(hero, isNotNull, reason: 'the dial number must render');
-    expect(hero, isNot(matches(RegExp(r'[0-9]'))));
+    expect(hero, isNot(matches(RegExp(r'[٠-٩]'))));
 
     Directory('test/screenshots/ar').createSync(recursive: true);
     await expectLater(
