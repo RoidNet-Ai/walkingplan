@@ -55,6 +55,17 @@ void main() {
     expect(RegExp(r"'963\d+'").allMatches(lib).length, 1);
   });
 
+  test('discount title fits one line and theme chips cannot wrap', () {
+    final strings = read('lib/core/l10n/strings.dart');
+    expect(strings, contains("'discountTitle': 'A smaller price'"));
+    final settings = read('lib/features/settings/settings_page.dart');
+    expect(settings, contains('ChoiceChip'));
+    expect(settings, contains('softWrap: false'));
+    expect(settings.contains('SegmentedButton'), isFalse);
+    // List bottom padding so the banner never clips the last row.
+    expect(settings, contains('EdgeInsets.fromLTRB(16, 16, 16, 40)'));
+  });
+
   test('home is a living scene, not the empty dial', () {
     final home = read('lib/features/home/home_page.dart');
     expect(home, contains('WalkScene'));

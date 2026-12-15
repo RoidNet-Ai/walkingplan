@@ -77,7 +77,7 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 74,
+        height: 66,
         backgroundColor: dark ? const Color(0xFF1D4A30) : AppColors.sand,
         indicatorColor: AppColors.coral.withValues(alpha: 0.30),
         labelTextStyle: WidgetStatePropertyAll(TextStyle(

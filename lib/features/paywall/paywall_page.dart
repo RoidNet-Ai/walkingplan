@@ -72,7 +72,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         ref.watch(plansProvider).asData?.value ?? const <PlanLevel>[]);
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.tr(discount ? 'discountTitle' : 'paywallTitle')),
+        title: Text(
+          context.tr(discount ? 'discountTitle' : 'paywallTitle'),
+          maxLines: 1,
+          softWrap: false,
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+        ),
         leading: IconButton(
           tooltip: context.tr('close'),
           icon: const Icon(Icons.close),
