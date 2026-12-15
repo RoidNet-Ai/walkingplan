@@ -29,7 +29,7 @@ print("BUNDLE UPLOAD", r.status_code, r.text[:500])
 r.raise_for_status()
 vc = r.json()["versionCode"]; print("versionCode", vc)
 track = {"track": "production", "releases": [{
-    "name": "1.0.3 (12)", "versionCodes": [str(vc)], "status": "completed",
+    "name": "1.0.3 (12)", "versionCodes": [str(vc)], "status": "draft"  # draft app: only draft releases; commit sends for review,
     "releaseNotes": [{"language": k, "text": v} for k, v in notes.items()]}]}
 r = s.put(f"{B}/edits/{eid}/tracks/production", json=track)
 print("TRACK", r.status_code, r.text[:500]); r.raise_for_status()
