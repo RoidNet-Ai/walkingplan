@@ -129,9 +129,7 @@ def main():
                                 "id": loc["id"], "attributes": want}})
 
     # Territory availability.
-    s, d = call("GET", f"/v2/appAvailabilities/{aid}",
-                include="territoryAvailabilities",
-                **{"limit[territoryAvailabilities]": 200})
+    s, d = call("GET", f"/v2/appAvailabilities/{aid}")
     if s >= 300 or not d.get("data"):
         print("availability missing", s, json.dumps(d)[:300])
         write("create availability", "POST", "/v2/appAvailabilities",
@@ -150,10 +148,11 @@ def main():
                         "data": {"type": "territories", "id": t}}}}
                    for i, t in enumerate(territories)]})
     else:
-        inc = [i for i in d.get("included", [])
-               if i["type"] == "territoryAvailabilities"]
-        avail = [i for i in inc if i["attributes"].get("available")]
-        print("availability territories", len(inc), "available", len(avail))
+        tas = getall(f"/v2/appAvailabilities/{aid}/territoryAvailabilities")
+        avail = [i for i in tas if i["attributes"].get("available")]
+        print("availability territories", len(tas), "available", len(avail),
+              "availableInNewTerritories",
+              d["data"]["attributes"].get("availableInNewTerritories"))
 
     # Version: MANUAL release, listing text, review notes.
     notes = open("docs/store/app-review-notes.txt").read().strip()
@@ -164,7 +163,7 @@ def main():
         vwant = {}
         if va.get("releaseType") != "MANUAL":
             vwant["releaseType"] = "MANUAL"
-        if not va.get("copyright"):
+        if va.get("copyright") != "2026 RoidNet":
             vwant["copyright"] = "2026 RoidNet"
         print("VERSION copyright", va.get("copyright"))
         if vwant:
