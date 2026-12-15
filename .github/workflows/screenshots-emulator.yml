@@ -8,6 +8,9 @@ on:
       locale:
         description: 'Capture locale: en or ar (the app follows the device locale)'
         default: 'en'
+      seed:
+        description: 'Seed an ordinary history: on for the history screens, off for the first-run screens'
+        default: 'on'
 
 jobs:
   emulator:
@@ -26,10 +29,10 @@ jobs:
       - run: flutter pub get
       - name: flutter build apk --debug
         run: |
-          if ! flutter build apk --debug --dart-define=CAPTURE_MODE=true; then
+          if ! flutter build apk --debug --dart-define=CAPTURE_MODE=true --dart-define=CAPTURE_SEED=${{ inputs.seed }}; then
             echo "first attempt failed, waiting 30s, then running it once more"
             sleep 30
-            flutter build apk --debug --dart-define=CAPTURE_MODE=true
+            flutter build apk --debug --dart-define=CAPTURE_MODE=true --dart-define=CAPTURE_SEED=${{ inputs.seed }}
           fi
       - name: Enable KVM
         run: |
@@ -49,6 +52,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-screenshots-${{ inputs.locale }}
+          name: emulator-screenshots-${{ inputs.locale }}-${{ inputs.seed }}
           path: build/emulator-shots/
           if-no-files-found: warn

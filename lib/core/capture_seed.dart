@@ -12,6 +12,10 @@ import 'ads/ad_config.dart';
 /// screenshot job; a shipped build never calls it.
 Future<void> seedCaptureHistory(SharedPreferences prefs) async {
   if (!AdConfig.captureMode) return;
+  // A set also needs the screens a seeded device can no longer reach: the
+  // level picker and the safety note live before the first walk, so one run
+  // per locale is taken with the seed off to photograph them.
+  if (!const bool.fromEnvironment('CAPTURE_SEED', defaultValue: true)) return;
   if (prefs.getBool('capture_seeded') == true) return;
 
   String day(DateTime d) =>
