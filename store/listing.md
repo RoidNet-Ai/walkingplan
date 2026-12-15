@@ -25,10 +25,10 @@ Default language on both stores: English (United States). Arabic is an additiona
 
 | Field | en-US | ar-SA |
 | --- | --- | --- |
-| Name | `Walking Plan: Start From Zero` (29 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
-| Subtitle | `3 plans, 66 walks, a timer` (26 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
-| Keywords | `fitness,habit,beginner,outdoors,indoors,pace,routine,no equipment,workout` (73 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
-| Description | `description.txt` (1389 / 4,000) | `description.txt` (1136 / 4,000) |
+| Name | `Walking Plan for Beginners` (26 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
+| Subtitle | `66 walks, three levels` (22 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
+| Keywords | `fitness,habit,timer,outdoors,indoors,pace,routine,no equipment,workout` (70 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
+| Description | `description.txt` (1537 / 4,000) | `description.txt` (1316 / 4,000) |
 
 | App Store record | Value |
 | --- | --- |

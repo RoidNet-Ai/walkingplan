@@ -1,1 +1,1 @@
-fitness,habit,beginner,outdoors,indoors,pace,routine,no equipment,workout
+fitness,habit,timer,outdoors,indoors,pace,routine,no equipment,workout
