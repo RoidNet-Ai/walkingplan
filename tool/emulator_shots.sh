@@ -86,26 +86,30 @@ echo "launching"
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 || true
 sleep 12
 
-# 1. First run: the welcome screen, then where you are starting.
+# 1. First run: welcome, then where you are starting.
 wait_node 'Choose my level|Where are you starting|Today.s walk' 240
 shot 01-welcome; dump_ui 01
 tapw 'Choose my level' 50 92 8
 shot 02-levels; dump_ui 02
 tapw 'I walk a little' 50 30 8
-shot 03-home; dump_ui 03
+shot 03-safety; dump_ui 03
 
-# 2. The walk itself: the screen the app exists for, with the clock running.
+# 2. The safety check, then home.
+tapw 'I understand' 50 78 8
+shot 04-home; dump_ui 04
+
+# 3. The walk itself: the screen the app exists for, with the clock running.
 tapw 'Start the walk' 50 92 10
-shot 04-walk; dump_ui 04
+shot 05-walk; dump_ui 05
 sleep 8
-shot 05-walk-running; dump_ui 05
+shot 06-walk-running; dump_ui 06
 
-# 3. Plan and settings.
+# 4. Plan and settings.
 adb shell input keyevent 4 || true; sleep 4
 tapw '^Plan$' 50 96 6
-shot 06-plan; dump_ui 06
+shot 07-plan; dump_ui 07
 tapw 'Settings' 90 96 6
-shot 07-settings; dump_ui 07
+shot 08-settings; dump_ui 08
 adb shell input keyevent 4 || true; sleep 3
 
 ls -la "$out"
