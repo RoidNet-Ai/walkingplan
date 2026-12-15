@@ -21,9 +21,9 @@ class AppConfig {
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=$packageName&utm_source=$packageSuffix';
   static String get privacyPolicyUrl =>
-      'https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html?utm_source=$packageSuffix';
+      'https://roidnet.com/links/app-privacy.html?utm_source=$packageSuffix';
   static String get termsOfUseUrl =>
-      'https://roidnet-ai.github.io/roidnet-dashboard/legal/app-terms.html?utm_source=$packageSuffix';
+      'https://roidnet.com/links/app-terms.html?utm_source=$packageSuffix';
   static String get iqraUrl =>
       'https://roidnet.com/links/iqra.html?utm_source=$packageSuffix';
   static String get ourAppsUrl =>
@@ -31,11 +31,11 @@ class AppConfig {
   static String get whatsappChannelUrl =>
       'https://roidnet.com/l/wa-channel/?utm_source=$packageSuffix';
   static String get whatsapp =>
-      'https://wa.me/963933025098?utm_source=$packageSuffix';
+      'https://wa.me/905510185488?utm_source=$packageSuffix';
   static const String roidnetUrl = 'https://roidnet.com/';
   static const String supportEmail = 'info@roidnet.com';
-  static const String whatsappNumber = '+963933025098';
-  static const String contactPhone = '+963 933 025 098';
+  static const String whatsappNumber = '+905510185488';
+  static const String contactPhone = '+90 551 018 54 88';
 
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';

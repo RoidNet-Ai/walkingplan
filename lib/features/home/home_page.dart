@@ -6,12 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/locked_day.dart';
 import '../../core/widgets/walk_history.dart';
 import '../walk/walk_page.dart';
 
@@ -31,7 +34,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final code = Localizations.localeOf(context).languageCode;
     final plans = ref.watch(plansProvider);
     final progress = ref.watch(walkProvider);
-    ref.watch(billingProvider);
+    final billing = ref.watch(billingProvider);
     return Scaffold(
       body: SafeArea(
         child: plans.when(
@@ -55,6 +58,43 @@ class _HomePageState extends ConsumerState<HomePage> {
               return const _PlanDone();
             }
             final slot = slots[progress.nextSlot];
+            final unlocked = unlockedDaysFor(
+              level,
+              pro: billing.pro,
+              rewardedExtra: progress.rewardedExtra[level.id] ?? 0,
+            );
+            if (progress.nextSlot >= unlocked) {
+              // Fail-closed on the home entry too: a locked day shows the
+              // offer, never the walk itself.
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                children: [
+                  Icon(Icons.lock_outline,
+                      size: 56,
+                      color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(height: 16),
+                  Text(context.tr('lockedTitle'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Text(context.tr('lockedBody'),
+                      style: Theme.of(context).textTheme.bodyLarge),
+                  const SizedBox(height: 8),
+                  Text(
+                    freeLockedLabel(context,
+                        total: level.totalDays, unlocked: unlocked),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 20),
+                  LockedDayActions(levelId: level.id),
+                ],
+              );
+            }
             final missedDays = progress.daysSinceLast(DateTime.now());
             final showMissed =
                 !_missedDismissed && progress.nextSlot > 0 && missedDays >= 7;
@@ -142,6 +182,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         kicker,
+                        const SizedBox(height: 6),
+                        Text(freeLockedLabel(context,
+                            total: level.totalDays, unlocked: unlocked)),
                         const SizedBox(height: 14),
                         dial,
                         const SizedBox(height: 14),
@@ -164,6 +207,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       kicker,
+                      const SizedBox(height: 6),
+                      Text(freeLockedLabel(context,
+                          total: level.totalDays, unlocked: unlocked)),
                       const Spacer(),
                       _Dial(
                         minutes: slot.day.minutes,
@@ -201,6 +247,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       extra: WalkArgs(
         minutes: slot.day.minutes,
         title: trData(context, slot.day.title(code)),
+        levelId: ref.read(walkProvider).levelId,
+        slotIndex: ref.read(walkProvider).nextSlot,
       ),
     );
     if (done == null || !mounted) return;
@@ -212,6 +260,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         content: Text(context.tr('doneTodayBody')),
       ),
     );
+    // A natural break, frequency-capped inside; never for pro.
+    FullscreenAds.maybeShowInterstitial();
   }
 }
 

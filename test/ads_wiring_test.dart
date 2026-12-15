@@ -21,6 +21,19 @@ void main() {
           reason: 'android banner unit: ${AdConfig.androidBannerUnitId}');
       expect(AdConfig.isReal(AdConfig.iosBannerUnitId), isTrue,
           reason: 'ios banner unit: ${AdConfig.iosBannerUnitId}');
+      for (final id in [
+        AdConfig.androidRewardedUnitId,
+        AdConfig.iosRewardedUnitId,
+        AdConfig.androidInterstitialUnitId,
+        AdConfig.iosInterstitialUnitId,
+        AdConfig.androidAppOpenUnitId,
+        AdConfig.iosAppOpenUnitId,
+        AdConfig.androidNativeUnitId,
+        AdConfig.iosNativeUnitId,
+      ]) {
+        expect(AdConfig.isReal(id), isTrue, reason: 'unit id: $id');
+        expect(id, startsWith('ca-app-pub-1953373847953177/'));
+      }
       expect(AdConfig.isConfigured, isTrue);
     });
 
@@ -158,6 +171,22 @@ void main() {
       expect(AdsInit.adsReady.value, isTrue);
       expect(AdsInit.logLine, 'AdsInit: ready');
     });
+  });
+
+  test('iOS asks ATT before the ads SDK initialises, and declares it', () {
+    final src = File('lib/core/ads/ads_init.dart').readAsStringSync();
+    expect(src, contains('AppTrackingTransparency'));
+    expect(src, contains('requestTrackingAuthorization'));
+    expect(src.indexOf('_askTracking'),
+        lessThan(src.indexOf('MobileAds.instance.initialize')),
+        reason: 'ATT must be requested before MobileAds initialize');
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(plist, contains('NSUserTrackingUsageDescription'));
+    expect(plist, contains('SKAdNetworkItems'));
+    final privacy =
+        File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    expect(privacy, contains('googleads.g.doubleclick.net'));
+    expect(privacy, contains('googlesyndication.com'));
   });
 
   testWidgets('the banner takes no space until an ad has loaded',

@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/locked_day.dart';
 
 class PlanPage extends ConsumerWidget {
   const PlanPage({super.key});
@@ -15,6 +18,7 @@ class PlanPage extends ConsumerWidget {
     final code = Localizations.localeOf(context).languageCode;
     final plans = ref.watch(plansProvider);
     final progress = ref.watch(walkProvider);
+    final billing = ref.watch(billingProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('planTitle')),
@@ -52,6 +56,23 @@ class PlanPage extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(trData(context, level.summary(code)),
                         style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      freeLockedLabel(
+                        context,
+                        total: level.totalDays,
+                        unlocked: unlockedDaysFor(
+                          level,
+                          pro: billing.pro,
+                          rewardedExtra:
+                              progress.rewardedExtra[level.id] ?? 0,
+                        ),
+                      ),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
                   ],
                 ),
               ),
@@ -76,17 +97,64 @@ class PlanPage extends ConsumerWidget {
                           const SizedBox(height: 8),
                           for (final PlanDay day in week.days)
                             Builder(builder: (_) {
-                              final isCurrent = index == current;
+                              final slotIndex = index;
+                              final isCurrent = slotIndex == current;
+                              final unlocked = isDayUnlocked(
+                                level,
+                                slotIndex,
+                                pro: billing.pro,
+                                rewardedExtra:
+                                    progress.rewardedExtra[level.id] ?? 0,
+                              );
                               index++;
                               return ListTile(
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
-                                leading: isCurrent
-                                    ? Icon(Icons.play_arrow_rounded,
+                                onTap: unlocked
+                                    ? null
+                                    : () => showModalBottomSheet<void>(
+                                          context: context,
+                                          builder: (sheetContext) => Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                20, 20, 20, 28),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: [
+                                                Text(
+                                                  sheetContext
+                                                      .tr('lockedTitle'),
+                                                  style: Theme.of(sheetContext)
+                                                      .textTheme
+                                                      .titleLarge
+                                                      ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w700),
+                                                ),
+                                                const SizedBox(height: 8),
+                                                Text(sheetContext
+                                                    .tr('lockedBody')),
+                                                const SizedBox(height: 16),
+                                                LockedDayActions(
+                                                    levelId: level.id),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                leading: !unlocked
+                                    ? Icon(Icons.lock_outline,
+                                        size: 18,
                                         color: Theme.of(context)
                                             .colorScheme
                                             .primary)
-                                    : const Icon(Icons.circle_outlined, size: 18),
+                                    : isCurrent
+                                        ? Icon(Icons.play_arrow_rounded,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary)
+                                        : const Icon(Icons.circle_outlined,
+                                            size: 18),
                                 title: Text(
                                     Strings.of(context).planRow(day.minutes,
                                         trData(context, day.title(code))),
@@ -94,14 +162,21 @@ class PlanPage extends ConsumerWidget {
                                         fontWeight: isCurrent
                                             ? FontWeight.w700
                                             : FontWeight.w400)),
-                                trailing: isCurrent
-                                    ? Text(context.tr('planCurrent'),
+                                trailing: !unlocked
+                                    ? Text(context.tr('lockedTag'),
                                         style: TextStyle(
                                             color: Theme.of(context)
                                                 .colorScheme
                                                 .primary,
                                             fontWeight: FontWeight.w600))
-                                    : null,
+                                    : isCurrent
+                                        ? Text(context.tr('planCurrent'),
+                                            style: TextStyle(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                                fontWeight: FontWeight.w600))
+                                        : null,
                               );
                             }),
                         ],

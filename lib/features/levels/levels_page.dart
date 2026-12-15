@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
-import '../paywall/paywall_page.dart';
+import '../../core/widgets/locked_day.dart';
 
 class LevelsPage extends ConsumerWidget {
   const LevelsPage({super.key});
@@ -17,6 +18,7 @@ class LevelsPage extends ConsumerWidget {
     final code = Localizations.localeOf(context).languageCode;
     final plans = ref.watch(plansProvider);
     final billing = ref.watch(billingProvider);
+    final progress = ref.watch(walkProvider);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('chooseLevelTitle'))),
       body: plans.when(
@@ -35,13 +37,8 @@ class LevelsPage extends ConsumerWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () async {
-                      // Free plan stays free; the other two are the one-time
-                      // unlock, and only gated once billing is configured.
-                      if (billing.gating && level.id != 'zero') {
-                        await context.push('/paywall',
-                            extra: const PaywallArgs(source: 'levels'));
-                        return;
-                      }
+                      // Every plan can be started: the first 35% of its
+                      // days are free, the rest are locked day by day.
                       await ref.read(walkProvider.notifier).chooseLevel(level.id);
                       if (!context.mounted) return;
                       final accepted =
@@ -64,7 +61,7 @@ class LevelsPage extends ConsumerWidget {
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              if (billing.gating && level.id != 'zero')
+                              if (!billing.pro)
                                 Icon(Icons.lock_outline,
                                     size: 20,
                                     color: Theme.of(context)
@@ -80,6 +77,27 @@ class LevelsPage extends ConsumerWidget {
                             Strings.of(context)
                                 .planMeta(level.weeks.length, level.totalDays),
                             style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            freeLockedLabel(
+                              context,
+                              total: level.totalDays,
+                              unlocked: unlockedDaysFor(
+                                level,
+                                pro: billing.pro,
+                                rewardedExtra:
+                                    progress.rewardedExtra[level.id] ?? 0,
+                              ),
+                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ],
                       ),

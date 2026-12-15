@@ -28,11 +28,15 @@ class DisclaimerPage extends ConsumerWidget {
             FilledButton(
               onPressed: () async {
                 final router = GoRouter.of(context);
-                final offer = ref.read(billingProvider).configured;
+                final pro = ref.read(billingProvider).pro;
+                final shown = ref.read(walkProvider).paywallShown;
                 await ref.read(walkProvider.notifier).acceptDisclaimer();
                 router.go('/home');
-                // Last step of the intro: the unlock, once, with a way past it.
-                if (offer) {
+                // Last step of the intro: the unlock, exactly once, after
+                // onboarding (never during it), never for subscribers,
+                // always with a way past it.
+                if (!pro && !shown) {
+                  await ref.read(walkProvider.notifier).markPaywallShown();
                   await router.push('/paywall',
                       extra: const PaywallArgs(source: 'onboarding'));
                 }

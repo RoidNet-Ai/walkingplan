@@ -7,8 +7,9 @@ import '../state/app_state.dart';
 
 /// RevenueCat public SDK keys are passed at build time, for example
 /// `--dart-define=RC_ANDROID_KEY=goog_xxx --dart-define=RC_IOS_KEY=appl_xxx`.
-/// Without a key for the current platform billing stays off: nothing is
-/// gated and no paywall is shown, so a build without keys never locks users.
+/// Fail-closed: without a key, or when RevenueCat init fails, the free
+/// tier stays open and paid days stay locked for non-subscribers. A cached
+/// entitlement still unlocks. Billing failure must never unlock everything.
 class BillingConfig {
   BillingConfig._();
 
@@ -26,7 +27,8 @@ class BillingConfig {
     return defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
   }
 
-  /// This app sells one thing: a one-time unlock of the two longer plans.
+  /// This app sells one thing: a one-time unlock of every plan day
+  /// (and removal of all ads).
   /// Product id (Play, App Store and RevenueCat must match):
   static const String lifetime = 'pro_lifetime';
 }
@@ -48,8 +50,9 @@ class BillingState {
   final bool loading;
   final String? error;
 
-  /// True when free-tier limits and paywalls apply.
-  bool get gating => configured && !pro;
+  /// True when free-tier limits and paywalls apply. Fail-closed: gating
+  /// does not depend on RevenueCat being configured or reachable.
+  bool get gating => !pro;
 
   BillingState copyWith({
     bool? configured,

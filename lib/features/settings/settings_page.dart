@@ -163,7 +163,19 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.chat_outlined),
                   title: Text(context.tr('contactWhatsapp')),
+                  subtitle: const Text(AppConfig.contactPhone,
+                      textDirection: TextDirection.ltr),
                   onTap: () => _openUrl(AppConfig.whatsapp),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(context.tr('privacyPolicy')),
+                  onTap: () => _openUrl(AppConfig.privacyPolicyUrl),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(context.tr('termsOfUse')),
+                  onTap: () => _openUrl(AppConfig.termsOfUseUrl),
                 ),
                 ListTile(
                   leading: const Icon(Icons.delete_forever_outlined),
