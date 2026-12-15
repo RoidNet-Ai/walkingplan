@@ -74,8 +74,8 @@ class PlanPage extends ConsumerWidget {
                 RewardedEntryCard(levelId: level.id),
               ],
               const SizedBox(height: 16),
+              if (!billing.pro) const NativeAdCard(),
               for (var wi = 0; wi < level.weeks.length; wi++) ...[
-                if (wi == 1 && !billing.pro) const NativeAdCard(),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Card(
