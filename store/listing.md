@@ -10,7 +10,7 @@ Default language on both stores: English (United States). Arabic is an additiona
 | --- | --- | --- |
 | App name, en-US (limit 30) | `Walking Plan: Start From Zero` | 29 / 30 |
 | Short description, en-US (limit 80) | `Walking Plan for beginners: follow today's walk with a pace guide and timer.` | 76 / 80 |
-| Full description, en-US (limit 4,000) | `fastlane/metadata/android/en-US/full_description.txt` | 2981 / 4,000 |
+| Full description, en-US (limit 4,000) | `fastlane/metadata/android/en-US/full_description.txt` | 2987 / 4,000 |
 | App name, ar (limit 30) | `خطة المشي للمبتدئين مع مؤقت` | 27 / 30 |
 | Short description, ar (limit 80) | `خطة المشي للمبتدئين: تابع مشية اليوم واعرف مدتها وابدأ المؤقت.` | 62 / 80 |
 | Full description, ar (limit 4,000) | `fastlane/metadata/android/ar/full_description.txt` | 2231 / 4,000 |
@@ -27,8 +27,8 @@ Default language on both stores: English (United States). Arabic is an additiona
 | --- | --- | --- |
 | Name | `Walking Plan: Start From Zero` (29 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
 | Subtitle | `3 plans, 66 walks, a timer` (26 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
-| Keywords | `walking,walk,plan,beginners,steps,timer,fitness,health,habit` (60 / 100) | `مشي,خطة مشي,مبتدئين,رياضة,مؤقت,صحة` (34 / 100) |
-| Description | `description.txt` (1383 / 4,000) | `description.txt` (1136 / 4,000) |
+| Keywords | `fitness,habit,beginner,outdoors,indoors,pace,routine,no equipment,workout` (73 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
+| Description | `description.txt` (1389 / 4,000) | `description.txt` (1136 / 4,000) |
 
 | App Store record | Value |
 | --- | --- |

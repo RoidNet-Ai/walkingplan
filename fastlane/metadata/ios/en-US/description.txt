@@ -1,4 +1,4 @@
-A walking plan for people who are starting from zero.
+A walking plan for beginners and anyone starting from zero.
 
 Open the app and it tells you one thing: today's walk, and how long it takes. Start the timer, walk, and it tells you when to stop. That is the whole app.
 
