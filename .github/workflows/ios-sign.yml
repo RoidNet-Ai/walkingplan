@@ -274,7 +274,11 @@ jobs:
           content = profile["attributes"].get("profileContent")
           if not content:
               content = call("GET", "/v1/profiles/" + profile["id"])["data"]["attributes"]["profileContent"]
-          open(out, "wb").write(base64.b64decode(content))
+          raw_profile = base64.b64decode(content)
+          if len(raw_profile) < 1000:
+              sys.exit(f"the profile content came back at {len(raw_profile)} bytes, which is not a profile")
+          open(out, "wb").write(raw_profile)
+          open(os.path.join(tmp, "profile_uuid.txt"), "w").write(profile["attributes"].get("uuid") or "")
           attrs = profile["attributes"]
           print("profile:", attrs["name"], "| type", attrs["profileType"],
                 "| uuid", attrs.get("uuid"), "| expires", attrs.get("expirationDate"),
@@ -288,11 +292,12 @@ jobs:
               f.write(f"- Profile `{attrs['name']}` ({attrs['profileType']}): {'created now' if created_profile else 'already existed'}\n")
           PY
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          UUID=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | plutil -extract UUID raw -)
-          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
-          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
-          plutil -extract Name raw - "$RUNNER_TEMP/profile.plist"
-          plutil -extract TeamIdentifier.0 raw - "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(cat "$RUNNER_TEMP/profile_uuid.txt")
+          test -n "$PROFILE_UUID" || { echo "::error::the App Store Connect profile came back without a uuid"; exit 1; }
+          ls -l "$RUNNER_TEMP/profile.mobileprovision"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "installed profile uuid: $PROFILE_UUID"
+          ls -l "$HOME/Library/MobileDevice/Provisioning Profiles/"
 
       - name: Manual signing settings
         run: |
