@@ -16,6 +16,13 @@ API = "https://api.appstoreconnect.apple.com"
 BUNDLE = os.environ.get("BUNDLE_ID", "com.roidnet.walkingplan")
 USD = 9.99
 FAIL = []
+PROMO = {
+    "en-US": ("Today's walk, one step at a time: 3 plans, 66 walks, a "
+              "timer and an indoor alternative for rainy days. Free "
+              "beginner plan, no account, works offline."),
+    "ar-SA": ("مشية اليوم خطوة بخطوة: ثلاث خطط و٦٦ مشية ومؤقت وبديل داخلي "
+              "لأيام المطر. خطة المبتدئين مجانية، بلا حساب، وتعمل دون إنترنت."),
+}
 
 
 def token():
@@ -153,11 +160,17 @@ def main():
         va = ver["attributes"]
         print("VERSION", va.get("versionString"), va.get("appStoreState"),
               "releaseType", va.get("releaseType"))
+        vwant = {}
         if va.get("releaseType") != "MANUAL":
-            write("releaseType MANUAL", "PATCH",
+            vwant["releaseType"] = "MANUAL"
+        if not va.get("copyright"):
+            vwant["copyright"] = "2026 RoidNet"
+        print("VERSION copyright", va.get("copyright"))
+        if vwant:
+            write("version attrs", "PATCH",
                   f"/v1/appStoreVersions/{ver['id']}",
                   {"data": {"type": "appStoreVersions", "id": ver["id"],
-                            "attributes": {"releaseType": "MANUAL"}}})
+                            "attributes": vwant}})
         for loc in getall(f"/v1/appStoreVersions/{ver['id']}"
                           "/appStoreVersionLocalizations"):
             a = loc["attributes"]
@@ -168,6 +181,8 @@ def main():
                 "keywords": rd(f"fastlane/metadata/ios/{locale}/keywords.txt"),
                 "supportUrl": rd(
                     f"fastlane/metadata/ios/{locale}/support_url.txt"),
+                "marketingUrl": "https://roidnet.com/",
+                "promotionalText": PROMO[locale],
             }
             print("versionLoc", locale, "desc_len", len(a.get("description") or ""),
                   "supportUrl", a.get("supportUrl"))
