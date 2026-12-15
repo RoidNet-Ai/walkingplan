@@ -134,7 +134,7 @@ jobs:
                   c = x509.load_der_x509_certificate(base64.b64decode(content))
                   matches = (c.public_key().public_numbers().n % p == 0)
                   listing.append(f"{ctype} {name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, key match: {matches})")
-                  if matches and ctype == "DISTRIBUTION":
+                  if matches and ctype in ("DISTRIBUTION", "IOS_DISTRIBUTION"):
                       cert = c
                       cert_id = d["id"]
                       print("certificates in the account:", json.dumps(listing))
