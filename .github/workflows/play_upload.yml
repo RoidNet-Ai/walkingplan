@@ -35,7 +35,12 @@ jobs:
       - name: Build AAB
         env:
           RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
-        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID" --dart-define=RC_IOS_KEY=""
+        run: |
+          for i in 1 2 3; do
+            flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID" --dart-define=RC_IOS_KEY="" && break
+            echo "build attempt $i failed (network?), retrying"; sleep 30
+          done
+          test -f build/app/outputs/bundle/release/app-release.aab
       - run: pip install --quiet google-auth requests
       - name: Upload production + commit sent for review + read-back
         env:
