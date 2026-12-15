@@ -149,7 +149,8 @@ def apple():
                   "privacyPolicyUrl", a.get("privacyPolicyUrl"))
     # availability
     s, d = asc_get(f"/v2/appAvailabilities/{aid}",
-                   include="territoryAvailabilities")
+                   include="territoryAvailabilities",
+                **{"limit[territoryAvailabilities]": 200})
     if s >= 300:
         print("APPLE availability", s, json.dumps(d)[:300])
     else:
