@@ -2,8 +2,9 @@
 """Replace the Apple iPhone screenshot sets from the repo's finished art.
 
 Sets and their source folders:
-  APP_IPHONE_67  <- fastlane/screenshots/<locale>/designed/
-  APP_IPHONE_61  <- fastlane/screenshots/<locale>/designed-1179x2556/
+  APP_IPHONE_67          <- fastlane/screenshots/<locale>/designed/
+  APP_IPHONE_61          <- fastlane/screenshots/<locale>/designed-1179x2556/
+  APP_IPAD_PRO_3GEN_129  <- fastlane/screenshots/<locale>/ipad13/
 
 Modes:
   verify  read only: app/version state, locales, existing sets and shot states,
@@ -41,7 +42,8 @@ EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED",
 LOCALES = ["en-US", "ar-SA"]
 BASE = "fastlane/screenshots/%s"
 SETS = [("APP_IPHONE_67", "designed"),
-        ("APP_IPHONE_61", "designed-1179x2556")]
+        ("APP_IPHONE_61", "designed-1179x2556"),
+        ("APP_IPAD_PRO_3GEN_129", "ipad13")]
 # Apple accepts one size per display type; these are the sizes a phone set takes.
 DISPLAY = {
     (1290, 2796): "APP_IPHONE_67",
@@ -50,6 +52,8 @@ DISPLAY = {
     (1206, 2622): "APP_IPHONE_61",
     (1242, 2688): "APP_IPHONE_65",
     (1284, 2778): "APP_IPHONE_65",
+    (2048, 2732): "APP_IPAD_PRO_3GEN_129",
+    (2064, 2752): "APP_IPAD_PRO_3GEN_129",
 }
 
 
@@ -229,6 +233,7 @@ def main():
     ap.add_argument("--mode", choices=["verify", "apply"], default="verify")
     ap.add_argument("--limit", type=int, default=8)
     ap.add_argument("--locales", default=",".join(LOCALES))
+    ap.add_argument("--sets", choices=["all", "iphone", "ipad"], default="all")
     args = ap.parse_args()
     locales_wanted = [l.strip() for l in args.locales.split(",") if l.strip()]
 
@@ -237,12 +242,20 @@ def main():
     locs = localizations(c, version["id"])
     say("locales", ", ".join(sorted(locs)))
 
+    if args.sets == "iphone":
+        wanted_sets = [x for x in SETS if x[0].startswith("APP_IPHONE")]
+    elif args.sets == "ipad":
+        wanted_sets = [x for x in SETS if x[0].startswith("APP_IPAD")]
+    else:
+        wanted_sets = SETS
+    say("sets", ", ".join(x[0] for x in wanted_sets))
+
     plan = {}
     for locale in locales_wanted:
         if locale not in locs:
             say("skip", "%s: no localization on this version" % locale)
             continue
-        for dtype, folder in SETS:
+        for dtype, folder in wanted_sets:
             path, files = local_files(locale, folder, args.limit)
             if not files:
                 say("skip", "%s %s: no numbered PNG in %s" % (locale, dtype, path))
