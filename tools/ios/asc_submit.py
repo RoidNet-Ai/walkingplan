@@ -69,6 +69,11 @@ s, d = call("PATCH", f"/v1/appStoreVersions/{vid}",
                                      "copyright": "2026 RoidNet"}}})
 print("MANUAL", s, json.dumps(d)[:300])
 
+s, d = call("PATCH", f"/v1/apps/{aid}",
+            {"data": {"type": "apps", "id": aid, "attributes": {
+                "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})
+print("contentRights", s, json.dumps(d)[:400], flush=True)
+
 # Review notes.
 notes = open("docs/store/app-review-notes.txt").read().strip()
 s, d = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail")
