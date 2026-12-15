@@ -118,30 +118,37 @@ jobs:
               else:
                   print("CERT_PEM_B64 does not belong to this key, falling back to the App Store Connect API")
           if cert is None:
-              res = call("GET", "/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=200")
+              res = call("GET", "/v1/certificates?limit=200")
               listing = []
+              other_match = None
               for d in res.get("data", []):
                   attrs = d["attributes"]
                   name = attrs.get("displayName") or attrs.get("name")
+                  ctype = attrs.get("certificateType")
                   content = attrs.get("certificateContent")
                   if not content:
                       content = call("GET", "/v1/certificates/" + d["id"])["data"]["attributes"].get("certificateContent")
-                  if content:
-                      c = x509.load_der_x509_certificate(base64.b64decode(content))
-                      matches = (c.public_key().public_numbers().n % p == 0)
-                      listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, key match: {matches})")
-                      if matches:
-                          cert = c
-                          cert_id = d["id"]
-                          print("distribution certificates in the account:", json.dumps(listing))
-                          print("matched:", name)
-                          break
-                  else:
-                      listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, no certificate content returned)")
+                  if not content:
+                      listing.append(f"{ctype} {name} (serial {attrs.get('serialNumber')}, no content returned)")
+                      continue
+                  c = x509.load_der_x509_certificate(base64.b64decode(content))
+                  matches = (c.public_key().public_numbers().n % p == 0)
+                  listing.append(f"{ctype} {name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')}, key match: {matches})")
+                  if matches and ctype == "DISTRIBUTION":
+                      cert = c
+                      cert_id = d["id"]
+                      print("certificates in the account:", json.dumps(listing))
+                      print("matched:", name)
+                      break
+                  if matches and other_match is None:
+                      other_match = listing[-1]
               else:
-                  print("distribution certificates in the account:", json.dumps(listing))
+                  print("certificates in the account:", json.dumps(listing))
               if cert is None:
-                  sys.exit("no distribution certificate in the account belongs to the key in IOS_KEY_A/IOS_KEY_B. "
+                  if other_match:
+                      sys.exit("the key in IOS_KEY_A/IOS_KEY_B belongs to a certificate that is not a distribution certificate: "
+                               + other_match + ". Nothing was created and nothing was revoked.")
+                  sys.exit("no certificate in the account belongs to the key in IOS_KEY_A/IOS_KEY_B. "
                            "Nothing was created and nothing was revoked.")
           else:
               cert_id = None
