@@ -66,8 +66,15 @@ shot 06_walk; dump 06
 read W H <<EOF2
 $(adb shell wm size | sed 's/.*: //' | tr 'x' ' ')
 EOF2
-adb shell input tap $((W*7/100)) $((H*5/100)); sleep 3
-tap_text "Finish the walk" || tap_text "Stop early" || true; sleep 3
+tap_text "Close" || adb shell input tap $((W*7/100)) $((H*5/100))
+sleep 3
+# The stop dialog confirms with "Finish the walk"; if the close tap
+# missed, "Stop early" on the walk screen opens the same dialog.
+if ! tap_text "Finish the walk"; then
+  tap_text "Stop early" || true; sleep 2
+  tap_text "Finish the walk" || true
+fi
+sleep 3
 # Tap tab LABELS: the banner sits below the nav bar, so a %-of-height
 # tap at the bottom hits the ad and leaves the app.
 tap_text "Plan" || true; sleep 2
