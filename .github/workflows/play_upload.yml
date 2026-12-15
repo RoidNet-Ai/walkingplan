@@ -1,0 +1,43 @@
+name: Play upload production (owner order)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signing secrets present
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEYSTORE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEYSTORE_KEY_PASSWORD }}
+          RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
+        run: |
+          [ -n "$KEYSTORE" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$RC_ANDROID" ] || { echo "::error::missing signing/RC secret"; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          { echo "storePassword=$STORE_PASSWORD"; echo "keyPassword=$KEY_PASSWORD";
+            echo "keyAlias=$KEY_ALIAS"; echo "storeFile=$RUNNER_TEMP/upload-keystore.jks";
+          } > android/key.properties
+          echo "signing configured"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build AAB
+        env:
+          RC_ANDROID: ${{ secrets.RC_ANDROID_KEY }}
+        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID" --dart-define=RC_IOS_KEY=""
+      - run: pip install --quiet google-auth requests
+      - name: Upload production + commit sent for review + read-back
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: python3 tools/store/play_upload.py build/app/outputs/bundle/release/app-release.aab
