@@ -9,11 +9,11 @@ Default language on both stores: English (United States). Arabic is an additiona
 | Field | Value | Characters |
 | --- | --- | --- |
 | App name, en-US (limit 30) | `Walking Plan: Start From Zero` | 29 / 30 |
-| Short description, en-US (limit 80) | `A simple walking plan for beginners: today's walk, a timer, no numbers.` | 71 / 80 |
-| Full description, en-US (limit 4,000) | `fastlane/metadata/android/en-US/full_description.txt` | 1383 / 4,000 |
-| App name, ar (limit 30) | `خطة المشي: ابدأ من الصفر` | 24 / 30 |
-| Short description, ar (limit 80) | `خطة مشي بسيطة للمبتدئين: مشية اليوم، مؤقت، وبلا أرقام عن جسمك.` | 62 / 80 |
-| Full description, ar (limit 4,000) | `fastlane/metadata/android/ar/full_description.txt` | 1136 / 4,000 |
+| Short description, en-US (limit 80) | `Walking Plan for beginners: follow today's walk with a pace guide and timer.` | 76 / 80 |
+| Full description, en-US (limit 4,000) | `fastlane/metadata/android/en-US/full_description.txt` | 2981 / 4,000 |
+| App name, ar (limit 30) | `خطة المشي للمبتدئين مع مؤقت` | 27 / 30 |
+| Short description, ar (limit 80) | `خطة المشي للمبتدئين: تابع مشية اليوم واعرف مدتها وابدأ المؤقت.` | 62 / 80 |
+| Full description, ar (limit 4,000) | `fastlane/metadata/android/ar/full_description.txt` | 2231 / 4,000 |
 | Category | Health & Fitness |  |
 | Contains ads | yes. Every ad answer on both stores is the ads-on set (see `docs/store/store-forms.md`) |  |
 | In-app purchases | **yes**. One lifetime unlock (`pro_lifetime`). A build without the RevenueCat key shows no paywall and sells nothing. |  |

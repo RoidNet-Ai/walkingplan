@@ -1,19 +1,28 @@
-A walking plan for people who are starting from zero.
+Walking Plan helps you build a walking routine without deciding the length of each walk yourself. Open the app to see today's session, check the time and pace, then start the timer. The plan is for people starting from zero as well as people who already walk and want a more regular schedule.
 
-Open the app and it tells you one thing: today's walk, and how long it takes. Start the timer, walk, and it tells you when to stop. That is the whole app.
+🚶 Choose the schedule that fits your starting point
+✅ Starting from zero is an eight-week plan with three walks a week. Sessions range from 5 to 25 minutes.
+✅ I walk a little runs for six weeks, with four walks a week and sessions from 10 to 35 minutes.
+✅ I walk most days runs for four weeks, with four walks a week and sessions from 20 to 45 minutes.
+✅ Across the three schedules there are 66 walks. Each session gives a time, a suggested pace, an outdoor route note and an indoor alternative.
 
-WHAT IS INSIDE
-- Three plans, written for this app: Starting from zero (8 weeks, 3 walks a week, 5 to 25 minutes), I walk a little (6 weeks, 4 walks a week, 10 to 35 minutes), and I walk most days (4 weeks, 4 walks a week, 20 to 45 minutes).
-- 66 walks in total. Every walk has a pace, an outdoor route note, an indoor alternative for rainy days, and one line that explains why the plan is shaped that way.
-- A missed week does not restart you. If it has been a while, the app offers to pick up where you stopped, or to step back one week for an easier return.
-- Works offline. No account.
+⏱️ Know what to do today
+Read the session note before you start. It tells you what kind of pace to aim for and gives a reason the session is arranged that way. Use the timer to follow the walking time instead of watching the clock. If rain or another practical problem makes the outdoor option unsuitable, look at the indoor alternative.
 
-WHAT THIS APP DOES NOT DO
-No calorie counting. No weight promises. No numbers about your body. It gives you a walk, and that is all.
+The pace note is guidance, not a measurement of how hard your body is working. Choose a suitable place to walk and take a break if you need one. You do not have to walk a specific route or use a treadmill to follow the plan.
 
-HEALTH NOTE
-This is a plan, not medical advice. It does not diagnose or treat anything. If you have a heart condition, high blood pressure, diabetes, joint or back problems, you are pregnant, or you have not been active for a long time, check with a doctor before you start. Stop and rest if you feel chest pain, dizziness, or unusual shortness of breath, and seek medical help.
+📅 Return after a missed week
+When you come back after a gap, you can continue from where you stopped or go back one week for an easier return. You do not need to start the whole plan again. Use the shorter option if the previous session feels too ambitious after time away.
 
-Arabic and English are both included.
+Start with the beginner plan when you are building a habit. The two other plans are part of a one-time unlock if you already walk more often and want a different schedule. The app shows the session lengths so you can compare the plans before choosing one.
 
-Contains ads (Google AdMob).
+📝 Read the next session before you set out
+Look at the time and route note before deciding where to walk. If you expect to turn around partway through, allow enough time for the return. Read the indoor alternative before a wet day rather than discarding the session. These notes give you options; the app does not choose a route for you.
+
+📱 Simple walking guidance, offline
+The plans and timer work without an account or internet connection and are available in English and Arabic. This is a walking schedule, not a calorie counter or a weight-loss program. It gives you a time and a suggested pace; it does not calculate how many calories you used or make a prediction about your weight.
+
+ℹ️ Health note
+The app does not diagnose or treat a condition. Talk with a doctor before you start if you have a heart condition, high blood pressure, diabetes or joint or back problems; if you are pregnant; or if you have not been active for a long time. Stop and rest if you feel chest pain, dizziness or unusual shortness of breath, and seek medical help.
+
+For support and inquiries: info@roidnet.com
