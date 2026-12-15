@@ -72,6 +72,39 @@ EOF2
 }
 
 echo "waiting for device"; adb wait-for-device
+# The store set is captured in the listing's language: the app follows the
+# device locale by default, so an Arabic set needs an Arabic device.
+LOCALE="${CAPTURE_LOCALE:-en}"
+if [ "$LOCALE" = "ar" ]; then
+  adb root >/dev/null 2>&1 || true
+  adb shell setprop persist.sys.locale ar-SA || true
+  adb shell settings put system system_locales ar-SA || true
+  adb reboot || true
+  adb wait-for-device
+  for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 3; done
+  echo "locale now: $(adb shell getprop persist.sys.locale)"
+fi
+if [ "$LOCALE" = "ar" ]; then
+  L_WELCOME='اختر مستواي|مشية اليوم'
+  L_CHOOSE='اختر مستواي'
+  L_LEVELS='من أين تبدأ'
+  L_LITTLE='أمشي'
+  L_UNDERSTAND='فهمت'
+  L_STARTWALK='ابدأ المشي'
+  L_PLAN='الخطة'
+  L_SETTINGS='الإعدادات'
+  FX_SETTINGS=10
+else
+  L_WELCOME='Choose my level|Where are you starting|Today.s walk'
+  L_CHOOSE='Choose my level'
+  L_LEVELS='Where are you starting'
+  L_LITTLE='I walk a little'
+  L_UNDERSTAND='I understand'
+  L_STARTWALK='Start the walk'
+  L_PLAN='^Plan$'
+  L_SETTINGS='Settings'
+  FX_SETTINGS=90
+fi
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$s" 0 || true
 done
@@ -87,28 +120,28 @@ adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 || true
 sleep 12
 
 # 1. First run: welcome, then where you are starting.
-wait_node 'Choose my level|Where are you starting|Today.s walk' 240
+wait_node "$L_WELCOME" 240
 shot 01-welcome; dump_ui 01
-tapw 'Choose my level' 50 92 8
+tapw "$L_CHOOSE" 50 92 8
 shot 02-levels; dump_ui 02
-tapw 'I walk a little' 50 30 8
+tapw "$L_LITTLE" 50 30 8
 shot 03-safety; dump_ui 03
 
 # 2. The safety check, then home.
-tapw 'I understand' 50 78 8
+tapw "$L_UNDERSTAND" 50 78 8
 shot 04-home; dump_ui 04
 
 # 3. The walk itself: the screen the app exists for, with the clock running.
-tapw 'Start the walk' 50 92 10
+tapw "$L_STARTWALK" 50 92 10
 shot 05-walk; dump_ui 05
 sleep 8
 shot 06-walk-running; dump_ui 06
 
 # 4. Plan and settings.
 adb shell input keyevent 4 || true; sleep 4
-tapw '^Plan$' 50 96 6
+tapw "$L_PLAN" 50 96 6
 shot 07-plan; dump_ui 07
-tapw 'Settings' 90 96 6
+tapw "$L_SETTINGS" $FX_SETTINGS 96 6
 shot 08-settings; dump_ui 08
 adb shell input keyevent 4 || true; sleep 3
 

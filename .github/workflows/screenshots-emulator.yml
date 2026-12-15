@@ -4,6 +4,10 @@ name: Screenshots (device)
 # is walked by accessibility text, then the PNGs come back as an artifact.
 on:
   workflow_dispatch:
+    inputs:
+      locale:
+        description: 'Capture locale: en or ar (the app follows the device locale)'
+        default: 'en'
 
 jobs:
   emulator:
@@ -41,10 +45,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: bash tool/emulator_shots.sh
+          script: CAPTURE_LOCALE=${{ inputs.locale }} bash tool/emulator_shots.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-screenshots
+          name: emulator-screenshots-${{ inputs.locale }}
           path: build/emulator-shots/
           if-no-files-found: warn
