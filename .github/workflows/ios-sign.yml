@@ -2,11 +2,14 @@ name: iOS sign
 
 # Builds a signed IPA for walkingplan and hands it back as an artifact.
 #
-# It creates nothing in the Apple account except, when it is missing, the App
-# Store provisioning profile for this bundle id, built on the distribution
-# certificate that already signs the other apps. It does not create or revoke a
-# certificate. It does not upload to App Store Connect and it does not submit
-# anything: a human takes the IPA from here.
+# The certificate is the distribution certificate that already signs the other
+# apps. This workflow never creates one and never revokes one: it reads the
+# certificate from the App Store Connect API and keeps the one whose key it
+# holds, then creates only the App Store profile for this bundle id when that
+# profile does not exist yet.
+#
+# It does not upload to App Store Connect and it does not submit anything: a
+# human takes the IPA from here.
 
 on:
   workflow_dispatch:
@@ -39,13 +42,12 @@ jobs:
       - name: Every iOS signing secret must be present
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          CERT_PEM_B64: ${{ secrets.CERT_PEM_B64 }}
           KEY_A: ${{ secrets.IOS_KEY_A }}
           KEY_B: ${{ secrets.IOS_KEY_B }}
+          CERT_PEM: ${{ secrets.CERT_PEM_B64 }}
         run: |
           missing=""
           [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
-          [ -n "$CERT_PEM_B64" ] || missing="$missing CERT_PEM_B64"
           [ -n "$KEY_A" ] || missing="$missing IOS_KEY_A"
           [ -n "$KEY_B" ] || missing="$missing IOS_KEY_B"
           if [ -n "$missing" ]; then
@@ -53,64 +55,33 @@ jobs:
             echo "Nothing was built and nothing was created in the Apple account."
             exit 1
           fi
-          echo "all iOS signing secrets are present"
+          echo "App Store Connect key and the two key halves are present"
+          if [ -n "$CERT_PEM" ]; then
+            echo "CERT_PEM_B64 is set and will be used"
+          else
+            echo "CERT_PEM_B64 is not set here, so the certificate is read from the App Store Connect API"
+          fi
 
-      - name: Install the existing distribution certificate
+      - name: Resolve the existing distribution certificate
         env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           KEY_A: ${{ secrets.IOS_KEY_A }}
           KEY_B: ${{ secrets.IOS_KEY_B }}
           CERT_PEM_B64: ${{ secrets.CERT_PEM_B64 }}
         run: |
-          pip3 install --quiet --break-system-packages cryptography
-          P12_PASSWORD=$(openssl rand -hex 16)
-          python3 - <<'PY'
-          import os, base64
-          from cryptography import x509
-          from cryptography.hazmat.primitives import serialization as S
-          from cryptography.hazmat.primitives.asymmetric import rsa
-          t = os.environ["RUNNER_TEMP"]
-          pem = base64.b64decode(os.environ["CERT_PEM_B64"])
-          open(t + "/cert.pem", "wb").write(pem)
-          cert = x509.load_pem_x509_certificate(pem)
-          print("certificate subject:", cert.subject.rfc4514_string())
-          print("certificate serial:", format(cert.serial_number, "x").upper())
-          N = cert.public_key().public_numbers().n
-          a = (os.environ["KEY_A"] + os.environ["KEY_B"]).strip()
-          p = int.from_bytes(base64.urlsafe_b64decode(a + "=" * (-len(a) % 4)), "big")
-          assert N % p == 0, "the two key halves do not reconstruct the certificate key"
-          q = N // p
-          e = 65537
-          d = pow(e, -1, (p - 1) * (q - 1))
-          k = rsa.RSAPrivateNumbers(p, q, d, d % (p - 1), d % (q - 1), pow(q, -1, p), rsa.RSAPublicNumbers(e, N)).private_key()
-          open(t + "/key.pem", "wb").write(k.private_bytes(S.Encoding.PEM, S.PrivateFormat.TraditionalOpenSSL, S.NoEncryption()))
-          PY
-          echo "::add-mask::$P12_PASSWORD"
-          /usr/bin/openssl pkcs12 -export -inkey "$RUNNER_TEMP/key.pem" -in "$RUNNER_TEMP/cert.pem" \
-            -out "$RUNNER_TEMP/dist.p12" -passout pass:"$P12_PASSWORD"
-          rm -f "$RUNNER_TEMP/key.pem"
-          KC="$RUNNER_TEMP/build.keychain-db"
-          security create-keychain -p ci "$KC"
-          security set-keychain-settings -lut 21600 "$KC"
-          security unlock-keychain -p ci "$KC"
-          security import "$RUNNER_TEMP/dist.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci "$KC"
-          security list-keychains -d user -s "$KC" login.keychain-db
-          security find-identity -v -p codesigning "$KC"
-
-      - name: Ensure the App Store profile exists and install it
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          CERT_PEM_B64: ${{ secrets.CERT_PEM_B64 }}
-        run: |
           pip3 install --quiet --break-system-packages cryptography pyjwt
           python3 - <<'PY'
-          import base64, json, os, sys, time, urllib.parse, urllib.request
+          import base64, json, os, sys, time, urllib.request
           from cryptography import x509
+          from cryptography.hazmat.primitives import serialization as S
           import jwt
 
-          BUNDLE_ID = os.environ["BUNDLE_ID"]
-          PROFILE_NAME = os.environ["PROFILE_NAME"]
-          out = os.path.join(os.environ["RUNNER_TEMP"], "profile.mobileprovision")
+          tmp = os.environ["RUNNER_TEMP"]
+
+          # The private key halves identify the certificate: the prime divides
+          # the modulus of exactly one certificate, the one this key belongs to.
+          a = (os.environ["KEY_A"] + os.environ["KEY_B"]).strip()
+          p = int.from_bytes(base64.urlsafe_b64decode(a + "=" * (-len(a) % 4)), "big")
 
           key = os.environ["ASC_KEY_P8"].strip().replace("\\n", "\n")
           if "PRIVATE KEY" not in key:
@@ -136,7 +107,138 @@ jobs:
                   detail = e.read().decode(errors="replace")[:800]
                   sys.exit(f"App Store Connect API {method} {path} failed: HTTP {e.code} {detail}")
 
-          # 1. The bundle id must be registered in the developer portal.
+          pem_secret = os.environ.get("CERT_PEM_B64", "").strip()
+          cert = None
+          if pem_secret:
+              candidate = base64.b64decode(pem_secret)
+              c = x509.load_pem_x509_certificate(candidate)
+              if c.public_key().public_numbers().n % p == 0:
+                  cert = c
+                  print("using the certificate in CERT_PEM_B64")
+              else:
+                  print("CERT_PEM_B64 does not belong to this key, falling back to the App Store Connect API")
+          if cert is None:
+              res = call("GET", "/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=200")
+              listing = []
+              for d in res.get("data", []):
+                  attrs = d["attributes"]
+                  name = attrs.get("displayName") or attrs.get("name")
+                  listing.append(f"{name} (serial {attrs.get('serialNumber')}, expires {attrs.get('expirationDate')})")
+                  content = attrs.get("certificateContent")
+                  if not content:
+                      continue
+                  c = x509.load_der_x509_certificate(base64.b64decode(content))
+                  if c.public_key().public_numbers().n % p == 0:
+                      cert = c
+                      cert_id = d["id"]
+                      print("distribution certificates in the account:", json.dumps(listing))
+                      print("matched:", name)
+                      break
+              else:
+                  print("distribution certificates in the account:", json.dumps(listing))
+              if cert is None:
+                  sys.exit("no distribution certificate in the account belongs to the key in IOS_KEY_A/IOS_KEY_B. "
+                           "Nothing was created and nothing was revoked.")
+          else:
+              cert_id = None
+
+          pem = cert.public_bytes(S.Encoding.PEM)
+          open(tmp + "/cert.pem", "wb").write(pem)
+          serial = format(cert.serial_number, "x").upper()
+          print("certificate subject:", cert.subject.rfc4514_string())
+          print("certificate serial:", serial)
+          open(tmp + "/cert_meta.txt", "w").write(json.dumps({
+              "serial": serial,
+              "subject": cert.subject.rfc4514_string(),
+              "id": cert_id}))
+          open(tmp + "/cert_id.txt", "w").write(cert_id or "")
+          PY
+
+      - name: Install the distribution certificate
+        run: |
+          P12_PASSWORD=$(openssl rand -hex 16)
+          python3 - <<'PY'
+          import os, base64
+          from cryptography import x509
+          from cryptography.hazmat.primitives import serialization as S
+          from cryptography.hazmat.primitives.asymmetric import rsa
+          t = os.environ["RUNNER_TEMP"]
+          pem = open(t + "/cert.pem", "rb").read()
+          N = x509.load_pem_x509_certificate(pem).public_key().public_numbers().n
+          a = (os.environ["KEY_A"] + os.environ["KEY_B"]).strip()
+          p = int.from_bytes(base64.urlsafe_b64decode(a + "=" * (-len(a) % 4)), "big")
+          assert N % p == 0, "the two key halves do not reconstruct the certificate key"
+          q = N // p
+          e = 65537
+          d = pow(e, -1, (p - 1) * (q - 1))
+          k = rsa.RSAPrivateNumbers(p, q, d, d % (p - 1), d % (q - 1), pow(q, -1, p), rsa.RSAPublicNumbers(e, N)).private_key()
+          open(t + "/key.pem", "wb").write(k.private_bytes(S.Encoding.PEM, S.PrivateFormat.TraditionalOpenSSL, S.NoEncryption()))
+          PY
+          echo "::add-mask::$P12_PASSWORD"
+          /usr/bin/openssl pkcs12 -export -inkey "$RUNNER_TEMP/key.pem" -in "$RUNNER_TEMP/cert.pem" \
+            -out "$RUNNER_TEMP/dist.p12" -passout pass:"$P12_PASSWORD"
+          rm -f "$RUNNER_TEMP/key.pem"
+          KC="$RUNNER_TEMP/build.keychain-db"
+          security create-keychain -p ci "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p ci "$KC"
+          security import "$RUNNER_TEMP/dist.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci "$KC"
+          security list-keychains -d user -s "$KC" login.keychain-db
+          security find-identity -v -p codesigning "$KC"
+        env:
+          KEY_A: ${{ secrets.IOS_KEY_A }}
+          KEY_B: ${{ secrets.IOS_KEY_B }}
+
+      - name: Ensure the App Store profile exists and install it
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys, time, urllib.parse, urllib.request
+          from cryptography import x509
+          import jwt
+
+          BUNDLE_ID = os.environ["BUNDLE_ID"]
+          PROFILE_NAME = os.environ["PROFILE_NAME"]
+          tmp = os.environ["RUNNER_TEMP"]
+          out = os.path.join(tmp, "profile.mobileprovision")
+          cert_id = open(os.path.join(tmp, "cert_id.txt")).read().strip()
+
+          key = os.environ["ASC_KEY_P8"].strip().replace("\\n", "\n")
+          token = jwt.encode(
+              {"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()),
+               "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
+              key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          if isinstance(token, bytes):
+              token = token.decode()
+
+          def call(method, path, body=None):
+              data = json.dumps(body).encode() if body else None
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, method=method, data=data)
+              req.add_header("Authorization", "Bearer " + token)
+              if data:
+                  req.add_header("Content-Type", "application/json")
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      raw = r.read()
+                      return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  detail = e.read().decode(errors="replace")[:800]
+                  sys.exit(f"App Store Connect API {method} {path} failed: HTTP {e.code} {detail}")
+
+          if not cert_id:
+              # CERT_PEM_B64 was used, so find the matching record by serial.
+              meta = json.loads(open(os.path.join(tmp, "cert_meta.txt")).read())
+              serial = meta["serial"]
+              res = call("GET", "/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=200")
+              match = next((d for d in res.get("data", [])
+                            if d["attributes"].get("serialNumber", "").upper() == serial), None)
+              if match is None:
+                  sys.exit("the certificate used for signing is not listed by the App Store Connect API; stopping")
+              cert_id = match["id"]
+          print("certificate id:", cert_id)
+
           res = call("GET", "/v1/bundleIds?filter[identifier]=" + urllib.parse.quote(BUNDLE_ID) + "&limit=10")
           bundle = next((d for d in res.get("data", []) if d["attributes"]["identifier"] == BUNDLE_ID), None)
           created_bundle = False
@@ -144,22 +246,8 @@ jobs:
               bundle = call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {
                   "identifier": BUNDLE_ID, "name": "walkingplan", "platform": "IOS"}}})["data"]
               created_bundle = True
-          print("bundle id:", BUNDLE_ID, "id", bundle["id"], "created now" if created_bundle else "already registered")
+          print("bundle id:", BUNDLE_ID, "| id", bundle["id"], "|", "created now" if created_bundle else "already registered")
 
-          # 2. The profile must be built on the certificate already in the account.
-          pem = base64.b64decode(os.environ["CERT_PEM_B64"])
-          serial = format(x509.load_pem_x509_certificate(pem).serial_number, "x").upper()
-          res = call("GET", "/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=200")
-          cert = next((d for d in res.get("data", []) if d["attributes"].get("serialNumber", "").upper() == serial), None)
-          if cert is None:
-              names = [d["attributes"].get("displayName") or d["attributes"].get("name") for d in res.get("data", [])]
-              sys.exit("no DISTRIBUTION certificate in the account matches CERT_PEM_B64. "
-                       "Existing distribution certificates: " + json.dumps(names) +
-                       ". Nothing was created and nothing was revoked.")
-          print("certificate:", cert["attributes"].get("displayName") or cert["attributes"].get("name"),
-                "| serial", serial, "| expires", cert["attributes"].get("expirationDate"))
-
-          # 3. The App Store profile, reused when it already exists.
           res = call("GET", "/v1/profiles?filter[name]=" + urllib.parse.quote(PROFILE_NAME) + "&limit=10")
           profile = next((d for d in res.get("data", []) if d["attributes"]["name"] == PROFILE_NAME), None)
           created_profile = False
@@ -169,7 +257,7 @@ jobs:
                   "attributes": {"name": PROFILE_NAME, "profileType": "IOS_APP_STORE"},
                   "relationships": {
                       "bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
-                      "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]}}}})["data"]
+                      "certificates": {"data": [{"type": "certificates", "id": cert_id}]}}}})["data"]
               created_profile = True
 
           content = profile["attributes"].get("profileContent")
@@ -181,11 +269,11 @@ jobs:
                 "| uuid", attrs.get("uuid"), "| expires", attrs.get("expirationDate"),
                 "|", "created now" if created_profile else "already existed")
 
-          summary = os.environ["GITHUB_STEP_SUMMARY"]
-          with open(summary, "a") as f:
+          meta = json.loads(open(os.path.join(tmp, "cert_meta.txt")).read())
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("### Apple objects\n\n")
+              f.write(f"- Distribution certificate: {meta['subject']} (serial {meta['serial']}), reused. Nothing created, nothing revoked.\n")
               f.write(f"- Bundle id `{BUNDLE_ID}`: {'created now' if created_bundle else 'already registered'}\n")
-              f.write(f"- Distribution certificate: {cert['attributes'].get('displayName') or cert['attributes'].get('name')} (serial {serial}), reused, nothing created or revoked\n")
               f.write(f"- Profile `{attrs['name']}` ({attrs['profileType']}): {'created now' if created_profile else 'already existed'}\n")
           PY
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
