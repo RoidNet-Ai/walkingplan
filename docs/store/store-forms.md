@@ -9,14 +9,14 @@ Written 14 Dec 2026. This is the answer sheet for Play Console and App Store Con
 
 ## Links the listing carries
 
-- Privacy policy URL: https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html
-- Terms of use URL: https://roidnet-ai.github.io/roidnet-dashboard/legal/app-terms.html
-- Both are the RoidNet policy pages, English and Arabic on one page, written for these ten apps. The older pages on roidnet.com are no longer linked from anything here.
+- Privacy policy URL: https://roidnet.com/links/app-privacy.html
+- Terms of use URL: https://roidnet.com/links/app-terms.html
+- The RoidNet policy pages linked from every listing description footer (labeled Privacy Policy and Terms of Use (EULA), both locales).
 
 ## Ads and purchases
 
 - Contains ads: **yes**. The app id and banner unit are in `lib/core/ads/ad_config.dart`, and the SDK starts on launch behind Google's UMP consent form.
-- In-app purchases: **yes**. One lifetime unlock (`pro_lifetime`). A build without the RevenueCat key shows no paywall and sells nothing.
+- In-app purchases: **yes**. One lifetime unlock (`pro_lifetime`), USD 9.99 base price (see `docs/pricing-study.md`). A build without the RevenueCat key shows no paywall and sells nothing.
 - There is no ads on/off flag in this app. `AppConfig.adsEnabled` was deleted on 14 Dec 2026 because nothing read it; a flag that looks like a switch and decides nothing is worse than no flag. The AdMob banner is live in every build of this app, and this file records the ads-on answers that follow from that.
 - Every answer below about the advertising identifier is the ads-on set. This app has no ads-off state.
 
@@ -79,3 +79,15 @@ Apple's App Privacy, same state:
 ## What this document does not prove
 
 It is a reading of the source, the manifests and the app's own data on 14 Dec 2026. No network capture has been made on a device, and the Data safety form itself is filled by hand.
+
+## Copy-ready declarations (prepared 2026-12-15, API/CI verified where an API exists)
+
+- Contact: info@roidnet.com, +905510185488, https://roidnet.com/
+- Privacy Policy: https://roidnet.com/links/app-privacy.html
+- Terms of Use (EULA): https://roidnet.com/links/app-terms.html
+- Category: Health & Fitness (both stores). Apple age rating 4+; Play IARC: all content answers No, digital purchases Yes, contains ads Yes.
+- Play target audience: 18+ (general walking plan, not directed at children). Play health apps declaration: the app provides general wellness walking schedules only; it is not a medical device, does not diagnose/treat/monitor any condition, collects no health data, and requests no health permissions (no Health Connect, no body sensors, no location).
+- Play ads declaration: contains ads (AdMob banner, UMP consent). Advertising ID: collected and shared with Google for advertising (see Data safety above).
+- Apple App Privacy (no API; copy-ready): Identifiers > Device ID — third-party advertising, not linked to identity, no tracking; Identifiers > User ID — app functionality; Purchases > Purchase history — app functionality. Tracking: No (no ATT prompt, non-personalized ads on iOS).
+- Apple release: MANUAL release type; territory availability all territories; App Review notes in `docs/store/app-review-notes.txt`.
+- Nothing is submitted for review until the owner tests the APK and orders upload.
