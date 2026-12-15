@@ -130,7 +130,8 @@ def main():
 
     # Territory availability.
     s, d = call("GET", f"/v2/appAvailabilities/{aid}",
-                include="territoryAvailabilities")
+                include="territoryAvailabilities",
+                **{"limit[territoryAvailabilities]": 200})
     if s >= 300 or not d.get("data"):
         print("availability missing", s, json.dumps(d)[:300])
         write("create availability", "POST", "/v2/appAvailabilities",
