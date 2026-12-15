@@ -218,7 +218,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         pace: slot.day.pace == 'easy'
                             ? context.tr('paceEasy')
                             : context.tr('paceSteady'),
-                        maxSize: box.maxHeight * 0.34,
+                        maxSize: box.maxHeight * 0.30,
                       ),
                       const SizedBox(height: 22),
                       title,

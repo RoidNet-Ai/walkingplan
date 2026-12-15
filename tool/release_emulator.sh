@@ -58,14 +58,15 @@ grep -oE '[0-9]+ free[^"]*' "$OUT/ui-05.xml" | head -3 || true
 tap_text "Start the walk" || true
 sleep 3
 shot 06_walk; dump 06
-adb shell input keyevent KEYCODE_BACK || true; sleep 2
-tap_text "Stop early" || true; sleep 2
-tap_text "Finish the walk" || true; sleep 3
-# Bottom tabs: Plan is centre, Settings is end (LTR emulator).
+# Leave the walk through its close button (top start), then confirm.
 read W H <<EOF2
 $(adb shell wm size | sed 's/.*: //' | tr 'x' ' ')
 EOF2
-adb shell input tap $((W/2)) $((H*96/100)); sleep 4
+adb shell input tap $((W*7/100)) $((H*5/100)); sleep 3
+tap_text "Finish the walk" || tap_text "Stop early" || true; sleep 3
+# Tap tab LABELS: the banner sits below the nav bar, so a %-of-height
+# tap at the bottom hits the ad and leaves the app.
+tap_text "Plan" || true; sleep 2
 shot 07_plan_locked; dump 07
 grep -oE 'Locked|[0-9]+ free[^"]*' "$OUT/ui-07.xml" | head -5 || true
 adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*30/100)) 400; sleep 2
@@ -76,7 +77,7 @@ sleep 2
 shot 09_locked_offer; dump 09
 grep -oE 'Watch an ad[^"]*' "$OUT/ui-09.xml" | head -3 || true
 adb shell input keyevent KEYCODE_BACK || true; sleep 2
-adb shell input tap $((W*90/100)) $((H*96/100)); sleep 4
+tap_text "Settings" || true; sleep 2
 shot 10_settings; dump 10
 PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 echo "PID after walk: ${PID:-DEAD}"

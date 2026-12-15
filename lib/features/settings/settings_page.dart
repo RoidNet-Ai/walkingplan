@@ -104,11 +104,22 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(context
                       .plural('totalWalks', progress.doneDates.length)),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.share_outlined),
-                  title: Text(context.tr('share')),
-                  onTap: () => SharePlus.instance
-                      .share(ShareParams(text: AppConfig.playStoreUrl)),
+                Builder(
+                  builder: (tileContext) => ListTile(
+                    leading: const Icon(Icons.share_outlined),
+                    title: Text(context.tr('share')),
+                    onTap: () {
+                      // sharePositionOrigin: iPad share-sheet anchor.
+                      final box =
+                          tileContext.findRenderObject() as RenderBox?;
+                      SharePlus.instance.share(ShareParams(
+                        text: AppConfig.playStoreUrl,
+                        sharePositionOrigin: box != null
+                            ? box.localToGlobal(Offset.zero) & box.size
+                            : null,
+                      ));
+                    },
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.star_outline),

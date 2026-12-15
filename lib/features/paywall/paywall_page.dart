@@ -22,12 +22,27 @@ class PaywallArgs {
 /// Fail-closed when the store side is missing: with no RevenueCat key or a
 /// failed init, paid days stay locked, the free tier stays open, and this
 /// page says the unlock is unavailable instead of showing a dead button.
-class PaywallPage extends ConsumerWidget {
+class PaywallPage extends ConsumerStatefulWidget {
   const PaywallPage({super.key, this.args = const PaywallArgs()});
   final PaywallArgs args;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PaywallPage> createState() => _PaywallPageState();
+}
+
+class _PaywallPageState extends ConsumerState<PaywallPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Offerings fetched at launch can fail before the store is ready;
+    // opening the paywall is the moment to ask again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(billingProvider.notifier).refreshOfferings();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final billing = ref.watch(billingProvider);
     final packages = billing.current?.availablePackages ?? const <Package>[];
