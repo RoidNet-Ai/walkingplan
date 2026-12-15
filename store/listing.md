@@ -16,35 +16,35 @@ Default language on both stores: English (United States). Arabic is an additiona
 | Full description, ar (limit 4,000) | `fastlane/metadata/android/ar/full_description.txt` | 2231 / 4,000 |
 | Category | Health & Fitness |  |
 | Contains ads | yes. Every ad answer on both stores is the ads-on set (see `docs/store/store-forms.md`) |  |
-| In-app purchases | **yes**. One lifetime unlock (`pro_lifetime`). A build without the RevenueCat key shows no paywall and sells nothing. |  |
-| Privacy policy | https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html |  |
-| Terms of use | https://roidnet-ai.github.io/roidnet-dashboard/legal/app-terms.html |  |
+| In-app purchases | **yes**. One lifetime unlock (`pro_lifetime`, USD 9.99 base; see `docs/pricing-study.md`). A build without the RevenueCat key shows no paywall and sells nothing. |  |
+| Privacy policy | https://roidnet.com/links/app-privacy.html |  |
+| Terms of use | https://roidnet.com/links/app-terms.html |  |
 | Support email | info@roidnet.com |  |
 
 ## App Store
 
 | Field | en-US | ar-SA |
 | --- | --- | --- |
-| Name | `Walking Plan for Beginners` (26 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
-| Subtitle | `66 walks, three levels` (22 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
-| Keywords | `fitness,habit,timer,outdoors,indoors,pace,routine,no equipment,workout` (70 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
-| Description | `description.txt` (1537 / 4,000) | `description.txt` (1316 / 4,000) |
+| Name | `Walking Plan: Start From Zero` (29 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
+| Subtitle | `3 plans, 66 walks, a timer` (26 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
+| Keywords | `fitness,habit,beginner,outdoors,indoors,pace,routine,no equipment,workout` (73 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
+| Description | `description.txt` (1389 / 4,000) | `description.txt` (1136 / 4,000) |
 
 | App Store record | Value |
 | --- | --- |
 | Category | Health & Fitness |
 | Age rating | 4+ |
-| Privacy policy URL | https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html |
+| Privacy policy URL | https://roidnet.com/links/app-privacy.html |
 | Support URL | https://roidnet.com/ |
 | Default language | English (United States) |
 
 ## Contact in the listing
 
-- Privacy policy: https://roidnet-ai.github.io/roidnet-dashboard/legal/app-privacy.html (English and Arabic on one page, written for these ten apps).
-- Terms of use: https://roidnet-ai.github.io/roidnet-dashboard/legal/app-terms.html (English and Arabic, same page pair).
+- Privacy policy: https://roidnet.com/links/app-privacy.html (English and Arabic on one page, written for these ten apps).
+- Terms of use: https://roidnet.com/links/app-terms.html (English and Arabic, same page pair).
 - Support email: info@roidnet.com, the address the app itself shows in Settings.
 - Support URL for the App Store record: https://roidnet.com/ (the company site, which carries the contact address).
-- No phone number goes in any listing field. The app shows +963 933 025 098 in Settings; the listing still does not print it, because the stores take a support email and not a number.
+- Play contact phone +905510185488 is set in the Play listing contact details (not printed in description text).
 
 ## Claims in this copy, and where each was checked
 
