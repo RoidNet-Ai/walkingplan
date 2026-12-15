@@ -10,6 +10,8 @@ set -uo pipefail
 APK="$1"; OUT="${2:-release-out}"
 PKG=com.roidnet.walkingplan
 mkdir -p "$OUT"
+adb shell settings put global anr_show_background 0 || true
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 echo "== install $APK =="
 adb install -r "$APK" 2>&1 | tee "$OUT/install.txt"
@@ -40,8 +42,10 @@ PYEOF
   if [ -z "${x:-}" ]; then echo "tap not found: $needle"; return 1; fi
   echo "tap $needle at $x $y"; adb shell input tap "$x" "$y"; sleep 4
 }
-# UMP consent may cover the first screen on some emulator locales.
+# UMP consent or a Pixel Launcher ANR dialog may cover the first screen.
+tap_text "Wait" || true
 tap_text "Consent" || tap_text "Do not consent" || true
+tap_text "Wait" || true
 shot 01_onboarding; dump 01
 tap_text "Choose my level" || true
 shot 02_levels; dump 02
@@ -86,6 +90,16 @@ echo "== fatal / ads / billing lines =="
 grep -nE 'FATAL EXCEPTION|Process: com.roidnet.walkingplan' "$OUT/logcat.txt" | head -20 || true
 grep -iE 'AdsInit|RevenueCat|Purchases' "$OUT/logcat.txt" | tail -30 || true
 ls -la "$OUT"
+# The walk must actually have reached the key screens, not just survived.
+fail=0
+grep -q "Choose my level" "$OUT/ui-01.xml" || { echo "MISSING onboarding"; fail=1; }
+grep -q "free" "$OUT/ui-02.xml" || { echo "MISSING level counts"; fail=1; }
+grep -q "Unlock every walk" "$OUT/ui-04.xml" || { echo "MISSING paywall"; fail=1; }
+grep -q "Start the walk" "$OUT/ui-05.xml" || { echo "MISSING home free walk"; fail=1; }
+grep -q "Locked" "$OUT/ui-08.xml" || grep -q "Locked" "$OUT/ui-07.xml" || { echo "MISSING plan locked rows"; fail=1; }
+grep -q "Watch an ad" "$OUT/ui-09.xml" || { echo "MISSING rewarded offer"; fail=1; }
+grep -q "Settings" "$OUT/ui-10.xml" || { echo "MISSING settings"; fail=1; }
+if [ "$fail" != "0" ]; then echo "RESULT INCOMPLETE screens-missing"; exit 4; fi
 if [ -z "$PID" ]; then echo "RESULT CRASH process-dead"; exit 2; fi
 if grep -q 'FATAL EXCEPTION' "$OUT/logcat.txt"; then echo "RESULT CRASH fatal-exception"; exit 3; fi
 echo "RESULT ALIVE pid=$PID"
