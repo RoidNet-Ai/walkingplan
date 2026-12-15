@@ -245,7 +245,6 @@ class Strings {
       'walkSceneCaption': 'Sun, path, steps — one walk today',
       'privacyPolicy': 'Privacy Policy',
       'termsOfUse': 'Terms of Use (EULA)',
-      'contactPhone': 'Contact us',
     },
     'ar': {
       'appName': 'خطة المشي',
@@ -399,7 +398,6 @@ class Strings {
       'walkSceneCaption': 'شمس وطريق وخطوات — مشية واحدة اليوم',
       'privacyPolicy': 'سياسة الخصوصية',
       'termsOfUse': 'شروط الاستخدام (EULA)',
-      'contactPhone': 'تواصل معنا',
     },
   };
 }

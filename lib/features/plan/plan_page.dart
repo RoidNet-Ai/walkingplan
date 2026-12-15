@@ -237,7 +237,7 @@ class _DayStop extends StatelessWidget {
       child: done && unlocked
           ? Icon(Icons.check, color: color, size: 24)
           : Text(
-              Strings.of(context).d('$number'),
+              '$number',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,

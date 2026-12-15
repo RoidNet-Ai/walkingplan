@@ -50,7 +50,7 @@ void main() {
   });
 
   test('the strip speaks Arabic when the table says so', () {
-    expect(Strings('ar').t('historyTitle'), 'آخر أربعة عشر يومًا');
-    expect(Strings('ar').t('historyDays', {'n': '٣'}), 'أيام فيها مشي: ٣');
+    expect(Strings('ar').t('historyTitle'), 'آخر 14 يومًا');
+    expect(Strings('ar').t('historyDays', {'n': '3'}), 'أيام فيها مشي: 3');
   });
 }
