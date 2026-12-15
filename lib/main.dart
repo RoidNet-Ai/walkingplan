@@ -7,11 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/ads/ads_init.dart';
+import 'core/capture_seed.dart';
 import 'core/state/app_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  // Capture builds only: a couple of ordinary weeks, so no frame opens on zeros.
+  await seedCaptureHistory(prefs);
 
   // Smart review prompt: on the 2nd open, 3 seconds after launch.
   final opens = (prefs.getInt('open_count') ?? 0) + 1;
