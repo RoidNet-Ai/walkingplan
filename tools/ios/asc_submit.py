@@ -45,8 +45,9 @@ print("version", vid, ver["attributes"].get("appStoreState"),
 
 # Wait for build 12 VALID.
 build = None
-for i in range(60):
-    builds = getall(f"/v1/apps/{aid}/builds", sort="-uploadedDate")
+for i in range(40):
+    builds = getall(f"/v1/apps/{aid}/builds")
+    print("builds seen", len(builds), flush=True)
     for b in builds:
         a = b["attributes"]
         print("build", a.get("version"), a.get("processingState"),
@@ -54,7 +55,7 @@ for i in range(60):
         if str(a.get("version")) == "12" and a.get("processingState") == "VALID":
             build = b; break
     if build: break
-    print("waiting build processing..."); time.sleep(60)
+    print("waiting build processing...", flush=True); time.sleep(30)
 if not build:
     sys.exit("build 12 not VALID in time")
 bid = build["id"]; print("build VALID", bid)
