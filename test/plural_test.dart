@@ -49,14 +49,14 @@ void main() {
 
   test('no count in either language produces "1 walks" or its Arabic twin',
       () {
-    final latinDigit = RegExp(r'[0-9]');
+    final arabicIndic = RegExp(r'[٠-٩]');
     final offenders = <String>[];
     for (var n = 0; n <= 200; n++) {
       for (final key in ['totalWalks', 'planWalkCount', 'weeksNoun', 'walksNoun']) {
         final e = en.plural(key, n);
         final a = ar.plural(key, n);
         if (RegExp(r'\b1 (walks|weeks)\b').hasMatch(e)) offenders.add('$key/$n: $e');
-        if (latinDigit.hasMatch(a)) offenders.add('$key/$n in Arabic: $a');
+        if (arabicIndic.hasMatch(a)) offenders.add('$key/$n in Arabic: $a');
         if (a.contains('{') || e.contains('{')) offenders.add('$key/$n left a placeholder');
       }
     }

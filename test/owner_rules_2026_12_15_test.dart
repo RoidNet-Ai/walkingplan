@@ -52,7 +52,7 @@ void main() {
     final config = read('lib/core/config/app_config.dart');
     expect(RegExp(r"whatsappNumber = '963\d+'").hasMatch(config), isTrue);
     // The number is only used to build the wa.me link.
-    expect(RegExp(r"'963\\d+'").allMatches(lib).length, 1);
+    expect(RegExp(r"'963\d+'").allMatches(lib).length, 1);
   });
 
   test('home is a living scene, not the empty dial', () {

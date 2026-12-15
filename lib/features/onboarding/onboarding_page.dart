@@ -14,9 +14,12 @@ class OnboardingPage extends ConsumerWidget {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Column(
           children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+                children: [
             const WalkScene(height: 210),
             const SizedBox(height: 24),
             Text(context.tr('welcomeTitle'),
@@ -39,13 +42,18 @@ class OnboardingPage extends ConsumerWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () async {
-                await ref.read(walkProvider.notifier).setOnboarded();
-                if (context.mounted) context.go('/levels');
-              },
-              child: Text(context.tr('onboardingDone')),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: FilledButton(
+                onPressed: () async {
+                  await ref.read(walkProvider.notifier).setOnboarded();
+                  if (context.mounted) context.go('/levels');
+                },
+                child: Text(context.tr('onboardingDone')),
+              ),
             ),
           ],
         ),
