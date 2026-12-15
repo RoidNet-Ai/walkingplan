@@ -48,16 +48,14 @@ jobs:
             echo "so this job refuses to build at all until every signing secret is in place."
             exit 1
           fi
-          # RC_ANDROID_KEY is a feature key, not a signing condition: without it
-          # billing.dart keeps billing off, gates nothing and shows no paywall, so
-          # a preview build without it is honest rather than broken. It becomes a
-          # requirement when a build is going to a store.
-          if [ -n "$RC_ANDROID" ]; then
-            echo "all signing secrets are present, and a purchases key is set"
-          else
-            echo "::warning::No RC_ANDROID_KEY in this build: billing is off and no paywall is shown."
-            echo "This build is a preview, not a store build."
+          # This app sells, so a bundle that cannot take a purchase must not be
+          # handed back at all: the purchases key is as much a condition as the
+          # signing key is.
+          if [ -z "$RC_ANDROID" ]; then
+            echo "::error::Release stopped: RC_ANDROID_KEY is not set, so this bundle could not take a purchase."
+            exit 1
           fi
+          echo "all signing secrets are present, and a purchases key is set"
 
       - name: Materialise the keystore and key.properties
         env:
