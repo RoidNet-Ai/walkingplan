@@ -169,7 +169,8 @@ def apple():
         va = ver["attributes"]
         print("APPLE version", va.get("versionString"),
               va.get("appStoreState"), "releaseType", va.get("releaseType"),
-              "platform", va.get("platform"))
+              "platform", va.get("platform"),
+              "copyright", va.get("copyright"))
         s, d = asc_get(f"/v1/appStoreVersions/{ver['id']}/build")
         print("APPLE version build", s,
               (d.get("data") or {}).get("attributes", {}).get("version")
@@ -181,6 +182,7 @@ def apple():
             print("APPLE versionLoc", a.get("locale"),
                   "supportUrl", a.get("supportUrl"),
                   "marketingUrl", a.get("marketingUrl"),
+                  "promo_len", len(a.get("promotionalText") or ""),
                   "keywords", a.get("keywords"),
                   "desc", footer_check(a.get("description")))
             for ss in asc_all(
