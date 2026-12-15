@@ -30,24 +30,33 @@ font. `test/screenshot_test.dart` renders the Arabic screen with the real font
 and asserts the resolved style is Almarai.
 
 ## Monetisation
-- One unlock: the two longer plans. Product id `pro_lifetime` (one-time, Play,
-  App Store and RevenueCat must match), entitlement `pro`.
-- The first plan stays free. The paywall never appears on open: it appears after
-  the walker finishes two walks, or when they tap a locked plan.
-- Safe with no store side: without `RC_ANDROID_KEY` / `RC_IOS_KEY` billing stays
-  unconfigured and nothing is gated; an empty offering shows a message and a way
-  out rather than a dead button.
+- Free tier: 35% of the days of EACH plan (ceil, capped at 100/plan):
+  zero 9/24 free, little 10/26, most 6/16. Free/locked counts are shown
+  on the level picker, home and the plan list.
+- A rewarded ad opens 1 extra day in that plan. One unlock:
+  `pro_lifetime` (one-time, Play, App Store and RevenueCat must match),
+  entitlement `pro`, opens every day and removes all ads.
+- The paywall shows exactly once after onboarding (never during it, never
+  to subscribers), or when a locked day is tapped.
+- Fail-closed: without `RC_ANDROID_KEY` / `RC_IOS_KEY`, or when
+  RevenueCat fails, free days stay open and paid days stay locked; a
+  cached entitlement still unlocks.
+- AdMob (live-verified 2026-12-15): banner, rewarded, interstitial
+  (after a finished walk, capped) and app-open (warm resume only) are
+  wired with the app's real unit ids in `lib/core/ads/ad_config.dart`;
+  native units exist but have no placement in this design. iOS asks ATT
+  before the ads SDK initialises; declined means non-personalised ads.
 
 ## Technical
-- Flutter, Riverpod, GoRouter, shared_preferences. Offline, no account. A Google
-  AdMob banner is the only third-party SDK that calls out.
+- Flutter, Riverpod, GoRouter, shared_preferences. No account; plan
+  content is bundled and works offline.
 - Strings in English and Arabic, RTL-safe layouts.
-- iOS privacy manifest (`ios/Runner/PrivacyInfo.xcprivacy`): no tracking, no
-  collected data beyond the purchase history RevenueCat would report if billing
-  keys are supplied at build time, UserDefaults access (CA92.1).
-- No AdMob *test* id anywhere: the app carries its own app id and banner unit, and
-  `AdConfig.isReal` refuses Google's test publisher.
-- Billing (RevenueCat) is wired but off unless `RC_ANDROID_KEY` / `RC_IOS_KEY`
-  are passed at build time; without keys nothing is gated.
+- iOS privacy manifest (`ios/Runner/PrivacyInfo.xcprivacy`): tracking
+  declared with the actual AdMob domains, device/advertising data for
+  third-party advertising, purchase history for app functionality.
+- No AdMob *test* id anywhere: the app carries its own real app/unit ids,
+  and `AdConfig.isReal` refuses Google's test publisher.
+- Billing (RevenueCat) keys are passed at build time; without keys the
+  gate stays closed for paid days (fail-closed).
 
 Not released. Not published to any store.

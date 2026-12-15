@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/billing/billing.dart';
+import '../../core/config/app_config.dart';
 import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
@@ -13,13 +16,12 @@ class PaywallArgs {
   final String source;
 }
 
-/// The one-time unlock. Never shown on open: the app routes here after the
-/// walker has finished a few walks, or when they tap a locked plan.
+/// The one-time unlock. Shown once after onboarding, or when the walker
+/// taps a locked day. Never during onboarding, never to subscribers.
 ///
-/// Safe by design when the store side is missing: with no RevenueCat key the
-/// billing state is unconfigured and nothing is gated, and if the offering
-/// comes back empty the page says so and offers a way out instead of a dead
-/// button.
+/// Fail-closed when the store side is missing: with no RevenueCat key or a
+/// failed init, paid days stay locked, the free tier stays open, and this
+/// page says the unlock is unavailable instead of showing a dead button.
 class PaywallPage extends ConsumerWidget {
   const PaywallPage({super.key, this.args = const PaywallArgs()});
   final PaywallArgs args;
@@ -114,7 +116,8 @@ class PaywallPage extends ConsumerWidget {
                       SnackBar(content: Text(context.tr('purchaseFailed'))));
                 }
               },
-              child: Text(context.tr('paywallCta')),
+              child: Text(
+                  '${context.tr('paywallCta')} · ${package.storeProduct.priceString}'),
             ),
           const SizedBox(height: 8),
           TextButton(
@@ -133,6 +136,29 @@ class PaywallPage extends ConsumerWidget {
           Text(context.tr('paywallLegal'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => launchUrl(
+                    Uri.parse(AppConfig.privacyPolicyUrl),
+                    mode: LaunchMode.externalApplication),
+                child: Text(context.tr('privacyPolicy')),
+              ),
+              TextButton(
+                onPressed: () => launchUrl(Uri.parse(AppConfig.termsOfUseUrl),
+                    mode: LaunchMode.externalApplication),
+                child: Text(context.tr('termsOfUse')),
+              ),
+            ],
+          ),
+          Text(
+            context.tr('contactPhone', {'phone': AppConfig.contactPhone}),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.bodySmall,
+          ),
         ],
       ),
     );

@@ -38,6 +38,7 @@ Future<void> seedCaptureHistory(SharedPreferences prefs) async {
       'lastDoneAt': dates.isEmpty ? '' : dates.last,
       'doneDates': dates,
       'totalMinutes': 214,
+      'paywallShown': true,
     }),
   );
   await prefs.setBool('capture_seeded', true);

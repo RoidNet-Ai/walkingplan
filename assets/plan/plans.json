@@ -382,8 +382,8 @@
    "id": "little",
    "nameEn": "I walk a little",
    "nameAr": "أمشي قليلًا",
-   "summaryEn": "6 weeks · 4 walks a week · 10 to 35 minutes. For anyone already walking now and then.",
-   "summaryAr": "٦ أسابيع · ٤ مشيات أسبوعيًا · من ١٠ إلى ٣٥ دقيقة. لمن يمشي أحيانًا بالفعل.",
+   "summaryEn": "6 weeks · 4 to 5 walks a week · 10 to 35 minutes. For anyone already walking now and then.",
+   "summaryAr": "٦ أسابيع · من ٤ إلى ٥ مشيات أسبوعيًا · من ١٠ إلى ٣٥ دقيقة. لمن يمشي أحيانًا بالفعل.",
    "weeks": [
     {
      "n": 1,

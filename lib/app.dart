@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/billing/billing.dart';
 import 'core/l10n/strings.dart';
+import 'core/ads/ads_init.dart';
 import 'core/ads/banner_ad_bar.dart';
+import 'core/ads/fullscreen_ads.dart';
 import 'core/state/app_state.dart';
 import 'core/theme/app_theme.dart';
 import 'features/about/disclaimer_page.dart';
@@ -57,7 +59,8 @@ class WalkingPlanApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(walkProvider);
-    ref.watch(billingProvider); // starts billing; limits follow it
+    final billing = ref.watch(billingProvider); // starts billing
+    AdsInit.pro = billing.pro; // pro removes every ad
     // No ad on the way in: the banner waits until onboarding, the level and the
     // health note are done, so the first thing a reader sees is the app.
     final pastFirstRun =
@@ -105,7 +108,7 @@ class WalkingPlanApp extends ConsumerWidget {
           child: Column(
             children: [
               Expanded(child: _FirstRunGate(child: child!)),
-              if (pastFirstRun) const BannerAdBar(),
+              if (pastFirstRun && !billing.pro) const BannerAdBar(),
             ],
           ),
         );
@@ -116,12 +119,51 @@ class WalkingPlanApp extends ConsumerWidget {
 
 /// Routes a first-time user through onboarding, the level picker and the
 /// health note once, in that order.
-class _FirstRunGate extends ConsumerWidget {
+class _FirstRunGate extends ConsumerStatefulWidget {
   const _FirstRunGate({required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FirstRunGate> createState() => _FirstRunGateState();
+}
+
+class _FirstRunGateState extends ConsumerState<_FirstRunGate>
+    with WidgetsBindingObserver {
+  DateTime? _backgroundAt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    AdsInit.whenReady().then((_) => FullscreenAds.preload());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _backgroundAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      final since = _backgroundAt;
+      _backgroundAt = null;
+      final progress = ref.read(walkProvider);
+      final pastFirstRun = progress.onboarded &&
+          progress.hasPlan &&
+          progress.disclaimerAccepted;
+      // Warm resume only, past first run, capped inside. Never cold start.
+      if (since != null && pastFirstRun) {
+        FullscreenAds.maybeShowAppOpen(DateTime.now().difference(since));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final progress = ref.watch(walkProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final loc = _router.routeInformationProvider.value.uri.path;
@@ -133,7 +175,7 @@ class _FirstRunGate extends ConsumerWidget {
         if (loc != '/disclaimer') _router.go('/disclaimer');
       }
     });
-    return child;
+    return widget.child;
   }
 }
 

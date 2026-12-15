@@ -1,27 +1,44 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
+import '../../core/data/plans.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/state/app_state.dart';
+import '../../core/widgets/locked_day.dart';
 import 'walk_clock.dart';
 
 class WalkArgs {
-  const WalkArgs({required this.minutes, required this.title});
+  const WalkArgs({
+    required this.minutes,
+    required this.title,
+    this.levelId = '',
+    this.slotIndex = -1,
+  });
   final int minutes;
   final String title;
+
+  /// Which plan day this is. The walk route re-checks the gate itself, so
+  /// a deep link or a restored route cannot open a locked day, and the
+  /// minutes/title are re-derived from the plan bank, not trusted.
+  final String levelId;
+  final int slotIndex;
 }
 
 /// The whole walk screen: one number, one button. It tells you when to stop.
-class WalkPage extends StatefulWidget {
+class WalkPage extends ConsumerStatefulWidget {
   const WalkPage({super.key, required this.args});
   final WalkArgs args;
 
   @override
-  State<WalkPage> createState() => _WalkPageState();
+  ConsumerState<WalkPage> createState() => _WalkPageState();
 }
 
-class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
+class _WalkPageState extends ConsumerState<WalkPage> with WidgetsBindingObserver {
   Timer? _timer;
   int _elapsed = 0;
   bool _paused = false;
@@ -33,7 +50,9 @@ class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
   DateTime? _runningSince;
   Duration _banked = Duration.zero;
 
-  int get _target => widget.args.minutes * 60;
+  int _minutes = 0;
+  String _title = '';
+  int get _target => _minutes * 60;
   int get _remaining => (_target - _elapsed).clamp(0, _target);
   bool get _finished => _remaining == 0;
 
@@ -124,9 +143,56 @@ class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Fail-closed gate on this route itself (deep link / restored route /
+    // tampered args): resolve the day from the bank and check the gate.
+    final levels = ref.watch(plansProvider).asData?.value;
+    final billing = ref.watch(billingProvider);
+    final progress = ref.watch(walkProvider);
+    final level =
+        levels == null ? null : levelById(levels, widget.args.levelId);
+    final slotOk = level != null &&
+        widget.args.slotIndex >= 0 &&
+        widget.args.slotIndex < level.totalDays;
+    final unlocked = slotOk &&
+        isDayUnlocked(
+          level,
+          widget.args.slotIndex,
+          pro: billing.pro,
+          rewardedExtra: progress.rewardedExtra[level.id] ?? 0,
+        );
+    if (levels == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!unlocked) {
+      _timer?.cancel();
+      return Scaffold(
+        appBar: AppBar(title: Text(context.tr('lockedTitle'))),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          children: [
+            Icon(Icons.lock_outline,
+                size: 56, color: theme.colorScheme.primary),
+            const SizedBox(height: 16),
+            Text(context.tr('lockedBody'),
+                style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 20),
+            if (level != null) LockedDayActions(levelId: level.id),
+          ],
+        ),
+      );
+    }
+    if (slotOk) {
+      final day = level.slots[widget.args.slotIndex].day;
+      final code = Localizations.localeOf(context).languageCode;
+      _minutes = day.minutes;
+      _title = trData(context, day.title(code));
+    } else {
+      _minutes = widget.args.minutes;
+      _title = widget.args.title;
+    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.args.title),
+        title: Text(_title),
         leading: IconButton(
           tooltip: context.tr('close'),
           icon: const Icon(Icons.close),
@@ -144,7 +210,7 @@ class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
             children: [
               if (!compact) const Spacer() else const SizedBox(height: 4),
               Text(
-                context.tr('walkTarget', {'n': '${widget.args.minutes}'}),
+                context.tr('walkTarget', {'n': '$_minutes'}),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
@@ -197,8 +263,7 @@ class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text(
-                    context.tr('walkDoneBody',
-                        {'n': '${widget.args.minutes}'}),
+                    context.tr('walkDoneBody', {'n': '$_minutes'}),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge),
               ],
@@ -206,7 +271,7 @@ class _WalkPageState extends State<WalkPage> with WidgetsBindingObserver {
               if (_finished)
                 FilledButton(
                   onPressed: () =>
-                      Navigator.of(context).pop(widget.args.minutes),
+                      Navigator.of(context).pop(_minutes),
                   child: Text(context.tr('walkFinish')),
                 )
               else ...[

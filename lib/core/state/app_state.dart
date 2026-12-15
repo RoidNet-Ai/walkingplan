@@ -19,6 +19,8 @@ class WalkProgress {
     this.lastDoneAt = '',
     this.doneDates = const <String>[],
     this.totalMinutes = 0,
+    this.paywallShown = false,
+    this.rewardedExtra = const <String, int>{},
   });
 
   final String themeCode; // system | light | dark
@@ -30,6 +32,13 @@ class WalkProgress {
   final String lastDoneAt; // yyyy-MM-dd
   final List<String> doneDates;
   final int totalMinutes;
+
+  /// The one post-onboarding paywall has been shown. It is shown once,
+  /// never during onboarding and never to subscribers.
+  final bool paywallShown;
+
+  /// Extra days opened by rewarded ads, per plan id. One ad, one day.
+  final Map<String, int> rewardedExtra;
 
   bool get hasPlan => levelId.isNotEmpty;
 
@@ -53,6 +62,8 @@ class WalkProgress {
     String? lastDoneAt,
     List<String>? doneDates,
     int? totalMinutes,
+    bool? paywallShown,
+    Map<String, int>? rewardedExtra,
   }) =>
       WalkProgress(
         themeCode: themeCode ?? this.themeCode,
@@ -64,6 +75,8 @@ class WalkProgress {
         lastDoneAt: lastDoneAt ?? this.lastDoneAt,
         doneDates: doneDates ?? this.doneDates,
         totalMinutes: totalMinutes ?? this.totalMinutes,
+        paywallShown: paywallShown ?? this.paywallShown,
+        rewardedExtra: rewardedExtra ?? this.rewardedExtra,
       );
 
   Map<String, dynamic> toJson() => {
@@ -76,6 +89,8 @@ class WalkProgress {
         'lastDoneAt': lastDoneAt,
         'doneDates': doneDates,
         'totalMinutes': totalMinutes,
+        'paywallShown': paywallShown,
+        'rewardedExtra': rewardedExtra,
       };
 
   static WalkProgress fromJson(Map<String, dynamic> j) => WalkProgress(
@@ -88,6 +103,9 @@ class WalkProgress {
         lastDoneAt: j['lastDoneAt'] as String? ?? '',
         doneDates: (j['doneDates'] as List? ?? const []).cast<String>(),
         totalMinutes: j['totalMinutes'] as int? ?? 0,
+        paywallShown: j['paywallShown'] as bool? ?? false,
+        rewardedExtra: ((j['rewardedExtra'] as Map?) ?? const {})
+            .map((k, v) => MapEntry('$k', (v as num).toInt())),
       );
 }
 
@@ -155,8 +173,29 @@ class WalkNotifier extends Notifier<WalkProgress> {
     await _save();
   }
 
+  Future<void> markPaywallShown() async {
+    state = state.copyWith(paywallShown: true);
+    await _save();
+  }
+
+  /// A rewarded ad earned: open one more day in [levelId].
+  Future<void> addRewardedDay(String levelId) async {
+    final next = Map<String, int>.from(state.rewardedExtra);
+    next[levelId] = (next[levelId] ?? 0) + 1;
+    state = state.copyWith(rewardedExtra: next);
+    await _save();
+  }
+
+  int rewardedExtraFor(String levelId) => state.rewardedExtra[levelId] ?? 0;
+
   Future<void> resetAll() async {
-    state = const WalkProgress();
+    // Earned rewarded days and the once-only paywall flag survive a reset:
+    // resetting progress must not re-show the paywall or take back days
+    // the user already watched an ad for.
+    state = WalkProgress(
+      paywallShown: state.paywallShown,
+      rewardedExtra: state.rewardedExtra,
+    );
     await _save();
   }
 

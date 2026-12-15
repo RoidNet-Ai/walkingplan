@@ -19,14 +19,32 @@ class AdConfig {
   static const String androidAppId = 'ca-app-pub-1953373847953177~1478497841';
   static const String iosAppId = 'ca-app-pub-1953373847953177~4188421663';
 
-  /// The Banner unit of each record. Only the Banner placement is used.
+  /// Every unit of each record, live-verified 2026-12-15 (AdMob run
+  /// 49543321580): banner, rewarded (unlocks one extra plan day),
+  /// interstitial (after a finished walk, capped), app open (warm resume
+  /// only) and native (recorded; no native placement in this design).
   static const String androidBannerUnitId =
       'ca-app-pub-1953373847953177/8624866836';
   static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/2875339999';
+  static const String androidRewardedUnitId =
+      'ca-app-pub-1953373847953177/1753830012';
+  static const String iosRewardedUnitId =
+      'ca-app-pub-1953373847953177/6952692511';
+  static const String androidInterstitialUnitId =
+      'ca-app-pub-1953373847953177/9165416172';
+  static const String iosInterstitialUnitId =
+      'ca-app-pub-1953373847953177/7305539597';
+  static const String androidAppOpenUnitId =
+      'ca-app-pub-1953373847953177/6539252832';
+  static const String iosAppOpenUnitId =
+      'ca-app-pub-1953373847953177/1562258320';
+  static const String androidNativeUnitId =
+      'ca-app-pub-1953373847953177/7497111288';
+  static const String iosNativeUnitId =
+      'ca-app-pub-1953373847953177/3366294581';
 
-  /// Ads are non-personalised on iOS, always: no tracking permission is asked
-  /// for and no advertising identifier is used, so the app needs no prompt and
-  /// no tracking declaration.
+  /// Set by the ATT answer on iOS: authorised means personalised ads may
+  /// be requested; anything else is non-personalised only.
   static bool nonPersonalized = false;
 
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
@@ -35,6 +53,14 @@ class AdConfig {
 
   static String get bannerUnitId =>
       isIos ? iosBannerUnitId : androidBannerUnitId;
+  static String get rewardedUnitId =>
+      isIos ? iosRewardedUnitId : androidRewardedUnitId;
+  static String get interstitialUnitId =>
+      isIos ? iosInterstitialUnitId : androidInterstitialUnitId;
+  static String get appOpenUnitId =>
+      isIos ? iosAppOpenUnitId : androidAppOpenUnitId;
+  static String get nativeUnitId =>
+      isIos ? iosNativeUnitId : androidNativeUnitId;
 
   /// True only when every identifier this app uses is a real one.
   /// Capture builds run with ads off: a store screenshot may not carry an ad.
@@ -46,7 +72,13 @@ class AdConfig {
       isReal(androidAppId) &&
       isReal(iosAppId) &&
       isReal(androidBannerUnitId) &&
-      isReal(iosBannerUnitId);
+      isReal(iosBannerUnitId) &&
+      isReal(androidRewardedUnitId) &&
+      isReal(iosRewardedUnitId) &&
+      isReal(androidInterstitialUnitId) &&
+      isReal(iosInterstitialUnitId) &&
+      isReal(androidAppOpenUnitId) &&
+      isReal(iosAppOpenUnitId);
 
   static final RegExp _shape = RegExp(r'^ca-app-pub-\d{16}[~/]\d+$');
 
