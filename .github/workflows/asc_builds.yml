@@ -15,4 +15,4 @@ jobs:
       - run: pip install --quiet pyjwt cryptography requests
       - env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/ios/asc_builds.py
+        run: python3 tools/ios/asc_diag.py
