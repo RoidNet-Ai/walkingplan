@@ -639,14 +639,16 @@ def rc_sdk_offerings():
             FAIL.append(f"rc sdk {platform}")
             continue
         for off in data.get("offerings", []):
-            pkgs = [(p.get("identifier"), p.get("product_identifier"),
-                     p.get("platform_product_identifier"))
+            pkgs = [(p.get("identifier"),
+                     p.get("platform_product_identifier")
+                     or p.get("product_identifier"))
                     for p in off.get("packages", [])]
             print(" RC SDK offering", off.get("identifier"), pkgs)
         note(f"rc_sdk_{platform}",
              "offerings=" + ",".join(
                  f"{o.get('identifier')}:"
-                 + "+".join(str(p.get("product_identifier"))
+                 + "+".join(str(p.get("platform_product_identifier")
+                                or p.get("product_identifier"))
                             for p in o.get("packages", []))
                  for o in data.get("offerings", [])))
 
