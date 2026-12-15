@@ -16,13 +16,8 @@ API = "https://api.appstoreconnect.apple.com"
 BUNDLE = os.environ.get("BUNDLE_ID", "com.roidnet.walkingplan")
 USD = 9.99
 FAIL = []
-PROMO = {
-    "en-US": ("Today's walk, one step at a time: 3 plans, 66 walks, a "
-              "timer and an indoor alternative for rainy days. 25 walks "
-              "free, no account, works offline."),
-    "ar-SA": ("مشية اليوم خطوة بخطوة: ثلاث خطط و٦٦ مشية ومؤقت وبديل داخلي "
-              "لأيام المطر. ٢٥ مشية مجانية، بلا حساب، وتعمل دون إنترنت."),
-}
+# Promotional text source of truth: fastlane/metadata/ios/<locale>/
+# promotional_text.txt (169/170 en-US, 168/170 ar-SA chars).
 
 
 def token():
@@ -113,6 +108,15 @@ def main():
                             "relationships": {"primaryCategory": {
                                 "data": {"type": "appCategories",
                                          "id": "HEALTH_AND_FITNESS"}}}}})
+        s, d = call("GET", f"/v1/appInfos/{info['id']}/secondaryCategory")
+        print("secondaryCategory", s,
+              (d.get("data") or {}).get("id") if s < 300 else "")
+        if s >= 300 or (d.get("data") or {}).get("id") != "LIFESTYLE":
+            write("set secondaryCategory", "PATCH", f"/v1/appInfos/{info['id']}",
+                  {"data": {"type": "appInfos", "id": info["id"],
+                            "relationships": {"secondaryCategory": {
+                                "data": {"type": "appCategories",
+                                         "id": "LIFESTYLE"}}}}})
         for loc in getall(f"/v1/appInfos/{info['id']}/appInfoLocalizations"):
             a = loc["attributes"]
             locale = a["locale"]
@@ -120,8 +124,10 @@ def main():
                     "subtitle": rd(f"fastlane/metadata/ios/{locale}/subtitle.txt"),
                     "privacyPolicyUrl": rd(
                         f"fastlane/metadata/ios/{locale}/privacy_url.txt")}
-            print("appInfoLoc", locale, "live", a.get("name"), "|",
-                  a.get("subtitle"), "|", a.get("privacyPolicyUrl"))
+            print("appInfoLoc", locale, "live", a.get("name"),
+                  len(a.get("name") or ""), "|", a.get("subtitle"),
+                  len(a.get("subtitle") or ""), "|",
+                  a.get("privacyPolicyUrl"))
             if any(a.get(k) != v for k, v in want.items()):
                 write(f"appInfoLoc {locale}", "PATCH",
                       f"/v1/appInfoLocalizations/{loc['id']}",
@@ -182,10 +188,14 @@ def main():
                 "supportUrl": rd(
                     f"fastlane/metadata/ios/{locale}/support_url.txt"),
                 "marketingUrl": "https://roidnet.com/",
-                "promotionalText": PROMO[locale],
+                "promotionalText": rd(
+                    f"fastlane/metadata/ios/{locale}/promotional_text.txt"),
             }
             print("versionLoc", locale, "desc_len", len(a.get("description") or ""),
-                  "supportUrl", a.get("supportUrl"))
+                  "keywords_len", len(a.get("keywords") or ""),
+                  "promo_len", len(a.get("promotionalText") or ""),
+                  "supportUrl", a.get("supportUrl"),
+                  "marketingUrl", a.get("marketingUrl"))
             if any((a.get(k) or "") != v for k, v in want.items()):
                 write(f"versionLoc {locale}", "PATCH",
                       f"/v1/appStoreVersionLocalizations/{loc['id']}",
@@ -216,7 +226,7 @@ def main():
         return 1
     print("IAP", pid, iap["attributes"].get("state"))
     locs = {"en-US": ("Walking Plan Pro",
-                      "All 66 walks, no ads, one payment."),
+                      "All 66 walks unlocked, no ads, one payment."),
             "ar-SA": ("خطة المشي الكاملة",
                       "المشيات الست والستون كلها، بلا إعلانات، دفعة واحدة.")}
     have = {l["attributes"]["locale"]: l for l in

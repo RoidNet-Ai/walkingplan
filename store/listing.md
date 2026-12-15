@@ -9,10 +9,10 @@ Default language on both stores: English (United States). Arabic is an additiona
 | Field | Value | Characters |
 | --- | --- | --- |
 | App name, en-US (limit 30) | `Walking Plan: Start From Zero` | 29 / 30 |
-| Short description, en-US (limit 80) | `Walking Plan for beginners: follow today's walk with a pace guide and timer.` | 76 / 80 |
+| Short description, en-US (limit 80) | `Walking plan for beginners: today's walk, pace and timer. 25 of 66 walks free!` | 78 / 80 |
 | Full description, en-US (limit 4,000) | `fastlane/metadata/android/en-US/full_description.txt` | 2987 / 4,000 |
 | App name, ar (limit 30) | `خطة المشي للمبتدئين مع مؤقت` | 27 / 30 |
-| Short description, ar (limit 80) | `خطة المشي للمبتدئين: تابع مشية اليوم واعرف مدتها وابدأ المؤقت.` | 62 / 80 |
+| Short description, ar (limit 80) | `خطة المشي للمبتدئين: مشية اليوم والوتيرة والمؤقت، ٢٥ مشية مجانية وبديل للمطر.` | 77 / 80 |
 | Full description, ar (limit 4,000) | `fastlane/metadata/android/ar/full_description.txt` | 2231 / 4,000 |
 | Category | Health & Fitness |  |
 | Contains ads | yes. Every ad answer on both stores is the ads-on set (see `docs/store/store-forms.md`) |  |
@@ -26,13 +26,14 @@ Default language on both stores: English (United States). Arabic is an additiona
 | Field | en-US | ar-SA |
 | --- | --- | --- |
 | Name | `Walking Plan: Start From Zero` (29 / 30) | `خطة المشي: ابدأ من الصفر` (24 / 30) |
-| Subtitle | `3 plans, 66 walks, a timer` (26 / 30) | `ثلاث خطط و٦٦ مشية` (17 / 30) |
-| Keywords | `fitness,habit,beginner,outdoors,indoors,pace,routine,no equipment,workout` (73 / 100 bytes) | `مبتدئين,رياضة,مؤقت,صحة,لياقة,يومي,وتيرة,مطر,نشاط,دقائق` (99 / 100 bytes) |
+| Subtitle | `3 plans, 66 walks, with timer` (29 / 30) | `ثلاث خطط، ٦٦ مشية، مؤقت ووتيرة` (30 / 30) |
+| Keywords | `fitness,habit,beginners,outdoor,indoor,pace,routine,workout,active,daily,health,offline,gradual,easy` (100 / 100 chars) | `مبتدئين,رياضة,صحة,لياقة,يومية,سرعة,مطر,نشاط,دقائق,جدول,عادات,منزل,تدرج,أسبوعي,حركة,بدون,حساب,إنترنت` (99 / 100 chars) |
+| Promotional text | `promotional_text.txt` (169 / 170) | `promotional_text.txt` (168 / 170) |
 | Description | `description.txt` (1389 / 4,000) | `description.txt` (1136 / 4,000) |
 
 | App Store record | Value |
 | --- | --- |
-| Category | Health & Fitness |
+| Category | Health & Fitness (primary), Lifestyle (secondary) |
 | Age rating | 4+ |
 | Privacy policy URL | https://roidnet.com/links/app-privacy.html |
 | Support URL | https://roidnet.com/ |

@@ -44,6 +44,11 @@ def play():
         for l in (s.get(f"{base}/edits/{eid}/listings").json()
                   .get("listings", [])):
             fd = l.get("fullDescription") or ""
+            print("PLAY listing fields", l["language"],
+                  "title", repr(l.get("title")), len(l.get("title") or ""),
+                  "short", repr(l.get("shortDescription")),
+                  len(l.get("shortDescription") or ""),
+                  "video", l.get("video"))
             print("PLAY listing claims", l["language"],
                   "len", len(fd), "25/41", ("25" in fd or "٢٥" in fd)
                   and ("41" in fd or "٤١" in fd),
@@ -157,11 +162,17 @@ def apple():
     for info in asc_all(f"/v1/apps/{aid}/appInfos"):
         print("APPLE appInfo", info["id"], info["attributes"].get("state"),
               "ageRating", info["attributes"].get("appStoreAgeRating"))
+        for cat in ("primaryCategory", "secondaryCategory"):
+            s, d = asc_get(f"/v1/appInfos/{info['id']}/{cat}")
+            print("APPLE", cat, s,
+                  (d.get("data") or {}).get("id") if s < 300 else "")
         for loc in asc_all(f"/v1/appInfos/{info['id']}/appInfoLocalizations"):
             a = loc["attributes"]
             print("APPLE appInfoLoc", a.get("locale"), "name", a.get("name"),
-                  "subtitle", a.get("subtitle"),
-                  "privacyPolicyUrl", a.get("privacyPolicyUrl"))
+                  len(a.get("name") or ""), "subtitle", a.get("subtitle"),
+                  len(a.get("subtitle") or ""),
+                  "privacyPolicyUrl", a.get("privacyPolicyUrl"),
+                  "privacyChoicesUrl", a.get("privacyChoicesUrl"))
     # availability (paginated relationship read; included caps at 50)
     s, d = asc_get(f"/v2/appAvailabilities/{aid}")
     if s >= 300:
@@ -196,7 +207,7 @@ def apple():
             print("APPLE versionLoc", a.get("locale"),
                   "supportUrl", a.get("supportUrl"),
                   "marketingUrl", a.get("marketingUrl"),
-                  "promo_len", len(a.get("promotionalText") or ""),
+                  "promo_len", len(a.get("promotionalText") or ""), "keywords_len", len(a.get("keywords") or ""), "desc_len", len(a.get("description") or ""), "whatsNew", a.get("whatsNew"),
                   "keywords", a.get("keywords"),
                   "desc", footer_check(a.get("description")),
                   "claims", {
