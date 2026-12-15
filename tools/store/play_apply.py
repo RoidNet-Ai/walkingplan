@@ -90,7 +90,7 @@ def product():
     rv = (x.get("regionsVersion") or {}).get("version", "2026/01")
     x["listings"] = [
         {"languageCode": "en-US", "title": "Walking Plan Pro",
-         "description": "All 66 walks, no ads, one payment."},
+         "description": "All 66 walks unlocked, no ads, one payment."},
         {"languageCode": "ar", "title": "خطة المشي الكاملة",
          "description": "المشيات الست والستون كلها، بلا إعلانات، دفعة واحدة."},
     ]
