@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/walk_scene.dart';
 
 class OnboardingPage extends ConsumerWidget {
   const OnboardingPage({super.key});
@@ -21,9 +22,7 @@ class OnboardingPage extends ConsumerWidget {
           final content = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!compact) const Spacer() else const SizedBox(height: 8),
-              Icon(Icons.directions_walk,
-                  size: 64, color: theme.colorScheme.primary),
+              const WalkScene(height: 220),
               const SizedBox(height: 24),
               Text(context.tr('welcomeTitle'),
                   style: theme.textTheme.headlineMedium

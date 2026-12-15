@@ -137,7 +137,12 @@ class _WalkPageState extends ConsumerState<WalkPage> with WidgetsBindingObserver
         ],
       ),
     );
-    if (leave == true && mounted) Navigator.of(context).pop();
+    if (leave == true && mounted) {
+      // The minutes already walked count (as the dialog promises), so
+      // finishing early is a finished walk and a natural ad break.
+      final minutes = _elapsed <= 0 ? null : (_elapsed / 60).ceil();
+      Navigator.of(context).pop(minutes);
+    }
   }
 
   @override

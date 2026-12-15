@@ -44,6 +44,7 @@ class RewardedAds {
         request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
+            debugPrint('${AdsInit.logTag}: rewarded loaded');
             ad.fullScreenContentCallback = FullScreenContentCallback(
               onAdDismissedFullScreenContent: (ad) {
                 AdsInit.lastFullscreenDismissedAt = DateTime.now();
@@ -59,6 +60,7 @@ class RewardedAds {
             );
             ad.show(
               onUserEarnedReward: (_, _) {
+                debugPrint('${AdsInit.logTag}: rewarded earned');
                 earned = true;
               },
             );

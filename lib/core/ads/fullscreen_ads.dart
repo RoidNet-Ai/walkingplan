@@ -8,7 +8,7 @@ import 'ads_init.dart';
 ///
 /// Interstitial: only at a natural break (a finished walk), at most once
 /// every 3 minutes, never on launch or on a button tap.
-/// App open: only on a warm resume after at least 15 seconds in the
+/// App open: only on a warm resume after at least 5 seconds in the
 /// background, never on cold start (so onboarding and the first screen are
 /// never covered), 4-hour expiry, and a 30-second cooldown after any other
 /// fullscreen ad. Pro users get neither.
@@ -39,7 +39,7 @@ class FullscreenAds {
       adUnitId: AdConfig.interstitialUnitId,
       request: _request,
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
+        onAdLoaded: (ad) { _interstitial = ad; debugPrint('${AdsInit.logTag}: interstitial loaded'); },
         onAdFailedToLoad: (error) => debugPrint(
             '${AdsInit.logTag}: interstitial load failed ${error.code}'),
       ),
@@ -53,6 +53,7 @@ class FullscreenAds {
       request: _request,
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
+          debugPrint('${AdsInit.logTag}: appOpen loaded');
           _appOpen = ad;
           _appOpenLoadedAt = DateTime.now();
         },
@@ -91,13 +92,14 @@ class FullscreenAds {
         _loadInterstitial();
       },
     );
+    debugPrint('${AdsInit.logTag}: interstitial showing');
     ad.show();
   }
 
   /// Warm resume only; [backgroundFor] is how long the app was away.
   static void maybeShowAppOpen(Duration backgroundFor) {
     if (!_eligible || _showing) return;
-    if (backgroundFor < const Duration(seconds: 15)) return;
+    if (backgroundFor < const Duration(seconds: 5)) return;
     final dismissed = AdsInit.lastFullscreenDismissedAt;
     if (dismissed != null &&
         DateTime.now().difference(dismissed) < const Duration(seconds: 30)) {
@@ -130,6 +132,7 @@ class FullscreenAds {
         _loadAppOpen();
       },
     );
+    debugPrint('${AdsInit.logTag}: appOpen showing');
     ad.show();
   }
 }

@@ -1,7 +1,7 @@
 name: walkingplan
 description: "A walking plan for people starting from zero: today's walk, one step at a time."
 publish_to: 'none'
-version: 1.0.1+10
+version: 1.0.2+11
 
 environment:
   sdk: ^3.14.0

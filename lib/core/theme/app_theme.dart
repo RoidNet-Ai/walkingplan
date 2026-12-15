@@ -38,7 +38,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: family,
-      scaffoldBackgroundColor: dark ? const Color(0xFF0E2A1D) : AppColors.cream,
+      scaffoldBackgroundColor: dark ? const Color(0xFF14301F) : AppColors.cream,
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -77,18 +77,36 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: dark ? AppColors.green : AppColors.sand,
-        indicatorColor: AppColors.coral.withValues(alpha: 0.22),
+        height: 74,
+        backgroundColor: dark ? const Color(0xFF1D4A30) : AppColors.sand,
+        indicatorColor: AppColors.coral.withValues(alpha: 0.30),
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
           fontFamily: family,
           fontFamilyFallback: fallback,
         )),
       ),
     );
+    // Large, bold, easy to read: one step per page (owner rule 2026-12-15).
+    final bigText = base.textTheme.copyWith(
+      headlineMedium: base.textTheme.headlineMedium
+          ?.copyWith(fontSize: 32, fontWeight: FontWeight.w800, height: 1.25),
+      headlineSmall: base.textTheme.headlineSmall
+          ?.copyWith(fontSize: 27, fontWeight: FontWeight.w800, height: 1.3),
+      titleLarge: base.textTheme.titleLarge
+          ?.copyWith(fontSize: 23, fontWeight: FontWeight.w800, height: 1.35),
+      titleMedium: base.textTheme.titleMedium
+          ?.copyWith(fontSize: 19, fontWeight: FontWeight.w700, height: 1.4),
+      bodyLarge: base.textTheme.bodyLarge
+          ?.copyWith(fontSize: 18, height: 1.55),
+      bodyMedium: base.textTheme.bodyMedium
+          ?.copyWith(fontSize: 16, height: 1.5),
+      labelLarge: base.textTheme.labelLarge
+          ?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+    );
     return base.copyWith(
-      textTheme: base.textTheme.apply(fontFamilyFallback: fallback),
+      textTheme: bigText.apply(fontFamilyFallback: fallback),
       primaryTextTheme:
           base.primaryTextTheme.apply(fontFamilyFallback: fallback),
     );

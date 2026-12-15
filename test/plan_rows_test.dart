@@ -22,7 +22,7 @@ import 'package:walkingplan/core/state/app_state.dart';
 final _bareNumber = RegExp(r'^[0-9٠-٩]+ · ');
 
 /// Arabic: Arabic-Indic digits, then the unit word, then the separator.
-final _arRow = RegExp(r'^[٠-٩]+ (دقيقة|دقائق) · \S');
+final _arRow = RegExp(r'^[0-9]+ (دقيقة|دقائق) · \S');
 
 /// English: the same shape in the English table.
 final _enRow = RegExp(r'^[0-9]+ min · \S');
@@ -84,10 +84,10 @@ void main() {
     final ar = Strings('ar');
     expect(ar.minutes(1), 'دقيقة واحدة');
     expect(ar.minutes(2), 'دقيقتان');
-    expect(ar.minutes(5), '٥ دقائق');
-    expect(ar.minutes(10), '١٠ دقائق');
-    expect(ar.minutes(11), '١١ دقيقة');
-    expect(ar.minutes(25), '٢٥ دقيقة');
+    expect(ar.minutes(5), '5 دقائق');
+    expect(ar.minutes(10), '10 دقائق');
+    expect(ar.minutes(11), '11 دقيقة');
+    expect(ar.minutes(25), '25 دقيقة');
   });
 
   testWidgets('the plan screen shows the unit on every row', (t) async {

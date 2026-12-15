@@ -134,7 +134,6 @@ class RoidnetSettingsSection extends StatelessWidget {
       tiles.add(ListTile(
         leading: const Icon(Icons.chat_outlined),
         title: Text(t('contact')),
-        subtitle: Text(AppConfig.contactPhone, textDirection: TextDirection.ltr),
         onTap: () => _roidnetLaunch(AppConfig.getWhatsappUrl(code)),
       ));
       tiles.add(ListTile(

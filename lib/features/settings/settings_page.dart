@@ -144,41 +144,6 @@ class SettingsPage extends ConsumerWidget {
                   onTap: () => context.push('/disclaimer'),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text(context.tr('settingsPrivacy')),
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(ctx.tr('settingsPrivacy')),
-                      content: Text(ctx.tr('settingsPrivacyBody')),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(ctx.tr('ok'))),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.public),
-                  title: Text(context.tr('website')),
-                  onTap: () => _openUrl(AppConfig.website),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.chat_outlined),
-                  title: Text(context.tr('contactWhatsapp')),
-                  subtitle: const Text(AppConfig.contactPhone,
-                      textDirection: TextDirection.ltr),
-                  onTap: () => _openUrl(AppConfig.whatsapp),
-                ),
-                ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: Text(context.tr('privacyPolicy')),
                   onTap: () => _openUrl(AppConfig.privacyPolicyUrl),
@@ -211,15 +176,27 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(context.tr('settingsPrivacy')),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(ctx.tr('settingsPrivacy')),
+                      content: Text(ctx.tr('settingsPrivacyBody')),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(ctx.tr('ok'))),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Center(
-              child: Text(context.tr('developedBy'),
-                  style: Theme.of(context).textTheme.bodySmall)),
           const SizedBox(height: 12),
-          const RoidnetSettingsSection(skip: {'developer', 'rate'}),
+          const RoidnetSettingsSection(skip: {'rate', 'share', 'privacy', 'terms'}),
         ],
       ),
     );

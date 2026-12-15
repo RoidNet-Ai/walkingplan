@@ -9,6 +9,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/models/plan.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/locked_day.dart';
+import '../../core/widgets/walk_scene.dart';
 
 class LevelsPage extends ConsumerWidget {
   const LevelsPage({super.key});
@@ -27,6 +28,8 @@ class LevelsPage extends ConsumerWidget {
         data: (levels) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            const WalkScene(height: 150),
+            const SizedBox(height: 18),
             Text(context.tr('chooseLevelSub'),
                 style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 20),

@@ -17,8 +17,9 @@ class Strings {
     return d(value);
   }
 
-  /// A numeral the user will read. Arabic UI shows Arabic-Indic digits.
-  String d(String value) => code == 'ar' ? arabicDigits(value) : value;
+  /// A numeral the user will read: Latin digits 0-9 in every language,
+  /// Arabic included (owner rule 2026-12-15).
+  String d(String value) => latinDigits(value);
 
   /// Weeks in a plan are named, not numbered: الأسبوع الأول, الثاني ... الثامن.
   /// A bare ١ at heading size is a vertical stroke the same shape as the alef
@@ -34,7 +35,7 @@ class Strings {
     return 'الأسبوع ${ordinals[i]}';
   }
 
-  /// The Arabic table, for the guard test that keeps Latin digits out of it.
+  /// The Arabic table, for the guard test that keeps Arabic-Indic digits out.
   static Map<String, String> get arabicTable => _table['ar']!;
 
   /// Just the unit word, for screens that show the number separately.
@@ -230,9 +231,21 @@ class Strings {
       'watchAdUnlockDay': 'Watch an ad, open 1 more day',
       'adNotAvailable': 'No ad is available right now. Nothing was unlocked; try again in a moment.',
       'dayUnlocked': 'One more day is open. Enjoy your walk!',
+      'adLabel': 'Ad',
+      'discountTitle': 'Wait — a smaller price for you',
+      'discountSub': 'One payment opens every walk and removes all ads. This lower price is only on this screen.',
+      'discountCta': 'Unlock everything',
+      'discountNotNow': 'Continue with the free walks',
+      'rewardedEntryTitle': 'Open 1 more day free',
+      'rewardedEntryBody': 'Watch a short ad and the next locked day opens. No payment.',
+      'adLoading': 'Loading the ad…',
+      'todayProgress': '{done} of {total} walks done',
+      'pathFree': 'Free',
+      'pathDone': 'Done',
+      'walkSceneCaption': 'Sun, path, steps — one walk today',
       'privacyPolicy': 'Privacy Policy',
       'termsOfUse': 'Terms of Use (EULA)',
-      'contactPhone': 'Contact: {phone}',
+      'contactPhone': 'Contact us',
     },
     'ar': {
       'appName': 'خطة المشي',
@@ -257,7 +270,7 @@ class Strings {
       'levelStart': 'ابدأ هذه الخطة',
       'planMeta': '{weeks} أسابيع · {days} مشية',
       'todayKicker': 'مشية اليوم',
-      'historyTitle': 'آخر أربعة عشر يومًا',
+      'historyTitle': 'آخر 14 يومًا',
       'historyDays': 'أيام فيها مشي: {n}',
       'historyDone': 'يوم فيه مشي',
       'historyNone': 'يوم بلا مشي',
@@ -372,9 +385,21 @@ class Strings {
       'watchAdUnlockDay': 'شاهد إعلانًا وافتح يومًا إضافيًا',
       'adNotAvailable': 'لا يوجد إعلان متاح الآن. لم يُفتح شيء؛ حاول مجددًا بعد قليل.',
       'dayUnlocked': 'فُتح يوم إضافي. استمتع بمشيتك!',
+      'adLabel': 'إعلان',
+      'discountTitle': 'انتظر — سعر أقل لك',
+      'discountSub': 'دفعة واحدة تفتح كل المشيات وتزيل كل الإعلانات. هذا السعر الأقل في هذه الشاشة فقط.',
+      'discountCta': 'افتح كل شيء',
+      'discountNotNow': 'تابع بالمشيات المجانية',
+      'rewardedEntryTitle': 'افتح يومًا إضافيًا مجانًا',
+      'rewardedEntryBody': 'شاهد إعلانًا قصيرًا فيُفتح اليوم المقفل التالي. بلا دفع.',
+      'adLoading': 'جارٍ تحميل الإعلان…',
+      'todayProgress': 'أنجزت {done} من {total} مشية',
+      'pathFree': 'مجانية',
+      'pathDone': 'تم',
+      'walkSceneCaption': 'شمس وطريق وخطوات — مشية واحدة اليوم',
       'privacyPolicy': 'سياسة الخصوصية',
       'termsOfUse': 'شروط الاستخدام (EULA)',
-      'contactPhone': 'تواصل: {phone}',
+      'contactPhone': 'تواصل معنا',
     },
   };
 }
