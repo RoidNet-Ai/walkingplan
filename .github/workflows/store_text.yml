@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [audit, fix]
+        options: [audit, fix, play-notes]
         default: audit
 permissions:
   contents: read
