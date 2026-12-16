@@ -199,6 +199,44 @@ def play_fix(s):
         FAIL.append("play commit " + r.text[:300])
 
 
+
+def play_notes_only(s):
+    """Play release notes only: production releaseNotes from changelogs,
+    preserve release status/codes/name, commit sent for review.
+    No listings, images, prices, products or Apple writes."""
+    notes = []
+    for code, folder in (("en-US", "en-US"), ("ar", "ar")):
+        note = rd(f"fastlane/metadata/android/{folder}/changelogs/default.txt")
+        assert note and 0 < len(note) <= 500, f"notes {code} len {len(note or '')}"
+        assert not re.search(r"</?(en-US|ar)>", note), "tags in notes"
+        notes.append({"language": code, "text": note})
+        print("NOTES", code, len(note), "chars")
+    for attempt, params in enumerate(({"changesNotSentForReview": "false"}, None)):
+        e = play_edit(s); e.raise_for_status(); eid = e.json()["id"]
+        tr = s.get(f"{PB}/edits/{eid}/tracks/production")
+        print("NOTES production get", tr.status_code)
+        track = tr.json() if tr.ok else {}
+        releases = track.get("releases") or []
+        if not releases:
+            s.delete(f"{PB}/edits/{eid}")
+            FAIL.append("no production release for notes"); return
+        for rel in releases:
+            rel["releaseNotes"] = notes
+            print("NOTES release", rel.get("status"), rel.get("versionCodes"),
+                  repr(rel.get("name")))
+        r = s.put(f"{PB}/edits/{eid}/tracks/production", json=track)
+        print("NOTES production PUT", r.status_code,
+              r.text[:500] if not r.ok else "")
+        if not r.ok:
+            s.delete(f"{PB}/edits/{eid}"); FAIL.append("notes PUT"); return
+        r = s.post(f"{PB}/edits/{eid}:commit", params=params)
+        print("NOTES commit sent-for-review", r.status_code, r.text[:800])
+        if r.ok:
+            return
+        if "changesNotSentForReview" not in r.text:
+            FAIL.append("notes commit " + r.text[:300]); return
+        print("NOTES retrying commit without the parameter (auto-send app)")
+
 # ---------------- Apple ----------------
 ASC = "https://api.appstoreconnect.apple.com"
 
@@ -468,7 +506,11 @@ def apple_fix():
 
 if __name__ == "__main__":
     s = play_session()
-    if MODE == "fix":
+    if MODE == "play-notes":
+        play_notes_only(s)
+        print("=== READBACK ===")
+        play_read(s, "READBACK")
+    elif MODE == "fix":
         play_fix(s)
         apple_fix()
         print("=== READBACK ===")
