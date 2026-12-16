@@ -213,8 +213,13 @@ def play_notes_only(s):
         print("NOTES", code, len(note), "chars")
     for attempt, params in enumerate(({"changesNotSentForReview": "false"}, None)):
         e = play_edit(s); e.raise_for_status(); eid = e.json()["id"]
-        tr = s.get(f"{PB}/edits/{eid}/tracks/production")
-        print("NOTES production get", tr.status_code)
+        tr = None
+        for i in range(5):
+            tr = s.get(f"{PB}/edits/{eid}/tracks/production")
+            print("NOTES production get", tr.status_code, "try", i)
+            if tr.ok or tr.status_code < 500:
+                break
+            time.sleep(10)
         track = tr.json() if tr.ok else {}
         releases = track.get("releases") or []
         if not releases:
