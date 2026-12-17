@@ -186,7 +186,6 @@ void main() {
             'shipped copy, so a pass here would mean nothing');
     expect(characters, greaterThan(3000),
         reason: 'only $characters characters were read');
-    print('glyph tables read: $keys strings, $characters characters');
   });
 
 }
