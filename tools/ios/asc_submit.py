@@ -42,6 +42,12 @@ ver = [v for v in vers if v["attributes"]["versionString"] == "1.0"][0]
 vid = ver["id"]
 print("version", vid, ver["attributes"].get("appStoreState"),
       ver["attributes"].get("releaseType"))
+if ver["attributes"].get("appStoreState") == "WAITING_FOR_REVIEW":
+    print("ALREADY WAITING_FOR_REVIEW; not submitting again")
+    sys.exit(0)
+if ver["attributes"].get("appStoreState") != "PREPARE_FOR_SUBMISSION":
+    sys.exit("version state is %s, want PREPARE_FOR_SUBMISSION"
+             % ver["attributes"].get("appStoreState"))
 
 # Wait for build 12 VALID.
 build = None
@@ -88,8 +94,10 @@ if rd.get("id"):
 s, d = call("GET", f"/v2/appAvailabilities/{aid}")
 print("availability", s)
 tas = getall(f"/v2/appAvailabilities/{aid}/territoryAvailabilities")
-print("territories", len(tas),
-      "available", sum(1 for t in tas if t["attributes"].get("available")))
+avail = sum(1 for t in tas if t["attributes"].get("available"))
+print("territories", len(tas), "available", avail)
+if avail != 175:
+    sys.exit("availability is %s/175, refusing to submit" % avail)
 
 iaps = {i["attributes"]["productId"]: i for i in
         getall(f"/v1/apps/{aid}/inAppPurchasesV2")}
@@ -104,7 +112,10 @@ subs = getall(f"/v1/apps/{aid}/reviewSubmissions",
 sub = None
 for x in subs:
     print("existing submission", x["id"], x["attributes"].get("state"))
-    if x["attributes"].get("state") in ("READY_FOR_REVIEW", "WAITING_FOR_REVIEW"):
+    if x["attributes"].get("state") == "WAITING_FOR_REVIEW":
+        print("ALREADY WAITING_FOR_REVIEW submission", x["id"])
+        sys.exit(0)
+    if x["attributes"].get("state") == "READY_FOR_REVIEW":
         sub = x
 if not sub:
     s, d = call("POST", "/v1/reviewSubmissions",
@@ -115,7 +126,8 @@ if not sub:
     print("create submission", s, json.dumps(d)[:400]); d["data"]["id"]
     sub = d["data"]
 sid = sub["id"]
-items = [("appStoreVersion", vid)]
+# Products first, version last, in one combined submission.
+items = []
 for p in ("com.roidnet.walkingplan.pro_lifetime",
           "com.roidnet.walkingplan.pro_lifetime_discount"):
     if p in iaps:
@@ -123,6 +135,7 @@ for p in ("com.roidnet.walkingplan.pro_lifetime",
         print("iap versions", p, [(v["id"], v["attributes"].get("state")) for v in vs])
         if vs:
             items.append(("inAppPurchaseVersion", vs[0]["id"]))
+items.append(("appStoreVersion", vid))
 for rel, rid in items:
     body = {"data": {"type": "reviewSubmissionItems",
                      "relationships": {
@@ -134,10 +147,14 @@ for rel, rid in items:
                              "id": rid}}}}}
     s, d = call("POST", "/v1/reviewSubmissionItems", body)
     print("add item", rel, rid, s, json.dumps(d)[:2500], flush=True)
+    if s >= 400 and s != 409:
+        sys.exit("add item %s failed %s; not submitting partial set" % (rel, s))
 s, d = call("PATCH", f"/v1/reviewSubmissions/{sid}",
             {"data": {"type": "reviewSubmissions", "id": sid,
                       "attributes": {"submitted": True}}})
 print("SUBMIT", s, json.dumps(d)[:600])
+if s >= 400:
+    sys.exit("submit failed %s" % s)
 
 # Read-back.
 time.sleep(10)
