@@ -32,9 +32,13 @@ named "pro".
 
 EXTERNAL SERVICES
 - RevenueCat (purchases_flutter) for the in-app purchase and restore.
-- Google AdMob banner ads, started only after Google's UMP consent flow.
-  Ads are non-personalized on iOS; the app does not request App Tracking
-  Transparency permission and does not track users across apps.
+- Google AdMob ads (banner, interstitial, app-open, native, rewarded),
+  started only after Google's UMP consent flow. On iOS the app first asks
+  App Tracking Transparency permission, before the ads SDK starts:
+  personalised ads are requested only if the user authorises tracking;
+  if they decline, ads are non-personalised. Tracking data (device ID,
+  advertising data, product interaction) is not linked to the user's
+  identity, as declared in the privacy manifest and App Privacy answers.
 - No backend, no analytics SDK, no location/GPS, no HealthKit. Plan data is
   bundled in the app; progress is stored on-device only.
 

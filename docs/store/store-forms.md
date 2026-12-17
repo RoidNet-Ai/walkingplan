@@ -74,7 +74,7 @@ Apple's App Privacy, same state:
 - Identifiers > Device ID: collected, used for **third-party advertising**.
 - Identifiers > User ID: collected, app functionality.
 - Purchases > Purchase history: collected, app functionality.
-- **Tracking: no.** No app in this fleet asks for tracking permission: `NSUserTrackingUsageDescription` may still sit in `Info.plist`, but nothing requests authorisation, so the advertising identifier is never used for tracking across apps. If a request is added later, this answer changes to yes.
+- **Tracking: yes, only with ATT consent.** On iOS the app asks App Tracking Transparency permission before the ads SDK starts; personalised ads are requested only if the user authorises tracking, otherwise ads are non-personalised. Device ID, advertising data and product interaction are used for tracking (third-party advertising) and are not linked to identity, matching `ios/Runner/PrivacyInfo.xcprivacy` (NSPrivacyTracking true).
 
 ## What this document does not prove
 
@@ -88,6 +88,6 @@ It is a reading of the source, the manifests and the app's own data on 14 Dec 20
 - Category: Health & Fitness (both stores). Apple age rating 4+; Play IARC: all content answers No, digital purchases Yes, contains ads Yes.
 - Play target audience: 18+ (general walking plan, not directed at children). Play health apps declaration: the app provides general wellness walking schedules only; it is not a medical device, does not diagnose/treat/monitor any condition, collects no health data, and requests no health permissions (no Health Connect, no body sensors, no location).
 - Play ads declaration: contains ads (AdMob banner, UMP consent). Advertising ID: collected and shared with Google for advertising (see Data safety above).
-- Apple App Privacy (no API; copy-ready): Identifiers > Device ID — third-party advertising, not linked to identity, no tracking; Identifiers > User ID — app functionality; Purchases > Purchase history — app functionality. Tracking: No (no ATT prompt, non-personalized ads on iOS).
+- Apple App Privacy (no API; copy-ready): Identifiers > Device ID — third-party advertising, not linked to identity, used for tracking; Usage Data > Advertising Data and Product Interaction — third-party advertising, not linked, used for tracking; Identifiers > User ID — app functionality; Purchases > Purchase history — app functionality, not linked, no tracking. Tracking: Yes (ATT prompt before AdMob; personalised ads only on authorisation, non-personalised otherwise). Regulated medical device: No. Play health declaration answer: Activity and fitness.
 - Apple release: MANUAL release type; territory availability all territories; App Review notes in `docs/store/app-review-notes.txt`.
 - Nothing is submitted for review until the owner tests the APK and orders upload.
