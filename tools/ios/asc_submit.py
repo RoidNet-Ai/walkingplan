@@ -146,8 +146,9 @@ for rel, rid in items:
                              "inAppPurchaseVersion": "inAppPurchaseVersions"}[rel],
                              "id": rid}}}}}
     s, d = call("POST", "/v1/reviewSubmissionItems", body)
-    print("add item", rel, rid, s, json.dumps(d)[:2500], flush=True)
-    if s >= 400 and s != 409:
+    print("add item", rel, rid, s, json.dumps(d), flush=True)
+    already = "already added to this reviewSubmission" in json.dumps(d)
+    if s >= 400 and not already:
         sys.exit("add item %s failed %s; not submitting partial set" % (rel, s))
 s, d = call("PATCH", f"/v1/reviewSubmissions/{sid}",
             {"data": {"type": "reviewSubmissions", "id": sid,
