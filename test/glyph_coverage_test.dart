@@ -164,4 +164,29 @@ void main() {
         reason: 'a newline has no glyph, which is why the loops skip control '
             'characters instead of reporting them as missing');
   });
+
+  test('the tables were read: counts, so a read that found nothing cannot pass', () {
+    // Every other test in this file asserts that a list of misses is empty. A
+    // table read that returned nothing satisfies that trivially, so the counts
+    // are asserted as floors: 151 keys in each of ar and en, 302 table strings
+    // measured at this head in proof run 50023954282 on 2026-12-17, floored
+    // well under that so ordinary copy edits do not trip it and an empty read
+    // does not pass it. Both counts are printed so the numbers are visible.
+    var keys = 0;
+    var characters = 0;
+    for (final lang in const ['ar', 'en']) {
+      final s = Strings(lang);
+      for (final key in Strings.debugKeys) {
+        keys++;
+        characters += s.t(key).length;
+      }
+    }
+    expect(keys, greaterThan(200),
+        reason: 'only $keys table strings were read, which is too few to be the '
+            'shipped copy, so a pass here would mean nothing');
+    expect(characters, greaterThan(3000),
+        reason: 'only $characters characters were read');
+    print('glyph tables read: $keys strings, $characters characters');
+  });
+
 }
