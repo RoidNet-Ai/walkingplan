@@ -45,7 +45,7 @@ class AdConfig {
 
   /// Set by the ATT answer on iOS: authorised means personalised ads may
   /// be requested; anything else is non-personalised only.
-  static bool nonPersonalized = false;
+  static bool nonPersonalized = true;
 
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
 

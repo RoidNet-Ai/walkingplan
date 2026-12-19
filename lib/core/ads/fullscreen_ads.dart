@@ -25,7 +25,7 @@ class FullscreenAds {
       !kIsWeb && AdConfig.isConfigured && AdsInit.adsReady.value && !AdsInit.pro;
 
   static AdRequest get _request =>
-      AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized);
+      AdRequest(nonPersonalizedAds: true);
 
   static void preload() {
     if (!_eligible) return;
