@@ -22,16 +22,26 @@ List<String> _renderedText(WidgetTester t) {
   return out;
 }
 
+
+String _yesterday() {
+  final d = DateTime.now().subtract(const Duration(days: 1));
+  return '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}
+
 void main() {
   testWidgets('every rendered number on the Arabic screens is Latin',
       (t) async {
-    final state = const WalkProgress(
+    final state = WalkProgress(
       onboarded: true,
       disclaimerAccepted: true,
       levelId: 'zero',
       nextSlot: 3,
       localeCode: 'ar',
-      lastDoneAt: '2026-12-11',
+      // A recent date: with a stale one the app shows the missed-days card
+      // instead of the home screen, and the hero is not on screen at all.
+      lastDoneAt: _yesterday(),
     );
     SharedPreferences.setMockInitialValues(
         {'walkingplan_progress_v1': jsonEncode(state.toJson())});
