@@ -173,20 +173,25 @@ void main() {
     });
   });
 
-  test('iOS asks ATT before the ads SDK initialises, and declares it', () {
+  // ATT was removed fleet-wide: no AppTrackingTransparency, no prompt, and no
+  // NSUserTrackingUsageDescription. The old test asserted all three existed, so it
+  // went red the moment they were removed - and a test that quietly stopped
+  // checking would have gone green on a build that put them back. This asserts the
+  // absence instead, in the source and in the manifest, so either mistake fails.
+  test('the ads SDK initialises without asking for tracking permission', () {
     final src = File('lib/core/ads/ads_init.dart').readAsStringSync();
-    expect(src, contains('AppTrackingTransparency'));
-    expect(src, contains('requestTrackingAuthorization'));
-    expect(src.indexOf('_askTracking'),
-        lessThan(src.indexOf('MobileAds.instance.initialize')),
-        reason: 'ATT must be requested before MobileAds initialize');
+    expect(src, isNot(contains('AppTrackingTransparency')));
+    expect(src, isNot(contains('requestTrackingAuthorization')),
+        reason: 'no ATT prompt: ads are non-personalised and no tracking is asked for');
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
-    expect(plist, contains('NSUserTrackingUsageDescription'));
+    expect(plist, isNot(contains('NSUserTrackingUsageDescription')),
+        reason: 'a usage description with no prompt behind it is a review liability');
     expect(plist, contains('SKAdNetworkItems'));
-    final privacy =
-        File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    final privacy = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
     expect(privacy, contains('googleads.g.doubleclick.net'));
     expect(privacy, contains('googlesyndication.com'));
+    expect(privacy, isNot(contains('<key>NSPrivacyTracking</key>\n\t<true/>')),
+        reason: 'the manifest must not declare tracking');
   });
 
   testWidgets('the banner takes no space until an ad has loaded',
