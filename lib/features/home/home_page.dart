@@ -156,6 +156,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           children: [
                             Text(
                               Strings.of(context).d('${slot.day.minutes}'),
+                              key: const ValueKey('hero-minutes'),
                               style: const TextStyle(
                                 fontSize: 54,
                                 height: 1,

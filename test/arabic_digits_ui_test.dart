@@ -54,12 +54,14 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join(' | '));
 
     // The hero number specifically: the biggest numeral on the screen.
-    final minutes = t
-        .widgetList<Text>(find.byType(Text))
-        .map((w) => w.data)
-        .where((d) => d != null && RegExp(r'^[0-9]+$').hasMatch(d))
-        .toList();
-    expect(minutes, isNotEmpty, reason: 'the hero number must render');
+    // Found by its key rather than by shape: the hero used to be the only bare
+    // numeric Text on the screen, and any widget change broke this test for a
+    // reason that had nothing to do with digits.
+    final hero = find.byKey(const ValueKey('hero-minutes'));
+    expect(hero, findsOneWidget, reason: 'the hero number must render');
+    final minutes = t.widget<Text>(hero).data ?? '';
+    expect(RegExp(r'^[0-9]+$').hasMatch(minutes), isTrue,
+        reason: 'the hero number must be Latin digits, got "$minutes"');
 
     // The plan screen renders content straight out of plans.json, which is
     // where the Latin digits in its summary came from.
