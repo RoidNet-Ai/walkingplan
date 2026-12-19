@@ -21,6 +21,10 @@ on:
         description: 'both, phone or pad'
         default: 'both'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
   shots:
     runs-on: macos-latest
