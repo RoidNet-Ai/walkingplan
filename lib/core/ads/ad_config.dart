@@ -52,29 +52,56 @@ class AdConfig {
 
   static String get appId => isIos ? iosAppId : androidAppId;
 
-  /// Proof builds (ADMOB_PROOF=true) serve Google's public test units so the
-  /// Ads serve check can prove the ad path end to end: SDK ready, request made,
-  /// creative drawn. A release build cannot take this path - both values are
-  /// compile-time constants - so this is not an unused branch, it is compiled out.
+  /// Proof builds (ADMOB_PROOF=true) serve Google's public sample units for
+  /// every format, so a device run proves the ad path end to end - SDK ready,
+  /// request made, creative drawn - without asking a real unit for a creative
+  /// from an emulator with no traffic, and without depending on live fill. A
+  /// release build cannot take this path: the flag and kReleaseMode are both
+  /// compile-time constants, so this is not an unused branch, it is compiled out.
   static const bool proofMode =
       bool.fromEnvironment('ADMOB_PROOF') && !kReleaseMode;
 
+  // Google's public sample units, one per format and platform, from
+  // developers.google.com/admob/{android,ios}/test-ads. Every format takes its
+  // sample in a proof build, not just the banner: a device run must never ask a
+  // real unit for a creative from an emulator with no traffic, and a sample unit
+  // always fills, so the lane proves request and render instead of live fill.
   static const String _proofBannerAndroid =
       'ca-app-pub-3940256099942544/6300978111';
   static const String _proofBannerIos =
       'ca-app-pub-3940256099942544/2934735716';
+  static const String _proofRewardedAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+  static const String _proofRewardedIos =
+      'ca-app-pub-3940256099942544/1712485313';
+  static const String _proofInterstitialAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _proofInterstitialIos =
+      'ca-app-pub-3940256099942544/4411468910';
+  static const String _proofAppOpenAndroid =
+      'ca-app-pub-3940256099942544/9257395921';
+  static const String _proofAppOpenIos =
+      'ca-app-pub-3940256099942544/5575463023';
+  static const String _proofNativeAndroid =
+      'ca-app-pub-3940256099942544/2247696110';
+  static const String _proofNativeIos =
+      'ca-app-pub-3940256099942544/3986624511';
 
   static String get bannerUnitId => proofMode
       ? (isIos ? _proofBannerIos : _proofBannerAndroid)
       : (isIos ? iosBannerUnitId : androidBannerUnitId);
-  static String get rewardedUnitId =>
-      isIos ? iosRewardedUnitId : androidRewardedUnitId;
-  static String get interstitialUnitId =>
-      isIos ? iosInterstitialUnitId : androidInterstitialUnitId;
-  static String get appOpenUnitId =>
-      isIos ? iosAppOpenUnitId : androidAppOpenUnitId;
-  static String get nativeUnitId =>
-      isIos ? iosNativeUnitId : androidNativeUnitId;
+  static String get rewardedUnitId => proofMode
+      ? (isIos ? _proofRewardedIos : _proofRewardedAndroid)
+      : (isIos ? iosRewardedUnitId : androidRewardedUnitId);
+  static String get interstitialUnitId => proofMode
+      ? (isIos ? _proofInterstitialIos : _proofInterstitialAndroid)
+      : (isIos ? iosInterstitialUnitId : androidInterstitialUnitId);
+  static String get appOpenUnitId => proofMode
+      ? (isIos ? _proofAppOpenIos : _proofAppOpenAndroid)
+      : (isIos ? iosAppOpenUnitId : androidAppOpenUnitId);
+  static String get nativeUnitId => proofMode
+      ? (isIos ? _proofNativeIos : _proofNativeAndroid)
+      : (isIos ? iosNativeUnitId : androidNativeUnitId);
 
   /// True only when every identifier this app uses is a real one.
   /// Capture builds run with ads off: a store screenshot may not carry an ad.

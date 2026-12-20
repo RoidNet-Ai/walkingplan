@@ -1,15 +1,22 @@
-name: Ads serve
+name: Ads path (proof units)
 
 # A build that compiles proves nothing about ads: the SDK refuses to
 # initialise, every banner renders nothing, and nothing fails. This workflow is
 # the check that fails instead. It runs only when the ad wiring or its files
-# change, so it never stands in another lane's way, and it proves two things on
-# a device: the SDK reached ready with the committed ids, and a creative was
-# actually requested and drawn.
+# change, so it never stands in another lane's way.
 #
-# The device is an emulator, which Google configures as a test device, so the
-# ads it shows are test-mode ads served through this app's real unit ids:
-# labelled "Test Ad", safe to look at, and not evidence that a paid ad fills.
+# What it proves, on a device, and nothing more: the SDK reaches ready, and the
+# code requests and draws a creative for the banner, the interstitial and the
+# app-open format. It builds with --dart-define=ADMOB_PROOF=true, so every format
+# asks Google's public sample unit for that format (see AdConfig), never this
+# app's real units: an emulator with no traffic must not be pointed at a real
+# unit, and a sample unit always fills, so the result does not depend on live
+# fill.
+#
+# What it cannot prove, and nobody should read into it: that a paid ad fills for
+# real inventory, or what a real creative looks like on a device. Live fill is
+# not provable from CI at all. The release build is the one that asks the real
+# units, and ADMOB_PROOF is compiled out of it.
 
 on:
   workflow_dispatch:
@@ -29,7 +36,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  serve:
+  prove:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -83,13 +90,15 @@ jobs:
             adb exec-out screencap -p > build/ads-shots/01_welcome.png
             if adb logcat -d | grep -q "AdsInit: banner requesting"; then echo "::error::the banner was requested while the welcome screen was up, so the gate is one screen too early"; exit 1; fi
             echo "no ad was requested on the welcome screen"
-            adb shell input tap 540 2169; sleep 3
+            printf '%s\n' '#!/bin/sh' 'set -u' 'want="$1"; fx="$2"; fy="$3"' 'adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true' 'adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null || true' 'b=$(tr ">" "\n" < /tmp/ui.xml | grep -F "text=\"$want\"" | head -1 | sed -n "s/.*bounds=\"\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]\".*/\1 \2 \3 \4/p")' 'if [ -z "$b" ]; then echo "no control labelled $want; tapping $fx,$fy"; adb shell input tap "$fx" "$fy"; exit 0; fi' 'set -- $b' 'x=$(( ($1 + $3) / 2 ))' 'y=$(( ($2 + $4) / 2 ))' 'echo "tapping $want at $x,$y"' 'adb shell input tap "$x" "$y"' > /tmp/tap.sh
+            chmod +x /tmp/tap.sh
+            /tmp/tap.sh "Choose my level" 540 2169; sleep 3
             adb exec-out screencap -p > build/ads-shots/21_level.png
-            adb shell input tap 540 654; sleep 3
+            /tmp/tap.sh "Starting from zero" 540 1190; sleep 3
             adb exec-out screencap -p > build/ads-shots/22_after_level.png
-            adb shell input tap 540 1580; sleep 4
+            /tmp/tap.sh "I understand" 540 2018; sleep 4
             adb exec-out screencap -p > build/ads-shots/23_after_accept.png
-            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the committed ids"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
+            timeout 150 sh -c 'while ! adb logcat -d | grep -q "AdsInit: ready"; do sleep 3; done' || { echo "::error::the ads SDK never reached ready with the sample units"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "the ads SDK reported ready"
             timeout 210 sh -c 'while ! adb logcat -d | grep -q "AdsInit: banner loaded"; do sleep 3; done' || { echo "::error::no creative was drawn: the banner never loaded"; adb logcat -d | grep -E "AndroidRuntime|FATAL|AdsInit|flutter" | tail -40; exit 1; }
             echo "a creative was drawn"
