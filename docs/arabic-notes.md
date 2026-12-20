@@ -63,3 +63,37 @@ passed, 1 skipped. No l10n generation in this repo (the table is hand-written).
 - The goldens in this fleet reproduce exactly on Flutter 3.50.3 (download the
   linux stable tarball, unpack, put bin on PATH, set PUB_CACHE), so a golden that
   moves moved because of an edit and not because of the machine.
+
+## Third read, 21 December 2026 (a third reader, table and the whole why layer)
+
+UI: all 135 English keys against their 151 Arabic keys, read again. No defect
+found in the table this time - the walkDoneBody fix recorded above is in, and the
+medical disclaimer, the counts and the six Arabic plural forms read correctly.
+
+Content: the gap this file declared - "the why, outdoor and indoor bodies were
+spot-read, not read in full" - is closed for the why layer. All 66 why paragraphs
+were read against their English, all 18 week focuses, and the 3 level summaries.
+The outdoor and indoor instructions were spot-read (8 of 66 pairs), not read in
+full; that part of the gap stands.
+
+Strings changed: 2, both in `assets/plan/plans.json`, both inside content that the
+UI-table pass cannot see.
+
+- wrong name: week 1 day 3 of the first level said ثلاث نزهات قصيرة في الأسبوع for
+  "Three short walks in one week". نزهة is an outing or a picnic; the app's word
+  for a walk is مشية in the tab, the plan, the timer and the paywall. Now ثلاث
+  مشيات قصيرة.
+- grammar, not meaning: "One gentle slope teaches your legs something flat ground
+  cannot" read ما لا يعلمه الأرض المستوي - the verb masculine and the adjective
+  unagreed with a feminine noun. Now ما لا تُعلّمه الأرض المستوية.
+
+## How much was looked at (third read)
+
+UI: 135 of 135 English keys and their 151 Arabic keys. Content: 3 of 3 level
+summaries, 18 of 18 week focuses, 66 of 66 why paragraphs, 66 of 66 walk titles,
+8 of 66 outdoor and 8 of 66 indoor instructions. Not read: the other 58 outdoor
+and indoor pairs, which are one-line route instructions.
+
+Gates, run here on Flutter 3.50.3: `flutter analyze --no-fatal-infos` no issues;
+`flutter test` 101 passed, 1 skipped. The digits guard (`content_digits_test`)
+still passes with the two content edits. No golden moved.
