@@ -303,7 +303,7 @@ class Strings {
       'walkFinish': 'إنهاء',
       'walkStopEarly': 'توقف مبكرًا',
       'walkDoneTitle': 'هذا كل شيء',
-      'walkDoneBody': 'مشيت {n} دقيقة. في المرة القادمة حين تكون جاهزًا.',
+      'walkDoneBody': 'مشيت {n} دقيقة. المدة نفسها حين تكون جاهزًا.',
       'walkKeepGoing': 'أكمل قليلًا',
       'walkNow': 'تمشي الآن',
       'walkPaused': 'متوقف مؤقتًا',
