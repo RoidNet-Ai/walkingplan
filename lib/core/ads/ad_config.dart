@@ -25,7 +25,8 @@ class AdConfig {
   /// only) and native (inside the plan list, labelled Ad).
   static const String androidBannerUnitId =
       'ca-app-pub-1953373847953177/8624866836';
-  static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/2875339999';
+  static const String iosBannerUnitId =
+      'ca-app-pub-1953373847953177/2875339999';
   static const String androidRewardedUnitId =
       'ca-app-pub-1953373847953177/1753830012';
   static const String iosRewardedUnitId =
@@ -50,7 +51,6 @@ class AdConfig {
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
 
   static String get appId => isIos ? iosAppId : androidAppId;
-
 
   /// Proof builds (ADMOB_PROOF=true) serve Google's public test units so the
   /// Ads serve check can prove the ad path end to end: SDK ready, request made,
@@ -79,7 +79,8 @@ class AdConfig {
   /// True only when every identifier this app uses is a real one.
   /// Capture builds run with ads off: a store screenshot may not carry an ad.
   /// Defaults to false, so only the screenshot job turns it on.
-  static const bool captureMode = bool.fromEnvironment('CAPTURE_MODE');
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
   static bool get isConfigured =>
       !captureMode &&

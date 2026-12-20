@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ads/ad_config.dart';
@@ -15,7 +16,12 @@ Future<void> seedCaptureHistory(SharedPreferences prefs) async {
   // A set also needs the screens a seeded device can no longer reach: the
   // level picker and the safety note live before the first walk, so one run
   // per locale is taken with the seed off to photograph them.
-  if (!const bool.fromEnvironment('CAPTURE_SEED', defaultValue: true)) return;
+  // The seed switch carries its own release guard as well as the early return
+  // above: a switch a release build can satisfy is a switch nobody re-reads
+  // until a shipped app has written a fake history.
+  const seed =
+      bool.fromEnvironment('CAPTURE_SEED', defaultValue: true) && !kReleaseMode;
+  if (!seed) return;
   if (prefs.getBool('capture_seeded') == true) return;
 
   String day(DateTime d) =>
