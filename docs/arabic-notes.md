@@ -54,3 +54,12 @@ longer bodies spot-read.
 
 Gates, run here: Flutter 3.50.3, `flutter analyze` no issues, `flutter test` 100
 passed, 1 skipped. No l10n generation in this repo (the table is hand-written).
+
+## Traps for the next reader
+
+- Parse the string table as Dart, not line by line. An entry written across two
+  lines read singly invents a missing key, and adding it back breaks the build
+  with a duplicate.
+- The goldens in this fleet reproduce exactly on Flutter 3.50.3 (download the
+  linux stable tarball, unpack, put bin on PATH, set PUB_CACHE), so a golden that
+  moves moved because of an edit and not because of the machine.
