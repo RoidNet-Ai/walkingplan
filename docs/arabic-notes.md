@@ -139,3 +139,12 @@ summaries, 18 of 18 week focuses, 66 of 66 why paragraphs, 66 of 66 walk titles,
 is unread.
 
 Gates: analyze clean, `flutter test -j 4` 101 passed, 1 skipped.
+
+## Second pass over the time and distance words
+
+After fixing "ارجع عند التاسعة", every outdoor and indoor instruction was swept
+again for the same shape: an ordinal that can read as a clock time, or a bare
+number after ارجع / توقّف / اقطع. Four strings name a point in the walk - ارجع عند
+نصف الوقت, ارجع عند المنتصف, دندن دقيقة في منتصف المشي, and the fixed ارجع عند
+الدقيقة التاسعة - and none of the others names a time without its unit. No
+further change.
