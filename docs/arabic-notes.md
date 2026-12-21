@@ -97,3 +97,14 @@ and indoor pairs, which are one-line route instructions.
 Gates, run here on Flutter 3.50.3: `flutter analyze --no-fatal-infos` no issues;
 `flutter test` 101 passed, 1 skipped. The digits guard (`content_digits_test`)
 still passes with the two content edits. No golden moved.
+
+## A class half-fixed looks done
+
+Read the strings as a class, not one at a time. Three classes have bitten this
+audit four separate times: a count with its noun dropped ("{n}" where the English
+says "{n} questions"), one label for two different actions, and one thing named
+two ways in the same app. When you fix one member of a class, find every other
+member in the same file before you close the app - the next reader will not
+re-open it, and a half-fixed class reads exactly like a finished one. In this
+fleet the count strings are the ones most often left half-fixed: check every
+string whose English contains a number.
