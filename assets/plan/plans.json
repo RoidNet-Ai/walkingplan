@@ -427,7 +427,7 @@
        "outdoorEn": "Pick a flat way out and back, no timer stress.",
        "outdoorAr": "اختر طريقًا مستويًا للخروج والعودة، بلا توتر من الوقت.",
        "indoorEn": "Ten minutes of laps while a radio programme or a podcast plays.",
-       "indoorAr": "عشر دقائق لفّات وأنت تسمع برنامجًا في الراديو."
+       "indoorAr": "عشر دقائق لفّات وأنت تسمع برنامجًا في الراديو أو بودكاست."
       },
       {
        "i": 4,
@@ -556,7 +556,7 @@
        "whyEn": "Three minutes more, still at talking pace.",
        "whyAr": "ثلاث دقائق أكثر، وما زال بسرعة الكلام.",
        "outdoorEn": "Eighteen minutes; turn back at nine.",
-       "outdoorAr": "ثماني عشرة دقيقة؛ ارجع عند التاسعة.",
+       "outdoorAr": "ثماني عشرة دقيقة؛ ارجع عند الدقيقة التاسعة.",
        "indoorEn": "Eighteen minutes: nine around the main room, nine walking in place.",
        "indoorAr": "ثماني عشرة دقيقة: تسع حول الغرفة الكبرى، وتسع مشيًا في المكان."
       }
@@ -674,7 +674,7 @@
        "whyEn": "Breathing should stay calm enough for a conversation the whole way.",
        "whyAr": "يجب أن يبقى النفس هادئًا بما يكفي للحديث طوال الطريق.",
        "outdoorEn": "Check your breathing every five minutes.",
-       "outdoorAr": "افحص نفسك كل خمس دقائق.",
+       "outdoorAr": "افحص تنفّسك كل خمس دقائق.",
        "indoorEn": "Twenty-five minutes with a hum every five, and stop if the humming gets hard.",
        "indoorAr": "خمس وعشرون دقيقة ودَندِنة كلّ خمس، وتوقّف إن صعُبت الدندنة."
       },

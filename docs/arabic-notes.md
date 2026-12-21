@@ -108,3 +108,34 @@ member in the same file before you close the app - the next reader will not
 re-open it, and a half-fixed class reads exactly like a finished one. In this
 fleet the count strings are the ones most often left half-fixed: check every
 string whose English contains a number.
+
+## Third read, continued (the 58 instructions)
+
+The gap above - 58 of 66 outdoor and indoor instructions spot-read - is closed.
+All 66 outdoor and all 66 indoor instructions were read against their English.
+
+Strings changed: 3, all in `assets/plan/plans.json`.
+
+- wrong word: outdoor #44 said افحص نفسك كل خمس دقائق for "Check your breathing
+  every five minutes". نفسك is "yourself"; the word meant is النَّفَس. Now افحص
+  تنفّسك كل خمس دقائق.
+- wrong word, and this one could be acted on wrongly: outdoor #36 said ثماني عشرة
+  دقيقة؛ ارجع عند التاسعة for "Eighteen minutes; turn back at nine". عند التاسعة
+  reads as nine o'clock. The English means nine minutes in. Now ارجع عند الدقيقة
+  التاسعة.
+- dropped content: indoor #27 said عشر دقائق لفّات وأنت تسمع برنامجًا في الراديو for
+  "while a radio programme or a podcast plays" - the podcast, which is what most
+  people would actually use, was missing. Added.
+
+Nothing else changed. The rest of the 132 instructions say what the English says,
+including the rain versions, the stairs variants and the breathing checks that ask
+you to hum or speak a sentence.
+
+## How much was looked at (now complete for this app's content)
+
+UI: 135 of 135 English keys and their 151 Arabic keys. Content: 3 of 3 level
+summaries, 18 of 18 week focuses, 66 of 66 why paragraphs, 66 of 66 walk titles,
+66 of 66 outdoor instructions, 66 of 66 indoor instructions. Nothing in this app
+is unread.
+
+Gates: analyze clean, `flutter test -j 4` 101 passed, 1 skipped.
