@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attach latest VALID build to version 1.0 (MANUAL), one review submission
+"""Attach latest VALID build to version 1.0 (automatic release after approval), one review submission
 with version + both IAPs, submit, read back. Owner order 2026-12-15."""
 import json, os, sys, time, jwt, requests
 
@@ -71,9 +71,9 @@ s, d = call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build",
 print("attach build", s, json.dumps(d)[:300])
 s, d = call("PATCH", f"/v1/appStoreVersions/{vid}",
             {"data": {"type": "appStoreVersions", "id": vid,
-                      "attributes": {"releaseType": "MANUAL",
+                      "attributes": {"releaseType": "AFTER_APPROVAL",
                                      "copyright": "2026 RoidNet"}}})
-print("MANUAL", s, json.dumps(d)[:300])
+print("RELEASE_TYPE", s, json.dumps(d)[:300])
 
 s, d = call("PATCH", f"/v1/apps/{aid}",
             {"data": {"type": "apps", "id": aid, "attributes": {
