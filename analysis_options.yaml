@@ -32,3 +32,7 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# Store art is verified by store/art_manifest.txt (scripts/art_manifest.py --check,
+# run from the shared flutter-check). A graphic that changes without the manifest fails
+# the check by path; rerun --write after an intended change.
