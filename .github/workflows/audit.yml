@@ -77,6 +77,7 @@ jobs:
         # is a plugin's declaration, not the app's. Every candidate is listed
         # and the chosen one has to be the app package.
         run: |
+          set -o pipefail
           find build android/app/build -name AndroidManifest.xml -path '*release*' 2>/dev/null \
             | sort | tee audit/manifest-candidates.txt
           merged=$(grep -E '^build/app/|^android/app/build/' audit/manifest-candidates.txt | tail -1)
@@ -106,6 +107,7 @@ jobs:
 
       - name: What the merged manifest declares
         run: |
+          set -o pipefail
           python3 - <<'PY' | tee audit/manifest-summary.txt
           import xml.etree.ElementTree as ET
           A = 'http://schemas.android.com/apk/res/android'
@@ -145,6 +147,7 @@ jobs:
 
       - name: Which SDK families are compiled into each dex set
         run: |
+          set -o pipefail
           python3 - <<'PY' | tee audit/sdk-classes.txt
           import glob, re, os, zipfile, collections
           fams = {
