@@ -2,6 +2,8 @@ name: ci
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 # A second dispatch queues behind the first instead of stacking emulators.
 concurrency:
