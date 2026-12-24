@@ -45,6 +45,10 @@ jobs:
       - name: The committed store frames are not one picture twice
         run: |
           python3 -m pip install --quiet pillow
-          python3 tool/check_shots.py --recursive --duplicates-only fastlane/screenshots
+          python3 tool/check_shots.py --recursive --duplicates-only fastlane/screenshots || {
+            echo
+            echo "::error::These are the same five files the shared step 'Every committed store frame passes the frame check' refuses, seen at the other stage: that step measures the composed set, this one measures the committed tree. Two reds for one defect, so treat them as one. The fix is a single re-shoot of the raw capture pass - see reports/re-shoot-queue-2026-12-24.md in RoidNet-Ai/roidnet-workflows - and both reds clear when it lands."
+            exit 1
+          }
       - run: flutter analyze
       - run: flutter test
