@@ -119,7 +119,10 @@ fi
 # whatever they show, and a set that cannot be uploaded is not a set.
 adb shell wm size 1080x1920 >/dev/null 2>&1 || true
 adb shell wm density 480 >/dev/null 2>&1 || true
-GEOMETRY=$(adb shell wm size | sed 's/.*: //' | tr -d '\r')
+# wm size prints two lines once an override is set - 'Physical size: ...' then 'Override size: ...' -
+# so the effective size is the last one, not the whole block. The first version of this check
+# compared the two-line string against 1080x1920 and failed a run where the override had worked.
+GEOMETRY=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | tail -1)
 case "$GEOMETRY" in
   1080x1920) echo "geometry: $GEOMETRY" ;;
   *) echo "::error::the device reports ${GEOMETRY:-nothing}, not 1080x1920. Play will not take a phone screenshot at that ratio, so this run cannot produce an uploadable set."; exit 1 ;;
