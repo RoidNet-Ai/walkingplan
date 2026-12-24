@@ -7,6 +7,15 @@ name: shots
 # frames.
 on:
   workflow_dispatch:
+    inputs:
+      # The app ANRs partway through both passes under the software renderer the lane boots with.
+      # A GPU mode is an input so the same capture can be run against host graphics without editing
+      # the file: if host finishes the walk, the app is fine and the lane's renderer is the fault;
+      # if it ANRs the same way, the app is the fault. Same code, one variable.
+      gpu:
+        description: emulator -gpu mode (swiftshader_indirect, host, angle_indirect)
+        required: false
+        default: swiftshader_indirect
 
 permissions:
   contents: read
@@ -51,7 +60,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ inputs.gpu || 'swiftshader_indirect' }}
           script: LOCALE=en-US OUT=build/emulator-shots-en bash tool/emulator_shots.sh
       - name: Arabic frames
         uses: reactivecircus/android-emulator-runner@v2
@@ -61,7 +70,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ inputs.gpu || 'swiftshader_indirect' }}
           script: LOCALE=ar-SA OUT=build/emulator-shots bash tool/emulator_shots.sh
       # A capture step that reports success and writes nothing is a green run that produced nothing,
       # and that is exactly what happened here: shots.yml passed OUT=build/emulator-shots-en, the
