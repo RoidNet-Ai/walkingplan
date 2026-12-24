@@ -4,7 +4,10 @@
 set -uo pipefail
 
 pkg=com.roidnet.walkingplan
-out=build/emulator-shots
+# OUT is set by the workflow, one directory per pass. It used to be hardcoded, so the two passes
+# wrote the same directory and the second silently replaced the first - which is how a set with
+# every Arabic frame identical to its English twin got committed.
+out="${OUT:-build/emulator-shots}"
 mkdir -p "$out"
 
 shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
@@ -74,7 +77,13 @@ EOF2
 echo "waiting for device"; adb wait-for-device
 # The store set is captured in the listing's language: the app follows the
 # device locale by default, so an Arabic set needs an Arabic device.
-LOCALE="${CAPTURE_LOCALE:-en}"
+# The workflow passes LOCALE=en-US / ar-SA. This read CAPTURE_LOCALE and compared it to "ar",
+# so both passes ran as English and no Arabic set was ever captured.
+LOCALE="${CAPTURE_LOCALE:-${LOCALE:-en}}"
+case "$LOCALE" in
+  ar*) LOCALE=ar ;;
+  *) LOCALE=en ;;
+esac
 if [ "$LOCALE" = "ar" ]; then
   adb root >/dev/null 2>&1 || true
   adb shell setprop persist.sys.locale ar-SA || true
@@ -105,6 +114,16 @@ else
   L_SETTINGS='Settings'
   FX_SETTINGS=90
 fi
+# Play takes 9:16 phone frames and the runner boots a 20:9 profile (1080x2400), so the geometry is
+# forced here and the run fails if it does not take. Eight frames at 2.22:1 are not uploadable
+# whatever they show, and a set that cannot be uploaded is not a set.
+adb shell wm size 1080x1920 >/dev/null 2>&1 || true
+adb shell wm density 480 >/dev/null 2>&1 || true
+GEOMETRY=$(adb shell wm size | sed 's/.*: //' | tr -d '\r')
+case "$GEOMETRY" in
+  1080x1920) echo "geometry: $GEOMETRY" ;;
+  *) echo "::error::the device reports ${GEOMETRY:-nothing}, not 1080x1920. Play will not take a phone screenshot at that ratio, so this run cannot produce an uploadable set."; exit 1 ;;
+esac
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$s" 0 || true
 done

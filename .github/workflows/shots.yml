@@ -63,6 +63,24 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           script: LOCALE=ar-SA OUT=build/emulator-shots bash tool/emulator_shots.sh
+      # A capture step that reports success and writes nothing is a green run that produced nothing,
+      # and that is exactly what happened here: shots.yml passed OUT=build/emulator-shots-en, the
+      # script ignored it, both passes wrote one directory, and the English set did not exist by the
+      # time the check ran. Each pass now says what it measured, and the run stops if a pass is short.
+      - name: Both passes wrote a set
+        run: |
+          fail=0
+          for d in build/emulator-shots-en build/emulator-shots; do
+            n=0
+            if [ -d "$d" ]; then n=$(find "$d" -name '*.png' | wc -l); fi
+            echo "$d: $n frame(s)"
+            if [ "$n" -lt 8 ]; then
+              echo "::error::$d holds $n frame(s) of the 8 the shot list declares (01-welcome to 08-settings). A pass that wrote a short set is a pass that lost the app, whatever its exit code said."
+              fail=1
+            fi
+          done
+          exit $fail
+
       - name: Check the frames
         # A debug build draws the overflow stripe, so these frames are also the
         # only honest answer to "does the English text fit".
