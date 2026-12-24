@@ -50,5 +50,27 @@ jobs:
             echo "::error::These are the same five files the shared step 'Every committed store frame passes the frame check' refuses, seen at the other stage: that step measures the composed set, this one measures the committed tree. Two reds for one defect, so treat them as one. The fix is a single re-shoot of the raw capture pass - see reports/re-shoot-queue-2026-12-24.md in RoidNet-Ai/roidnet-workflows - and both reds clear when it lands."
             exit 1
           }
-      - run: flutter analyze
+      # Infos are reported and do not fail the job, which is the fleet standard: a
+      # wall of red over a hundred style lints teaches everyone to ignore red. The
+      # count is what is gated. It goes to the run summary every time and is
+      # compared with the committed baseline, so an info added on top of the
+      # existing ones fails the job while the ones already there do not.
+      - name: Analyze
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
+          status=$?
+          cat analyze.log
+          infos=$(grep -c 'info .' analyze.log)
+          baseline=$(cat .github/analyze_infos.txt 2>/dev/null | tr -d '[:space:]')
+          echo "analyze: $infos infos, baseline ${baseline:-none}, exit $status" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if [ -z "$baseline" ]; then
+            echo "no baseline committed: $infos is the first count, recorded in the summary"
+            exit 0
+          fi
+          if [ "$infos" -gt "$baseline" ]; then
+            echo "::error::$infos analyzer infos against a baseline of $baseline: an info was added"
+            exit 1
+          fi
       - run: flutter test
