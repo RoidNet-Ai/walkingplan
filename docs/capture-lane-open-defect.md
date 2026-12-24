@@ -12,8 +12,16 @@ disclaimer is accepted: the launcher comes up first, then the Messages app, and
 every frame after that point is one of those two instead of the app. The frame
 check then fails on duplicates, which is how it was first noticed.
 
-The English pass in the same job, with the same code and the same script, is
-clean: today, plan, settings and the walk all come out as the app's own screens.
+CORRECTED 2026-12-24: the English pass is NOT clean. This document said it was,
+and that claim would send the next person to run the control in step 4 and read
+it backwards. The committed English raw tree has five of ten slots that are one
+file written twice: 01, 08 and 09 are the same 132,494 bytes, and 03 and 10 are
+the same file. ar-SA raw 01 and 09 are the same bytes too. Byte equality is
+proof, not a percentage: no reading of a caption makes one file into two screens.
+So the stall is in both passes, and the Arabic-only framing in this document is
+wrong. What is still true is that the Arabic pass loses the app after the
+disclaimer, which is a different fault with the same symptom, and the resume steps
+below are still the way to chase that one.
 
 Seen on runs 49265844409 (head 0da6661), 49270984627 (f23e5ce) and 49297715209
 (54bd5c2). In 49297715209 the English pass was clean and the Arabic pass failed,

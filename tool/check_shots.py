@@ -51,13 +51,30 @@ def shape(path):
 
 
 def main():
-    if len(sys.argv) < 2:
-        sys.exit('usage: check_shots.py <dir> [<dir> ...]')
+    args = sys.argv[1:]
+    # Two flags, added 24 December for the committed tree rather than the capture output.
+    # --recursive: fastlane/screenshots keeps its frames in a directory per locale, so a
+    # top-level listing finds nothing. --duplicates-only: the duplicate rule is the one that
+    # applies to a tree that ships, because a composed frame is 1320x2868 and 9:16 does not
+    # describe a store frame's designed size; the size and flatness rules are about raw
+    # captures off a device and would refuse correct art.
+    dups_only = '--duplicates-only' in args
+    recursive = '--recursive' in args
+    args = [a for a in args if not a.startswith('--')]
+    if not args:
+        sys.exit('usage: check_shots.py [--recursive] [--duplicates-only] <dir> [<dir> ...]')
     failed = []
-    for directory in sys.argv[1:]:
+    directories = []
+    for directory in args:
         if not os.path.isdir(directory):
             failed.append('%s: no such directory' % directory)
             continue
+        if recursive:
+            directories.extend(os.path.join(r, '') for r, _ds, ns in os.walk(directory)
+                               if any(n.endswith('.png') for n in ns))
+        else:
+            directories.append(directory)
+    for directory in directories:
         frames = sorted(f for f in os.listdir(directory) if f.endswith('.png'))
         if not frames:
             failed.append('%s: no frames captured' % directory)
@@ -75,6 +92,11 @@ def main():
                 'colours unknown' if colours is None else '%d colours' % colours,
                 'size unknown' if pixels is None
                 else '%dx%d' % (pixels[0], pixels[1])))
+            if dups_only:
+                if digest in seen:
+                    failed.append('%s and %s are the same picture' % (path, seen[digest]))
+                seen[digest] = path
+                continue
             if size < MIN_BYTES:
                 failed.append('%s: %d bytes, under the %d-byte floor. A real '
                               'screen at this size is either the splash or a '

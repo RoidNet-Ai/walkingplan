@@ -37,5 +37,14 @@ jobs:
         run: python3 tools/listing_guard.py
       - name: Locale content gate
         run: python3 tools/l10n_content_gate.py
+      # The repo's own frame check, pointed at the tree that ships. Until now check_shots.py ran
+      # only on build/emulator-shots* inside the shots job, so the committed fastlane set was
+      # never examined by it - and it holds five slots that are one file written twice. This step
+      # lands failing on purpose, naming the files, the way the shared frame check did: a gate that
+      # only runs where the fault is already caught is not a gate.
+      - name: The committed store frames are not one picture twice
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tool/check_shots.py --recursive --duplicates-only fastlane/screenshots
       - run: flutter analyze
       - run: flutter test
