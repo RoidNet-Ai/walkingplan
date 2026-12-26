@@ -1,3 +1,15 @@
+// STATUS 24 Dec 2026: this capture test FAILS at head with its own gate, and it
+// is the harness rather than the app. With the seed applied the pumped screen
+// renders only three texts - اليوم / الخطة / الإعدادات, the bottom navigation -
+// so the home body never appears and the finder for the duration line throws
+// "Bad state: No element". The committed capture in fastlane/screenshots shows a
+// FULL home (ring, "A comfortable middle", "Days walked: 11", Start the walk),
+// so the app can render it and this harness has lost the step. Ruled out: the
+// storage key (walkingplan_progress_v1, app_state.dart:113), the seeded level id
+// ('zero' is still real, plans.dart:23), and the seed's values (replacing them
+// with the app's own capture seed, levelId 'little' / nextSlot 7 / today's
+// dates, changes nothing). pumpAndSettle does not help. Next: dump the rendered
+// text tree after a settle, and compare against the app's shipped capture seed.
 // Renders the Arabic screens with the bundled Almarai font and writes PNGs:
 //   flutter test test/screenshot_test.dart --update-goldens
 // The goldens land in test/screenshots/ar/.
