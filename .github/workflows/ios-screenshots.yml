@@ -119,7 +119,15 @@ jobs:
             done
             n=$(ls "$dir"*.png 2>/dev/null | wc -l | tr -d ' ')
             echo "$kind frames: $n"
-            [ "$n" -ge 10 ] || echo "::warning::$kind has $n frames, wanted 10"
+            # Ten is what this app ships: fastlane/screenshots/*/raw holds ten frames
+            # per kind. A run that produced fewer is a truncated set, and a warning
+            # here was the only completeness check this lane had: capture_done only
+            # asks for five, and its own header says the real check lives in
+            # verify_shots, which this repo does not run.
+            if [ "$n" -lt 10 ]; then
+              echo "::error::$kind has $n frames, wanted 10; a set short of the ten this app ships is not a set"
+              fail=1
+            fi
           done
           exit $fail
 
