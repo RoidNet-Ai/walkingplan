@@ -10,7 +10,7 @@ pkg=com.roidnet.walkingplan
 out="${OUT:-build/emulator-shots}"
 mkdir -p "$out"
 
-shot() { adb exec-out screencap -p > "$out/$1.png" || true; echo "captured $1"; }
+shot() { local f="$out/$1.png"; for i in 1 2; do adb exec-out screencap -p > "$f" 2>/dev/null; [ -s "$f" ] && break; sleep 2; done; [ -s "$f" ] || { echo "::error::screencap wrote nothing for $1 after two attempts; this lane's evidence would be missing that frame"; exit 1; }; echo "captured $1"; }
 tap() { adb shell input tap "$1" "$2" || true; sleep "${3:-2}"; }
 
 dump_ui() {
