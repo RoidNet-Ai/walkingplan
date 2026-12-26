@@ -1,51 +1,35 @@
-name: Apple upload + submit (owner order)
+name: ASC submit - DISABLED (a human submits this app)
+
+# DISABLED 2026-12-26. On 25 Dec a dispatch of a publish workflow sent
+# migrainediary to App Store review without Muhammad's word. His standing rule:
+# nothing is published or submitted for review without it. A lane cannot supply
+# a human decision, so the submit path is not reachable from Actions at all.
+#
+# What it did: send this app for App Store review (version + IAPs in one reviewSubmission).
+#
+# A human does this in the store console, not a lane:
+#   App Store Connect > My Apps > the app > the version.
+#   Build attached, screenshots and metadata final, App Privacy answered.
+#   Add for Review > Submit to App Review.
+#   Release: automatic after approval unless Muhammad says otherwise.
+
 on:
   workflow_dispatch:
-    inputs:
-      ipa_run_id:
-        description: 'ios-sign run id holding walkingplan-ipa artifact'
-        required: true
-        type: string
-      skip_upload:
-        description: 'IPA already uploaded; only attach + submit'
-        type: boolean
-        default: false
+
 permissions:
   contents: read
-  actions: read
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: false
 
 jobs:
-  upload:
-    runs-on: macos-latest
-    timeout-minutes: 90
-    env:
-      ASC_KEY_ID: XNCL6YSP92
-      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+  disabled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        if: inputs.skip_upload == false
-        with:
-          name: walkingplan-ipa
-          run-id: ${{ inputs.ipa_run_id }}
-          github-token: ${{ github.token }}
-          path: ipa
-      - name: Upload IPA to App Store Connect
-        if: inputs.skip_upload == false
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      - name: Refuse, and name the human path
         run: |
-          ls -la ipa
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          IPA=$(find ipa -name '*.ipa' | head -1)
-          echo "IPA=$IPA"
-          xcrun altool --upload-app -f "$IPA" --type ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-      - run: pip3 install --quiet --break-system-packages pyjwt cryptography requests
-      - name: Attach build, one submission, submit, read-back
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 tools/ios/asc_submit.py
+          echo "::error::DISABLED: this workflow no longer submits anything."
+          echo "App Store Connect > My Apps > the app > the version."
+          echo "Build attached, screenshots and metadata final, App Privacy answered."
+          echo "Add for Review > Submit to App Review."
+          echo "Release: automatic after approval unless Muhammad says otherwise."
+          echo "Nothing was sent to Apple."
+          exit 1
