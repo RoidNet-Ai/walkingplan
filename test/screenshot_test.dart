@@ -1,3 +1,17 @@
+// STATUS 26 Dec 2026, second pass with a full clone (the first pass read a
+// shallow one and its range queries were worthless):
+// - the committed frame fastlane/screenshots/en-US/raw/01.png was last written
+//   15 Dec (a09e897), and FOURTEEN commits have touched lib since, so the app
+//   moved a long way after the frame. "No shell art shipped" was wrong.
+// - the test seeds exactly one key, 'walkingplan_progress_v1', at line 71.
+// - the app has its own capture seed, lib/core/capture_seed.dart, called from
+//   lib/main.dart:17. It writes THE SAME KEY, gated on AdConfig.captureMode
+//   (the CAPTURE_MODE dart-define) and on 'capture_seeded' being unset.
+// Next: decide which seed is meant to win. If the app's seed overwrites the
+// test's, the harness's state never reaches the screen and the three nav labels
+// are what is left - that is the empty-set shape. A widget test that pumps the
+// app widget rather than main() would skip seedCaptureHistory entirely, so
+// check which of the two is running before changing either.
 // STATUS 24 Dec 2026: this capture test FAILS at head with its own gate, and it
 // is the harness rather than the app. With the seed applied the pumped screen
 // renders only three texts - اليوم / الخطة / الإعدادات, the bottom navigation -
